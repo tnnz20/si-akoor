@@ -1,21 +1,35 @@
 /* Hallmark · component: footer · archetype: Ft1 Mast-headed · genre: modern-minimal · pre-emit critique: P5 H5 E5 S5 R5 V5 */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Link } from 'react-router';
+import { CONTACT_INFO } from '~/constants/home';
 import { NAV_LINKS } from '~/constants/navigation';
 
 import { ArrowUp, Check, Copy, Mail, MapPin } from 'lucide-react';
 
 export function Footer() {
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleCopy = (text: string, fieldName: string) => {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text);
     }
     setCopiedField(fieldName);
-    setTimeout(() => {
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = setTimeout(() => {
       setCopiedField(null);
+      copyTimerRef.current = null;
     }, 2000);
   };
 
@@ -91,9 +105,7 @@ export function Footer() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <button
               type="button"
-              onClick={() =>
-                handleCopy('Jl. Brigjend H. Hasan Basry No. 01, Rantau, Kab. Tapin', 'address')
-              }
+              onClick={() => handleCopy(CONTACT_INFO.address, 'address')}
               className="inline-flex cursor-pointer items-center gap-1.5 transition-colors duration-150 hover:text-neutral-800"
               title="Klik untuk salin alamat"
             >
@@ -110,12 +122,12 @@ export function Footer() {
 
             <button
               type="button"
-              onClick={() => handleCopy('setwan@tapinkab.go.id', 'email')}
+              onClick={() => handleCopy(CONTACT_INFO.email, 'email')}
               className="inline-flex cursor-pointer items-center gap-1.5 transition-colors duration-150 hover:text-neutral-800"
               title="Klik untuk salin email"
             >
               <Mail className="h-3.5 w-3.5 text-neutral-400" />
-              <span>setwan@tapinkab.go.id</span>
+              <span>{CONTACT_INFO.email}</span>
               {copiedField === 'email' ? (
                 <Check className="h-3 w-3 text-emerald-600" />
               ) : (

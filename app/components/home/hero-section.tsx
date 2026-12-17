@@ -188,7 +188,7 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
           </svg>
         </div>
 
-        <div className="relative overflow-hidden rounded-[2rem] border border-neutral-200 bg-white p-5 text-left shadow-2xl sm:p-7">
+        <div className="relative overflow-hidden rounded-4xl border border-neutral-200 bg-white p-5 text-left shadow-2xl sm:p-7">
           {/* Mockup App Header */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-100 pb-5">
             <div className="flex items-center gap-3">

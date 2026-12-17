@@ -23,6 +23,8 @@ export function SimulatorSection({ onVerified }: SimulatorSectionProps) {
 
   const handleRunSimulator = () => {
     if (simState === 'simulating') return;
+    timerIdsRef.current.forEach(clearTimeout);
+    timerIdsRef.current = [];
     setSimState('simulating');
 
     const timer1 = setTimeout(() => {
