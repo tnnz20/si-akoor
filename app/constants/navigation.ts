@@ -8,6 +8,12 @@ export const TOP_NAV_LINKS: NavLinkItem[] = [
   { label: 'FAQ', href: '/#faq' },
 ];
 
+export const DASHBOARD_LINKS = {
+  overview: { label: 'Ringkasan', href: '/dashboard' },
+  survey: { label: 'Survei Kepuasan', href: '/dashboard/survey' },
+  apel: { label: 'Kelola Apel', href: '/dashboard/admin/apel' },
+} as const;
+
 export const NAV_LINKS: NavLinkItem[] = [
   ...TOP_NAV_LINKS,
   { label: 'Portal Pegawai', href: '/login' },

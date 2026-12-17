@@ -34,6 +34,17 @@
   --color-accent-indigo: oklch(0.55 0.22 275);
   --color-status-green: oklch(0.7 0.17 155);
 
+  --color-cream-canvas: #faf7f2;
+  --color-cream-surface: #fffdf9;
+  --color-cream-sand: #f3ede2;
+  --color-cream-border: #e7dfd3;
+  --color-cream-hover: #efe7da;
+  --font-dashboard: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --text-dashboard-label: 0.6875rem;
+  --text-dashboard-label--line-height: 1rem;
+  --text-dashboard-caption: 0.625rem;
+  --text-dashboard-caption--line-height: 1rem;
+
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-hand: 'Caveat', cursive;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
