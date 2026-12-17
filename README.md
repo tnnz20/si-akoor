@@ -229,8 +229,7 @@ To run migrations directly on a remote server behind SSH without exposing Postgr
    SSH_HOST=203.0.113.10
    SSH_PORT=22
    SSH_USER=ubuntu
-   SSH_PASSWORD=your_password       # or leave blank if using key / pageant
-   SSH_KNOWN_HOSTS_FILE=
+   SSH_PASSWORD=your_password
 
    SSH_POSTGRES_HOST=127.0.0.1
    SSH_POSTGRES_PORT=5432
