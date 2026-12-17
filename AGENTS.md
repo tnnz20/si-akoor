@@ -3,8 +3,8 @@
 ## Repository
 
 - **Project:** `si-akoor` (Sistem Informasi Apel dan Koordinasi).
-- **Architecture:** Full-stack React Router v8.4 in Framework Mode, powered by Vite v8, React 19, and Tailwind CSS v4.
-- **Runtime:** Node.js `>=24.0.0` (Alpine container runtime: `node:24-alpine`).
+- **Architecture:** Full-stack React Router v8.5 in Framework Mode, powered by Vite v8, React 19, and Tailwind CSS v4.
+- **Runtime:** Node.js `>=26.15.0` (Alpine container runtime: `node:26.15.0-alpine`).
 - **Database:** PostgreSQL 16 (Alpine) via discrete credentials and Drizzle ORM (`postgres` driver).
 
 ---
@@ -208,7 +208,7 @@ Before pushing code or claiming completion, execute all quality gates:
 npm run format
 npm run format:check
 
-# 2. Lint with ESLint 9
+# 2. Lint with ESLint 10
 npm run lint
 
 # 3. Type check React Router types & TypeScript

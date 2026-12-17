@@ -4,10 +4,10 @@ Sistem Informasi Apel dan Koordinasi.
 
 ## Stack
 
-- **Framework:** React Router v8.4 (Framework Mode)
+- **Framework:** React Router v8.5 (Framework Mode)
 - **UI & Styling:** React v19, Tailwind CSS v4, shadcn/ui, Lucide React
 - **Database & ORM:** PostgreSQL 16, Drizzle ORM (`drizzle-orm`, `drizzle-kit`), `postgres` (Postgres.js)
-- **Tooling:** Vite v8, TypeScript 5.9, ESLint 9, Prettier
+- **Tooling:** Vite v8, TypeScript 6.0, ESLint 10, Prettier
 - **Logging & Validation:** Winston logger, Zod
 - **Infrastructure:** Docker & Docker Compose, SSH tunnel migration runner
 
@@ -53,7 +53,7 @@ Sistem Informasi Apel dan Koordinasi.
 
 ## Prerequisites
 
-- **Node.js:** `v24.21.0` or newer
+- **Node.js:** `v26.15.0` or newer
 - **npm:** `v10` or newer
 - **Docker & Docker Compose:** For running PostgreSQL locally
 - **GNU Make:** Optional (for `make` shortcuts)
