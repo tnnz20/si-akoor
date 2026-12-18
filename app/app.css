@@ -41,6 +41,13 @@
   --text-2xs: 0.625rem;
   --text-xs-tight: 0.6875rem;
 
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-fade-out: fade-out 0.2s ease-in;
+  --animate-sheet-in: sheet-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-sheet-out: sheet-out 0.2s ease-in;
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -152,10 +159,64 @@
   }
 }
 
-.animate-accordion-down {
-  animation: accordion-down 0.2s ease-out;
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-.animate-accordion-up {
-  animation: accordion-up 0.2s ease-out;
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translate3d(var(--sheet-x, 0), var(--sheet-y, 0), 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sheet-out {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--sheet-x, 0), var(--sheet-y, 0), 0);
+  }
+}
+
+@utility sheet-side-top {
+  --sheet-x: 0;
+  --sheet-y: -100%;
+}
+
+@utility sheet-side-bottom {
+  --sheet-x: 0;
+  --sheet-y: 100%;
+}
+
+@utility sheet-side-left {
+  --sheet-x: -100%;
+  --sheet-y: 0;
+}
+
+@utility sheet-side-right {
+  --sheet-x: 100%;
+  --sheet-y: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-state][class*='animate-'] {
+    animation: none;
+  }
 }

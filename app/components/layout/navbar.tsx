@@ -47,6 +47,19 @@ export function Navbar() {
     return () => cancelAnimationFrame(rafId);
   }, [location.pathname, location.hash]);
 
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 768px)');
+    const handleViewportChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        closingViaNavRef.current = true;
+        setMobileOpen(false);
+      }
+    };
+
+    mediaQuery.addEventListener('change', handleViewportChange);
+    return () => mediaQuery.removeEventListener('change', handleViewportChange);
+  }, []);
+
   const handleOpenChange = (open: boolean) => {
     if (open) {
       closingViaNavRef.current = false;
@@ -120,6 +133,7 @@ export function Navbar() {
 
             <SheetContent
               side="right"
+              overlayClassName="md:hidden"
               onCloseAutoFocus={(event) => {
                 if (closingViaNavRef.current) {
                   event.preventDefault();
