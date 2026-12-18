@@ -61,7 +61,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-4 z-50 flex justify-center px-4">
-      <nav className="glass-pill flex items-center gap-5 rounded-full p-2 pr-2 pl-2.5 shadow-[0_20px_50px_-12px_rgba(15,23,42,0.08)] transition-all duration-300 sm:gap-8">
+      <nav className="glass-pill flex items-center gap-5 rounded-full p-2 pr-2 pl-2.5 shadow-[0_20px_50px_-12px_rgba(15,23,42,0.08)] transition-[background-color,box-shadow] duration-300 sm:gap-8">
         {/* Logo brand (gambar saja) */}
         <Link
           to="/"
@@ -89,7 +89,7 @@ export function Navbar() {
           {isLoginPage ? (
             <Button
               asChild
-              className="h-auto cursor-pointer rounded-full bg-neutral-900 px-4 py-2 text-xs font-semibold whitespace-nowrap text-white shadow transition-all hover:-translate-y-0.5 hover:bg-neutral-800 hover:shadow-lg active:translate-y-0 sm:px-5 sm:text-sm"
+              className="h-auto cursor-pointer rounded-full bg-neutral-900 px-4 py-2 text-xs font-semibold whitespace-nowrap text-white shadow transition-[transform,background-color,box-shadow] hover:-translate-y-0.5 hover:bg-neutral-800 hover:shadow-lg active:translate-y-0 sm:px-5 sm:text-sm"
             >
               <Link to="/">
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -99,7 +99,7 @@ export function Navbar() {
           ) : (
             <Button
               asChild
-              className="h-auto cursor-pointer rounded-full bg-neutral-900 px-5 py-2 text-xs font-semibold whitespace-nowrap text-white shadow transition-all hover:-translate-y-0.5 hover:bg-neutral-800 hover:shadow-lg active:translate-y-0 sm:text-sm"
+              className="h-auto cursor-pointer rounded-full bg-neutral-900 px-5 py-2 text-xs font-semibold whitespace-nowrap text-white shadow transition-[transform,background-color,box-shadow] hover:-translate-y-0.5 hover:bg-neutral-800 hover:shadow-lg active:translate-y-0 sm:text-sm"
             >
               <Link to="/login">Masuk</Link>
             </Button>
