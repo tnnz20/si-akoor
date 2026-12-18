@@ -8,8 +8,6 @@ import { Button } from '@/components/ui/button';
 
 import { RefreshCw } from 'lucide-react';
 
-import { Reveal } from './reveal';
-
 export function SimulatorSection({ onVerified }: SimulatorSectionProps) {
   const [simState, setSimState] = useState<SimState>('idle');
   const timerIdsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -48,7 +46,7 @@ export function SimulatorSection({ onVerified }: SimulatorSectionProps) {
       <div className="pointer-events-none absolute right-16 bottom-10 h-32 w-32 rounded-full border-8 border-neutral-800"></div>
 
       <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <Reveal className="mx-auto mb-12 max-w-2xl text-center">
+        <div className="mx-auto mb-12 max-w-2xl text-center">
           <Badge
             variant="outline"
             className="mb-3 rounded-full border-white/10 bg-white/10 px-4 py-1.5 text-xs font-bold tracking-wider text-amber-300 uppercase"
@@ -62,12 +60,9 @@ export function SimulatorSection({ onVerified }: SimulatorSectionProps) {
             Uji alur validasi koordinat GPS apel pagi aparatur di Halaman Kantor DPRD Kabupaten
             Tapin.
           </p>
-        </Reveal>
+        </div>
 
-        <Reveal
-          className="rounded-3xl border border-neutral-700 bg-neutral-800/90 p-6 shadow-2xl backdrop-blur-xl sm:p-10"
-          delay={150}
-        >
+        <div className="rounded-3xl border border-neutral-700 bg-neutral-800/90 p-6 shadow-2xl backdrop-blur-xl sm:p-10">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
             {/* Left simulation phone interface */}
             <div className="rounded-3xl border-2 border-neutral-700 bg-neutral-900 p-5 shadow-inner lg:col-span-5">
@@ -204,7 +199,7 @@ export function SimulatorSection({ onVerified }: SimulatorSectionProps) {
               </div>
             </div>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

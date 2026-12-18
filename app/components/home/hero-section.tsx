@@ -26,8 +26,6 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 
 import { ArrowRight, Bell, Radio, Send, Users } from 'lucide-react';
 
-import { Reveal } from './reveal';
-
 const WEEK_BARS = [
   { day: 'Sen', level: 'h-16', active: false },
   { day: 'Sel', level: 'h-20', active: false },
@@ -91,7 +89,7 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
 
   return (
     <section className="relative mx-auto flex max-w-6xl flex-col items-center px-4 pt-10 pb-16 text-center sm:px-6 lg:px-8">
-      <Reveal>
+      <div>
         <div className="mb-6 flex justify-center">
           <Badge
             variant="outline"
@@ -150,10 +148,10 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
             Bantuan Bagian Umum & Kepegawaian
           </Button>
         </div>
-      </Reveal>
+      </div>
 
       {/* Mockup Dashboard */}
-      <Reveal id="mockup-dashboard" className="relative mx-auto mt-14 max-w-5xl" delay={150}>
+      <div id="mockup-dashboard" className="relative mx-auto mt-14 max-w-5xl">
         {/* Hand-drawn Annotation Left */}
         <div className="pointer-events-none absolute -top-12 left-10 z-20 hidden lg:block">
           <div className="font-hand -rotate-6 text-2xl font-bold tracking-wide text-neutral-800">
@@ -641,7 +639,7 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
             </div>
           </div>
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }

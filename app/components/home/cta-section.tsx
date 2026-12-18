@@ -6,8 +6,6 @@ import { copyToClipboard } from '@/lib/clipboard';
 
 import { Button } from '@/components/ui/button';
 
-import { Reveal } from './reveal';
-
 export function CtaSection() {
   const handleCopyContact = () => {
     void copyToClipboard(CONTACT_INFO.fullText, () => {
@@ -19,7 +17,7 @@ export function CtaSection() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <Reveal className="relative overflow-hidden rounded-3xl bg-neutral-900 p-8 text-center text-white shadow-2xl sm:p-14">
+      <div className="relative overflow-hidden rounded-3xl bg-neutral-900 p-8 text-center text-white shadow-2xl sm:p-14">
         <div className="pointer-events-none absolute -bottom-10 -left-10 h-32 w-32 rounded-full border-8 border-neutral-800"></div>
         <div className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full border-8 border-neutral-800"></div>
 
@@ -49,7 +47,7 @@ export function CtaSection() {
             </Button>
           </div>
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }
