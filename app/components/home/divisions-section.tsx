@@ -2,8 +2,6 @@ import { cn } from '@/lib/utils';
 
 import { Badge } from '@/components/ui/badge';
 
-import { Reveal } from './reveal';
-
 const INTERNAL_DIVISIONS = [
   {
     id: 'bag-umum',
@@ -45,8 +43,8 @@ const INTERNAL_DIVISIONS = [
 export function DivisionsSection() {
   return (
     <section className="border-y border-neutral-200/70 bg-white/50 py-10 backdrop-blur-xs">
-      <Reveal className="mx-auto max-w-7xl px-4 text-center sm:px-6">
-        <p className="mb-6 text-[11px] font-bold tracking-widest text-neutral-500 uppercase sm:text-xs">
+      <div className="mx-auto max-w-7xl px-4 text-center sm:px-6">
+        <p className="text-xs-tight mb-6 font-bold tracking-widest text-neutral-500 uppercase sm:text-xs">
           Digunakan terpadu oleh seluruh bagian dan unit kerja Sekretariat DPRD Kabupaten Tapin
         </p>
 
@@ -61,7 +59,7 @@ export function DivisionsSection() {
               <Badge
                 variant="outline"
                 className={cn(
-                  'flex h-6 w-6 shrink-0 items-center justify-center rounded-full p-0 text-[10px] font-black',
+                  'text-2xs flex h-6 w-6 shrink-0 items-center justify-center rounded-full p-0 font-black',
                   item.badgeClass
                 )}
               >
@@ -74,7 +72,7 @@ export function DivisionsSection() {
             </div>
           ))}
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }

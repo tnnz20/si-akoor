@@ -8,8 +8,6 @@ import { Button } from '@/components/ui/button';
 
 import { RefreshCw } from 'lucide-react';
 
-import { Reveal } from './reveal';
-
 export function SimulatorSection({ onVerified }: SimulatorSectionProps) {
   const [simState, setSimState] = useState<SimState>('idle');
   const timerIdsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -23,6 +21,8 @@ export function SimulatorSection({ onVerified }: SimulatorSectionProps) {
 
   const handleRunSimulator = () => {
     if (simState === 'simulating') return;
+    timerIdsRef.current.forEach(clearTimeout);
+    timerIdsRef.current = [];
     setSimState('simulating');
 
     const timer1 = setTimeout(() => {
@@ -43,10 +43,10 @@ export function SimulatorSection({ onVerified }: SimulatorSectionProps) {
   return (
     <section id="simulator" className="relative overflow-hidden bg-neutral-900 py-20 text-white">
       <div className="pointer-events-none absolute top-10 left-16 h-24 w-24 rounded-full border-8 border-neutral-800"></div>
-      <div className="pointer-events-none absolute right-16 bottom-10 h-32 w-32 rounded-full border-[10px] border-neutral-800"></div>
+      <div className="pointer-events-none absolute right-16 bottom-10 h-32 w-32 rounded-full border-8 border-neutral-800"></div>
 
       <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <Reveal className="mx-auto mb-12 max-w-2xl text-center">
+        <div className="mx-auto mb-12 max-w-2xl text-center">
           <Badge
             variant="outline"
             className="mb-3 rounded-full border-white/10 bg-white/10 px-4 py-1.5 text-xs font-bold tracking-wider text-amber-300 uppercase"
@@ -60,12 +60,9 @@ export function SimulatorSection({ onVerified }: SimulatorSectionProps) {
             Uji alur validasi koordinat GPS apel pagi aparatur di Halaman Kantor DPRD Kabupaten
             Tapin.
           </p>
-        </Reveal>
+        </div>
 
-        <Reveal
-          className="rounded-3xl border border-neutral-700 bg-neutral-800/90 p-6 shadow-2xl backdrop-blur-xl sm:p-10"
-          delay={150}
-        >
+        <div className="rounded-3xl border border-neutral-700 bg-neutral-800/90 p-6 shadow-2xl backdrop-blur-xl sm:p-10">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
             {/* Left simulation phone interface */}
             <div className="rounded-3xl border-2 border-neutral-700 bg-neutral-900 p-5 shadow-inner lg:col-span-5">
@@ -75,7 +72,7 @@ export function SimulatorSection({ onVerified }: SimulatorSectionProps) {
               </div>
 
               <div className="group relative my-4 flex h-48 flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-neutral-600 bg-neutral-800">
-                <div className="flex h-full w-full flex-col items-center justify-center transition-all duration-300">
+                <div className="flex h-full w-full flex-col items-center justify-center transition-opacity duration-300">
                   <div className="mb-2 flex h-16 w-16 items-center justify-center rounded-full border-2 border-amber-400">
                     <svg
                       className="h-8 w-8 text-amber-300"
@@ -105,7 +102,7 @@ export function SimulatorSection({ onVerified }: SimulatorSectionProps) {
                     <span className="text-xs font-bold text-emerald-200">
                       Presensi Apel Terverifikasi
                     </span>
-                    <span className="text-[10px] text-neutral-400">Halaman Kantor DPRD</span>
+                    <span className="text-2xs text-neutral-400">Halaman Kantor DPRD</span>
                   </div>
                 ) : null}
               </div>
@@ -114,7 +111,7 @@ export function SimulatorSection({ onVerified }: SimulatorSectionProps) {
                 type="button"
                 onClick={handleRunSimulator}
                 disabled={simState === 'simulating'}
-                className={`flex h-auto w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold shadow-lg transition-all active:scale-98 ${
+                className={`flex h-auto w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold shadow-lg transition-[transform,background-color,box-shadow] active:scale-98 ${
                   simState === 'verified'
                     ? 'bg-emerald-500 text-white hover:bg-emerald-600'
                     : simState === 'simulating'
@@ -143,7 +140,7 @@ export function SimulatorSection({ onVerified }: SimulatorSectionProps) {
               <h3 className="flex items-center gap-2 text-base font-bold text-neutral-100">
                 <span>Status Verifikasi Sistem DPRD Tapin</span>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-[10px] ${
+                  className={`text-2xs rounded-full px-2.5 py-0.5 ${
                     simState === 'verified'
                       ? 'bg-emerald-500/20 text-emerald-300'
                       : simState === 'simulating'
@@ -202,7 +199,7 @@ export function SimulatorSection({ onVerified }: SimulatorSectionProps) {
               </div>
             </div>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );
