@@ -9,10 +9,23 @@ import url from 'node:url';
 const buildPath = path.resolve(process.argv[2] || './build/server/index.js');
 const buildModule = await import(url.pathToFileURL(buildPath).href);
 
+function normalizeOriginHost(entry) {
+  const trimmed = entry.trim();
+  if (!trimmed) return '';
+  if (trimmed.includes('://')) {
+    try {
+      return new URL(trimmed).host;
+    } catch {
+      return '';
+    }
+  }
+  return trimmed.replace(/\/+$/, '');
+}
+
 const defaultAllowedOrigins = ['siakoor.tapinkab.go.id'];
 const envAllowedOrigins = (process.env.ALLOWED_ACTION_ORIGINS || '')
   .split(',')
-  .map((origin) => origin.trim())
+  .map(normalizeOriginHost)
   .filter(Boolean);
 
 const build = {
@@ -47,7 +60,6 @@ app.use(
   })
 );
 app.use(publicPath, express.static(assetsBuildDirectory, { maxAge: '1h' }));
-app.use(express.static('public', { maxAge: '1h' }));
 app.use('/.well-known', express.static(path.join(assetsBuildDirectory, '.well-known')));
 app.use(morgan('tiny'));
 app.all(
@@ -68,8 +80,16 @@ const server = host ? app.listen(port, host, onListen) : app.listen(port, onList
 
 for (const signal of ['SIGTERM', 'SIGINT']) {
   process.once(signal, () => {
+    const forceExitTimer = setTimeout(() => process.exit(1), 10000);
+    forceExitTimer.unref();
     server.close((error) => {
-      if (error) console.error(error);
+      clearTimeout(forceExitTimer);
+      if (error) {
+        console.error(error);
+        process.exit(1);
+      }
+      process.exit(0);
     });
+    server.closeIdleConnections?.();
   });
 }

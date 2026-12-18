@@ -6,7 +6,7 @@
 - **Architecture:** Full-stack React Router v8.5 in Framework Mode with Express 5 (`server.mjs`), powered by Vite v8, React 19, and Tailwind CSS v4.
 - **Runtime:** Node.js `>=26.15.0` (Alpine container runtime: `node:26.15.0-alpine`).
 - **Database:** PostgreSQL 16 (Alpine) via discrete credentials and Drizzle ORM (`postgres` driver).
-- **Design System:** Locked visual tokens and component archetypes in [`design.md`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/design.md).
+- **Design System:** Locked visual tokens and component archetypes in [`design.md`](./design.md).
 
 ---
 
@@ -19,7 +19,6 @@
 │   ├── components/
 │   │   ├── home/          # Landing page sections & presentation widgets (hero, features, simulator, etc.)
 │   │   ├── layout/        # Structural layout blocks (navbar, footer, sidebar, breadcrumbs)
-│   │   ├── shared/        # (Reserved) Reusable UI components shared across 2+ routes
 │   │   └── ui/            # shadcn/ui primitive components (button, sonner, dialog, input, etc.)
 │   ├── constants/         # Static constants & datasets (home.ts, navigation.ts)
 │   ├── db/
@@ -28,7 +27,7 @@
 │   │   └── index.server.ts# Drizzle client singleton with discrete credentials
 │   ├── hooks/             # Custom React client hooks (use-count-up.ts, use-reveal.ts)
 │   ├── layouts/           # Route shell layouts with <Outlet /> (home-layout.tsx, etc.)
-│   ├── lib/               # Utility helpers (cn(), logger.server.ts, etc.)
+│   ├── lib/               # Utility helpers (cn(), clipboard.ts, logger.server.ts, etc.)
 │   ├── middleware/        # React Router 8 server middlewares (logger.server.ts, auth, etc.)
 │   ├── routes/            # Route modules (loaders, actions, page components)
 │   ├── schema/            # (Reserved) Zod validation schemas
@@ -58,7 +57,7 @@
 ### 1. Routing & Route Modules (React Router Framework Mode)
 
 - **Official Documentation & Reference:** [React Router Docs](https://reactrouter.com/home).
-- Define all routes in [`app/routes.ts`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/routes.ts) using `@react-router/dev/routes` helpers (`index`, `route`, `layout`, `prefix`).
+- Define all routes in [`app/routes.ts`](./app/routes.ts) using `@react-router/dev/routes` helpers (`index`, `route`, `layout`, `prefix`).
 - Wrap route groups inside persistent layout shells using `layout()`:
   ```tsx
   layout('layouts/home-layout.tsx', [
@@ -66,7 +65,7 @@
     route('login', 'routes/login.tsx'),
   ]),
   ```
-- Route files must live inside [`app/routes/`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/routes/).
+- Route files must live inside [`app/routes/`](./app/routes/).
 - Route-level code splitting is **automatic**; do not wrap route modules with manual `React.lazy()`.
 - Always import and type route functions using auto-generated types from `./+types/<route-filename>`:
   ```tsx
@@ -77,7 +76,7 @@
   export default function Home({ loaderData }: Route.ComponentProps) { ... }
   ```
 - Use React Router `<Link>` and `<NavLink>` for client-side navigation (e.g. `<Link to="/login">`). Use hash anchor links for in-page section scrolling (e.g. `<Link to="/#simulator">`). Never use raw HTML `<a href="...">` for internal routes or anchor jumps to prevent full-page browser reloads.
-- Use `useNavigation().state` in [`app/root.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/root.tsx) for page transition indicators. The root document sets `<html lang="id">` for Indonesian accessibility and screen reader fidelity.
+- Use `useNavigation().state` in [`app/root.tsx`](./app/root.tsx) for page transition indicators. The root document sets `<html lang="id">` for Indonesian accessibility and screen reader fidelity.
 - Use `HydrateFallback` for routes requiring client-side initialization skeletons.
 
 ### 2. Layout Architecture (`app/layouts/` vs `app/components/layout/`)
@@ -86,12 +85,12 @@
   - Registered via `layout(...)` in `app/routes.ts`.
   - Must render React Router v8 `<Outlet />` to host active child routes.
   - Hosts persistent page chrome (`Navbar`, `Footer`) and global layout-level providers (such as Sonner's `<Toaster />`).
-  - Example: [`app/layouts/home-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/layouts/home-layout.tsx).
+  - Example: [`app/layouts/home-layout.tsx`](./app/layouts/home-layout.tsx).
 - **`app/components/layout/` (Structural Layout Blocks)**:
   - Reserved for reusable visual layout blocks: `Navbar`, `Footer`, `Sidebar`, `Breadcrumbs`.
   - Complex layout widgets decompose into subdirectories (e.g., `app/components/layout/sidebar/`).
   - Consumed by route layouts across the application.
-  - Navigation links must map from centralized constants in [`app/constants/navigation.ts`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/constants/navigation.ts) (`TOP_NAV_LINKS`, `NAV_LINKS`) as the single source of truth.
+  - Navigation links must map from centralized constants in [`app/constants/navigation.ts`](./app/constants/navigation.ts) (`TOP_NAV_LINKS`, `NAV_LINKS`) as the single source of truth.
 
 ### 3. Components Organization & shadcn/ui
 
@@ -106,7 +105,7 @@
 
 ### 4. Global Toast Notifications (Sonner)
 
-- Standardized on **shadcn `sonner`** via `<Toaster position="bottom-right" richColors />` mounted once inside [`app/layouts/home-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/layouts/home-layout.tsx).
+- Standardized on **shadcn `sonner`** via `<Toaster position="bottom-right" richColors />` mounted once inside [`app/layouts/home-layout.tsx`](./app/layouts/home-layout.tsx).
 - Never build custom floating toast containers or pass toast state down through prop drilling.
 - Dispatch toast notifications imperatively from anywhere:
   ```typescript
@@ -124,7 +123,7 @@
   - Use `rounded-4xl` instead of arbitrary `rounded-[2rem]`.
   - Use project theme tokens (`bg-paper`, `bg-paper-dark`, `text-ink`, `text-ink-muted`, `border-rule`, `bg-accent-amber`, `text-accent-indigo`, `text-status-green`) or semantic Tailwind scales (`border-neutral-200`, `bg-neutral-900`) instead of raw hex values.
   - Use standard typography scales instead of arbitrary pixel values where standard scales fit.
-- Design tokens and shadcn custom properties are mapped in `:root` and `@theme inline` in [`app/app.css`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/app.css).
+- Design tokens and shadcn custom properties are mapped in `:root` and `@theme inline` in [`app/app.css`](./app/app.css).
 
 ### 6. Avoid Barrel Files (`bundle-barrel-imports`)
 
@@ -176,7 +175,7 @@
 
 - **No `DATABASE_URL`**: Never introduce monolithic connection strings. The project uses discrete environment variables:
   `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_HOST_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`.
-- Drizzle schemas live in [`app/db/schema/`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/db/schema/) and are registered directly with the client in [`app/db/index.server.ts`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/db/index.server.ts).
+- Drizzle schemas live in [`app/db/schema/`](./app/db/schema/) and are registered directly with the client in [`app/db/index.server.ts`](./app/db/index.server.ts).
 - Migrations are generated into `app/db/migrations/` via `npm run db:generate` (`make db-generate`).
 - Migrations support SSH tunneling for remote deployment:
   - Local migration: `make db-migrate` (or `npm run db:migrate`)
@@ -213,7 +212,7 @@
 
 ### 13. Form Validation & Zod Schemas (`app/schema/`)
 
-- **Mandatory Zod Validation:** All application forms (authentication, attendance, coordination, user management) MUST be validated using Zod schemas located in [`app/schema/`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/schema/) (e.g., `app/schema/auth.ts`).
+- **Mandatory Zod Validation:** All application forms (authentication, attendance, coordination, user management) MUST be validated using Zod schemas located in [`app/schema/`](./app/schema/) (e.g., `app/schema/auth.ts`).
 - **End-to-End Validation:**
   - **Server-Side:** Route `action` functions must validate raw `FormData` via `schema.safeParse()`. If invalid, return HTTP status `400` with structured `fieldErrors` (`{ [fieldName]: errorMessage }`).
   - **Client-Side:** Forms must validate on submit with `schema.safeParse()` for instant feedback and clear errors on input change.

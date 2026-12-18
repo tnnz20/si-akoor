@@ -32,7 +32,7 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 │   │   └── index.server.ts  # Drizzle client singleton
 │   ├── hooks/               # Custom React hooks (use-count-up, use-reveal)
 │   ├── layouts/             # Persistent route shells with <Outlet /> (home-layout.tsx)
-│   ├── lib/                 # Shared & server helpers (cn, logger.server)
+│   ├── lib/                 # Shared & server helpers (cn, clipboard, logger.server)
 │   ├── middleware/          # React Router server middleware (logger.server)
 │   ├── routes/              # Route modules (home.tsx, login.tsx)
 │   ├── schema/              # Zod validation schemas (reserved)
@@ -170,7 +170,7 @@ On the remote server:
 
 1. Clone or copy the repository to `DEPLOY_PATH` (e.g., `/opt/si-akoor`).
 2. Set up your production `.env` file with discrete `POSTGRES_*` credentials, `NODE_ENV=production`, and `ALLOWED_ACTION_ORIGINS` if serving behind additional proxy hosts beyond `siakoor.tapinkab.go.id`.
-3. In `compose.yaml`, uncomment the `app` service block to enable the application container.
+3. In `compose.yaml`, uncomment the `app` service block to enable the application container (keeping port `3000` bound to `127.0.0.1` or firewalled behind Nginx/Caddy so external clients cannot spoof `X-Forwarded-*` headers directly).
 4. The deployment workflow will automatically:
    - Pull the new container image (`ghcr.io/<owner>/si-akoor/app:<tag>`) via `podman compose`.
    - Gracefully restart the `app` container via `podman compose`.

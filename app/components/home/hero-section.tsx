@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { SubmitEvent } from 'react';
 
 import { Link } from 'react-router';
@@ -16,6 +16,8 @@ import {
 import { useCountUp } from '~/hooks/use-count-up';
 import { useReveal } from '~/hooks/use-reveal';
 import type { ChatMessage, HeroSectionProps } from '~/types/home';
+
+import { copyToClipboard } from '@/lib/clipboard';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -43,9 +45,16 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
   const [chartPeriod, setChartPeriod] = useState<'Bulan' | 'Tahun'>('Bulan');
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
   const [chatInput, setChatInput] = useState('');
+  const chatListRef = useRef<HTMLDivElement | null>(null);
 
   const { ref: gaugeRef, visible: gaugeVisible } = useReveal<HTMLDivElement>();
   const animatedGauge = useCountUp(gaugeValue, gaugeVisible, 1200, 1);
+
+  useEffect(() => {
+    if (messages.length > INITIAL_MESSAGES.length && chatListRef.current) {
+      chatListRef.current.scrollTop = chatListRef.current.scrollHeight;
+    }
+  }, [messages.length]);
 
   const handleQuickCheckin = () => {
     setGaugeOffset(10);
@@ -73,11 +82,10 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
   };
 
   const handleCopyContact = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(CONTACT_INFO.fullText);
-    }
-    toast.success('Kontak disalin ke clipboard!', {
-      description: `Sekretariat DPRD Kab. Tapin: ${CONTACT_INFO.email}`,
+    void copyToClipboard(CONTACT_INFO.fullText, () => {
+      toast.success('Kontak disalin ke clipboard!', {
+        description: `Sekretariat DPRD Kab. Tapin: ${CONTACT_INFO.email}`,
+      });
     });
   };
 
@@ -279,7 +287,7 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
                 variant="secondary"
                 onClick={() =>
                   toast.success(
-                    'Pemberitahuan apel dikirimkan ke 142 pegawai Sekretariat DPRD Tapin.'
+                    'Pemberitahuan apel dikirimkan ke seluruh pegawai Sekretariat DPRD Tapin.'
                   )
                 }
                 className="h-auto cursor-pointer gap-1.5 rounded-full bg-neutral-100 px-3.5 py-2 text-xs font-semibold text-neutral-700 transition-colors hover:bg-neutral-200"
@@ -449,7 +457,7 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
                   <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500"></span>
                 </div>
 
-                <div className="max-h-48 space-y-2 overflow-y-auto pr-1">
+                <div ref={chatListRef} className="max-h-48 space-y-2 overflow-y-auto pr-1">
                   {messages.map((msg) => {
                     if (msg.variant === 'yellow') {
                       return (

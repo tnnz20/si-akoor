@@ -2,17 +2,18 @@ import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { CONTACT_INFO } from '~/constants/home';
 
+import { copyToClipboard } from '@/lib/clipboard';
+
 import { Button } from '@/components/ui/button';
 
 import { Reveal } from './reveal';
 
 export function CtaSection() {
   const handleCopyContact = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(CONTACT_INFO.fullText);
-    }
-    toast.success('Kontak disalin ke clipboard!', {
-      description: `Sekretariat DPRD Kab. Tapin: ${CONTACT_INFO.email}`,
+    void copyToClipboard(CONTACT_INFO.fullText, () => {
+      toast.success('Kontak disalin ke clipboard!', {
+        description: `Sekretariat DPRD Kab. Tapin: ${CONTACT_INFO.email}`,
+      });
     });
   };
 
