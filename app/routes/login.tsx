@@ -133,7 +133,7 @@ export default function Login() {
                 </Label>
                 <Link
                   to="#bantuan-kontak"
-                  className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 hover:underline"
+                  className="text-xs-tight font-semibold text-indigo-600 hover:text-indigo-800 hover:underline"
                 >
                   Lupa Sandi?
                 </Link>
@@ -183,7 +183,7 @@ export default function Login() {
             <Button
               type="submit"
               disabled={isLoading}
-              className="mt-4 h-12 w-full cursor-pointer rounded-2xl bg-neutral-900 text-xs font-bold text-white shadow-lg transition-all hover:bg-neutral-800 hover:shadow-xl active:scale-99 disabled:cursor-not-allowed disabled:opacity-70 sm:text-sm"
+              className="mt-4 h-12 w-full cursor-pointer rounded-2xl bg-neutral-900 text-xs font-bold text-white shadow-lg transition-[transform,background-color,box-shadow] hover:bg-neutral-800 hover:shadow-xl active:scale-99 disabled:cursor-not-allowed disabled:opacity-70 sm:text-sm"
             >
               {isLoading ? (
                 <>
@@ -205,7 +205,7 @@ export default function Login() {
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
             <span className="font-semibold">Sistem Terenkripsi & Khusus Jaringan Internal</span>
           </div>
-          <p className="mt-1 text-[11px] leading-relaxed">
+          <p className="text-xs-tight mt-1 leading-relaxed">
             Hanya aparatur yang terdaftar di database Sekretariat DPRD Kabupaten Tapin yang dapat
             mengakses sistem ini.
           </p>

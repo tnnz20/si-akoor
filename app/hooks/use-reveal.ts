@@ -7,12 +7,17 @@ interface UseRevealOptions {
 
 export function useReveal<T extends HTMLElement = HTMLDivElement>(options?: UseRevealOptions) {
   const ref = useRef<T | null>(null);
-  const [visible, setVisible] = useState(() => typeof IntersectionObserver === 'undefined');
+  const [visible, setVisible] = useState(false);
   const optionsRef = useRef(options);
 
   useEffect(() => {
     const node = ref.current;
     if (!node || visible) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      const rafId = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(rafId);
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {

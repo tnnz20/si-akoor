@@ -12,7 +12,12 @@ export default function HomeLayout() {
         <Outlet />
       </div>
       <Footer />
-      <Toaster position="bottom-right" richColors />
+      <Toaster
+        position="bottom-right"
+        richColors
+        offset={{ bottom: 64 }}
+        mobileOffset={{ bottom: 64 }}
+      />
     </div>
   );
 }

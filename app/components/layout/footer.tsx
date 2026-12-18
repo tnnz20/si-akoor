@@ -2,8 +2,11 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { Link } from 'react-router';
+import { toast } from 'sonner';
 import { CONTACT_INFO } from '~/constants/home';
 import { NAV_LINKS } from '~/constants/navigation';
+
+import { copyToClipboard } from '@/lib/clipboard';
 
 import { ArrowUp, Check, Copy, Mail, MapPin } from 'lucide-react';
 
@@ -19,18 +22,21 @@ export function Footer() {
     };
   }, []);
 
-  const handleCopy = (text: string, fieldName: string) => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text);
-    }
-    setCopiedField(fieldName);
-    if (copyTimerRef.current) {
-      clearTimeout(copyTimerRef.current);
-    }
-    copyTimerRef.current = setTimeout(() => {
-      setCopiedField(null);
-      copyTimerRef.current = null;
-    }, 2000);
+  const handleCopy = (text: string, fieldName: 'address' | 'email') => {
+    void copyToClipboard(text, () => {
+      setCopiedField(fieldName);
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = setTimeout(() => {
+        setCopiedField(null);
+        copyTimerRef.current = null;
+      }, 2000);
+      toast.success(
+        fieldName === 'address' ? 'Alamat disalin ke clipboard!' : 'Email disalin ke clipboard!',
+        { description: text }
+      );
+    });
   };
 
   const scrollToTop = () => {

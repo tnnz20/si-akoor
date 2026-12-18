@@ -24,7 +24,27 @@ export default tseslint.config(
     },
   },
   {
-    files: ['app/routes/**/*.{ts,tsx}', 'app/root.tsx', 'app/components/ui/**/*.{ts,tsx}'],
+    files: ['**/*.server.{ts,tsx}', 'scripts/**/*.ts', '*.config.ts'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
+  {
+    files: ['**/*.mjs'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2024,
+      sourceType: 'module',
+      globals: globals.node,
+    },
+  },
+  {
+    files: [
+      'app/routes/**/*.{ts,tsx}',
+      'app/layouts/**/*.{ts,tsx}',
+      'app/root.tsx',
+      'app/components/ui/**/*.{ts,tsx}',
+    ],
     rules: {
       'react-refresh/only-export-components': 'off',
     },

@@ -3,9 +3,10 @@
 ## Repository
 
 - **Project:** `si-akoor` (Sistem Informasi Apel dan Koordinasi).
-- **Architecture:** Full-stack React Router v8.4 in Framework Mode, powered by Vite v8, React 19, and Tailwind CSS v4.
-- **Runtime:** Node.js `>=24.0.0` (Alpine container runtime: `node:24-alpine`).
+- **Architecture:** Full-stack React Router v8.5 in Framework Mode with Express 5 (`server.mjs`), powered by Vite v8, React 19, and Tailwind CSS v4.
+- **Runtime:** Node.js `>=26.15.0` (Alpine container runtime: `node:26.15.0-alpine`).
 - **Database:** PostgreSQL 16 (Alpine) via discrete credentials and Drizzle ORM (`postgres` driver).
+- **Design System:** Locked visual tokens and component archetypes in [`design.md`](./design.md).
 
 ---
 
@@ -13,35 +14,40 @@
 
 ```text
 .
+├── .github/workflows/     # CI/CD release deployment workflow (deploy.yml)
 ├── app/
 │   ├── components/
-│   │   ├── home/              # Landing page sections & presentation widgets (hero, features, simulator, etc.)
-│   │   ├── layout/            # Structural layout blocks (navbar, footer, sidebar, breadcrumbs)
-│   │   ├── shared/            # Reusable UI components shared across 2+ routes
-│   │   └── ui/                # shadcn/ui primitive components (button, sonner, dialog, input, etc.)
-│   ├── constants/             # Static constants & datasets
+│   │   ├── home/          # Landing page sections & presentation widgets (hero, features, simulator, etc.)
+│   │   ├── layout/        # Structural layout blocks (navbar, footer, sidebar, breadcrumbs)
+│   │   └── ui/            # shadcn/ui primitive components (button, sonner, dialog, input, etc.)
+│   ├── constants/         # Static constants & datasets (home.ts, navigation.ts)
 │   ├── db/
-│   │   ├── migrations/        # Generated SQL migrations and metadata snapshots
-│   │   ├── schema/            # Drizzle table schema definitions (*.ts)
-│   │   └── index.server.ts    # Drizzle client singleton with discrete credentials
-│   ├── hooks/                 # Custom React client hooks (use-count-up.ts, use-reveal.ts)
-│   ├── layouts/               # Route shell layouts with <Outlet /> (home-layout.tsx, etc.)
-│   ├── lib/                   # Utility helpers (cn(), logger.server.ts, etc.)
-│   ├── middleware/            # React Router 8 server middlewares (logger.server.ts, auth, etc.)
-│   ├── routes/                # Route modules (loaders, actions, page components)
-│   ├── schema/                # Zod validation schemas
-│   ├── types/                 # Shared TypeScript interfaces & types
-│   ├── app.css                # Tailwind CSS v4 imports, theme tokens & shadcn variables
-│   ├── root.tsx               # Root document layout, HTML shell, and global middleware
-│   └── routes.ts              # Route manifest & URL configuration
+│   │   ├── migrations/    # Generated SQL migrations and metadata snapshots
+│   │   ├── schema/        # Drizzle table schema definitions (*.ts)
+│   │   └── index.server.ts# Drizzle client singleton with discrete credentials
+│   ├── hooks/             # Custom React client hooks (use-count-up.ts, use-reveal.ts)
+│   ├── layouts/           # Route shell layouts with <Outlet /> (home-layout.tsx, etc.)
+│   ├── lib/               # Utility helpers (cn(), clipboard.ts, logger.server.ts, etc.)
+│   ├── middleware/        # React Router 8 server middlewares (logger.server.ts, auth, etc.)
+│   ├── routes/            # Route modules (loaders, actions, page components)
+│   ├── schema/            # (Reserved) Zod validation schemas
+│   ├── types/             # Shared TypeScript interfaces & types (home.ts, layout.ts)
+│   ├── app.css            # Tailwind CSS v4 imports, theme tokens & shadcn variables
+│   ├── root.tsx           # Root document layout, HTML shell, and global middleware
+│   └── routes.ts          # Route manifest & URL configuration
+├── docs/                  # Project plans & internal documentation
+├── public/                # Static assets (favicon.ico)
 ├── scripts/
-│   ├── migrate.ts             # Programmatic migration runner (supports local & SSH tunnel)
-│   └── tunnel.ts              # SSH port forwarding utility (ssh2)
-├── compose.yaml               # Container configuration for PostgreSQL
-├── Dockerfile                 # Multi-stage production container
-├── drizzle.config.ts          # Drizzle Kit configuration (PostgreSQL dialect)
-├── Makefile                   # Developer task automation
-└── README.md                  # Project overview and run guides
+│   ├── migrate.ts         # Programmatic migration runner (supports local & SSH tunnel)
+│   └── tunnel.ts          # SSH port forwarding utility (ssh2)
+├── .gitattributes         # LF line-ending enforcement
+├── compose.yaml           # Container configuration for PostgreSQL
+├── design.md              # Locked UI design system tokens & archetypes
+├── Dockerfile             # Multi-stage production container
+├── drizzle.config.ts      # Drizzle Kit configuration (PostgreSQL dialect)
+├── Makefile               # Developer task automation
+├── server.mjs             # Production Express 5 server (trust proxy & ALLOWED_ACTION_ORIGINS)
+└── README.md              # Project overview and run guides
 ```
 
 ---
@@ -50,7 +56,8 @@
 
 ### 1. Routing & Route Modules (React Router Framework Mode)
 
-- Define all routes in [`app/routes.ts`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/routes.ts) using `@react-router/dev/routes` helpers (`index`, `route`, `layout`, `prefix`).
+- **Official Documentation & Reference:** [React Router Docs](https://reactrouter.com/home).
+- Define all routes in [`app/routes.ts`](./app/routes.ts) using `@react-router/dev/routes` helpers (`index`, `route`, `layout`, `prefix`).
 - Wrap route groups inside persistent layout shells using `layout()`:
   ```tsx
   layout('layouts/home-layout.tsx', [
@@ -58,7 +65,7 @@
     route('login', 'routes/login.tsx'),
   ]),
   ```
-- Route files must live inside [`app/routes/`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/routes/).
+- Route files must live inside [`app/routes/`](./app/routes/).
 - Route-level code splitting is **automatic**; do not wrap route modules with manual `React.lazy()`.
 - Always import and type route functions using auto-generated types from `./+types/<route-filename>`:
   ```tsx
@@ -69,7 +76,7 @@
   export default function Home({ loaderData }: Route.ComponentProps) { ... }
   ```
 - Use React Router `<Link>` and `<NavLink>` for client-side navigation (e.g. `<Link to="/login">`). Use hash anchor links for in-page section scrolling (e.g. `<Link to="/#simulator">`). Never use raw HTML `<a href="...">` for internal routes or anchor jumps to prevent full-page browser reloads.
-- Use `useNavigation().state` in [`app/root.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/root.tsx) for page transition indicators. The root document sets `<html lang="id">` for Indonesian accessibility and screen reader fidelity.
+- Use `useNavigation().state` in [`app/root.tsx`](./app/root.tsx) for page transition indicators. The root document sets `<html lang="id">` for Indonesian accessibility and screen reader fidelity.
 - Use `HydrateFallback` for routes requiring client-side initialization skeletons.
 
 ### 2. Layout Architecture (`app/layouts/` vs `app/components/layout/`)
@@ -78,25 +85,27 @@
   - Registered via `layout(...)` in `app/routes.ts`.
   - Must render React Router v8 `<Outlet />` to host active child routes.
   - Hosts persistent page chrome (`Navbar`, `Footer`) and global layout-level providers (such as Sonner's `<Toaster />`).
-  - Example: [`app/layouts/home-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/layouts/home-layout.tsx).
+  - Example: [`app/layouts/home-layout.tsx`](./app/layouts/home-layout.tsx).
 - **`app/components/layout/` (Structural Layout Blocks)**:
   - Reserved for reusable visual layout blocks: `Navbar`, `Footer`, `Sidebar`, `Breadcrumbs`.
+  - Complex layout widgets decompose into subdirectories (e.g., `app/components/layout/sidebar/`).
   - Consumed by route layouts across the application.
-  - Navigation links must map from centralized constants in [`app/constants/navigation.ts`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/constants/navigation.ts) (`TOP_NAV_LINKS`, `NAV_LINKS`) as the single source of truth.
+  - Navigation links must map from centralized constants in [`app/constants/navigation.ts`](./app/constants/navigation.ts) (`TOP_NAV_LINKS`, `NAV_LINKS`) as the single source of truth.
 
 ### 3. Components Organization & shadcn/ui
 
-- **`app/components/ui/`**: Reserved exclusively for shadcn/ui primitives (`Button`, `Sonner`, `Dialog`, `Input`, etc.).
+- **`app/components/ui/`**: Reserved exclusively for official shadcn/ui primitives (`Button`, `Sonner`, `Dialog`, `Input`, `Avatar`, `Badge`, `Card`, `Checkbox`, `Label`, `Accordion`, `Tooltip`).
+  - **Official Component Documentation & Source Reference:** [shadcn/ui Components](https://ui.shadcn.com/docs/components).
+  - **Strict rule against custom primitives:** Never invent or build custom primitive components by yourself (e.g. manual dropdowns, floating menus, custom backdrops, or bespoke select boxes). Always refer to and install official shadcn/ui component specifications backed by `@radix-ui` primitives.
   - Standard shadcn primitives use `React.forwardRef` and are excluded from React 19 ref refactorings.
   - When adapting styling, use the `cn()` utility (`app/lib/utils.ts`) at the component call site or configure custom primitive defaults.
-  - **Never re-invent custom primitives** (like manual modal backdrops, dropdowns, accordions, or bespoke floating toast systems) when a shadcn component exists in `app/components/ui/`.
 - **`app/components/<domain>/`**: Domain/page presentation widgets belong in domain folders (e.g., `app/components/home/` contains `hero-section.tsx`, `features-section.tsx`, `simulator-section.tsx`, `comparison-section.tsx`, `divisions-section.tsx`, `faq-section.tsx`, `cta-section.tsx`).
 - **`app/components/shared/`**: Reusable custom components utilized by two or more distinct features/routes.
 - **`app/types/` & `app/constants/`**: Keep data structures and static mock datasets centralized in dedicated domain files (e.g., `app/types/home.ts`, `app/constants/home.ts`, `app/constants/navigation.ts`). Do not mix static content inside route component files. **Exception**: If a constant contains Tailwind CSS classes (e.g., dynamic style tokens, badge classes, or height utilities), keep it co-located in the component to preserve Tailwind compiler class extraction.
 
 ### 4. Global Toast Notifications (Sonner)
 
-- Standardized on **shadcn `sonner`** via `<Toaster position="bottom-right" richColors />` mounted once inside [`app/layouts/home-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/layouts/home-layout.tsx).
+- Standardized on **shadcn `sonner`** via `<Toaster position="bottom-right" richColors />` mounted once inside [`app/layouts/home-layout.tsx`](./app/layouts/home-layout.tsx).
 - Never build custom floating toast containers or pass toast state down through prop drilling.
 - Dispatch toast notifications imperatively from anywhere:
   ```typescript
@@ -111,9 +120,12 @@
 
 - **Strictly enforce canonical classes**: Never use arbitrary bracket classes when standard Tailwind v4 utilities or project tokens exist:
   - Use `min-h-dvh` instead of arbitrary `min-h-[100dvh]` or `min-h-screen`.
-  - Use semantic theme tokens (`border-neutral-200`, `bg-neutral-900`) instead of raw hex values.
-  - Use standard typography scales instead of arbitrary pixel values.
-- Design tokens and shadcn custom properties are mapped in `:root` and `@theme inline` in [`app/app.css`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/app.css).
+  - Use `rounded-4xl` instead of arbitrary `rounded-[2rem]`.
+  - Use project theme tokens (`bg-paper`, `bg-paper-dark`, `text-ink`, `text-ink-muted`, `border-rule`, `bg-accent-amber`, `text-accent-indigo`, `text-status-green`) or semantic Tailwind scales (`border-neutral-200`, `bg-neutral-900`) instead of raw hex values.
+  - Use `text-2xs` (`0.625rem` / `10px`) instead of arbitrary `text-[10px]`.
+  - Use `text-xs-tight` (`0.6875rem` / `11px`) instead of arbitrary `text-[11px]`.
+  - Use standard typography scales instead of arbitrary pixel values where standard scales fit.
+- Design tokens and shadcn custom properties are mapped in `:root` and `@theme inline` in [`app/app.css`](./app/app.css).
 
 ### 6. Avoid Barrel Files (`bundle-barrel-imports`)
 
@@ -165,17 +177,20 @@
 
 - **No `DATABASE_URL`**: Never introduce monolithic connection strings. The project uses discrete environment variables:
   `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_HOST_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`.
-- Drizzle schemas live in [`app/db/schema/`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/db/schema/) and are registered directly with the client in [`app/db/index.server.ts`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-akoor/app/db/index.server.ts).
+- Drizzle schemas live in [`app/db/schema/`](./app/db/schema/) and are registered directly with the client in [`app/db/index.server.ts`](./app/db/index.server.ts).
 - Migrations are generated into `app/db/migrations/` via `npm run db:generate` (`make db-generate`).
 - Migrations support SSH tunneling for remote deployment:
   - Local migration: `make db-migrate` (or `npm run db:migrate`)
   - Remote migration over SSH: `make db-migrate ssh=true` (or `npm run db:migrate -- --ssh`)
   - SSH tunnel credentials use `SSH_*` and `SSH_POSTGRES_*` variables in `.env`.
 
-### 10. Containerization & Compose
+### 10. Containerization, Compose & CI/CD
 
-- Default container engine is **Podman**.
+- Default local container engine is **Podman**.
 - `compose.yaml` services: `postgres` service on top attached to `si-akoor-net` network with persistent volume `postgres-data`.
+- In repository `compose.yaml`, the `app` service is kept commented out for local database-only development, and uncommented on the VPS for full-stack orchestration.
+- **Full-Stack Container Architecture:** The application image (`Dockerfile`) uses `node:26.15.0-alpine` running `node ./server.mjs` (Express 5 with `trust proxy` enabled and `ALLOWED_ACTION_ORIGINS` defaulting to `siakoor.tapinkab.go.id` alongside optional env overrides) on port `3000` under `NODE_ENV=production`. Node.js acts as the native web server; do not bundle Nginx inside the container.
+- **CI/CD Deployment:** Automated GitHub Actions workflow (`.github/workflows/deploy.yml`) builds and publishes container images to GHCR (`ghcr.io/<repo>/app`) on release tags (`v*.*.*`) or manual dispatch, and deploys via SSH using Podman.
 - Makefile supports switching engine:
   - Default: `make compose-up` / `make compose-down` (executes `podman compose`)
   - Docker: `make compose-up engine=docker` / `make compose-down engine=docker` (executes `docker compose`)
@@ -197,6 +212,18 @@
 - Imperative mood, ≤50-72 characters, no trailing period.
 - No AI attribution, no filler. Body only for breaking changes or non-obvious rationale.
 
+### 13. Form Validation & Zod Schemas (`app/schema/`)
+
+- **Mandatory Zod Validation:** All application forms (authentication, attendance, coordination, user management) MUST be validated using Zod schemas located in [`app/schema/`](./app/schema/) (e.g., `app/schema/auth.ts`).
+- **End-to-End Validation:**
+  - **Server-Side:** Route `action` functions must validate raw `FormData` via `schema.safeParse()`. If invalid, return HTTP status `400` with structured `fieldErrors` (`{ [fieldName]: errorMessage }`).
+  - **Client-Side:** Forms must validate on submit with `schema.safeParse()` for instant feedback and clear errors on input change.
+- **Field-Level Error Rendering:**
+  - Render error messages directly below the corresponding input field (`text-xs font-semibold text-rose-500`).
+  - Highlight the input border when an error exists (`border-rose-500 focus-visible:ring-rose-500`).
+  - Set `aria-invalid="true"` and `aria-describedby="<field>-error"` for accessibility.
+  - Never rely solely on generic top banners or browser native tooltips (`noValidate` recommended on `<Form>`).
+
 ---
 
 ## Verification & Quality Gates
@@ -208,7 +235,7 @@ Before pushing code or claiming completion, execute all quality gates:
 npm run format
 npm run format:check
 
-# 2. Lint with ESLint 9
+# 2. Lint with ESLint 10
 npm run lint
 
 # 3. Type check React Router types & TypeScript

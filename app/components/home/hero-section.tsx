@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { SubmitEvent } from 'react';
 
 import { Link } from 'react-router';
@@ -16,6 +16,8 @@ import {
 import { useCountUp } from '~/hooks/use-count-up';
 import { useReveal } from '~/hooks/use-reveal';
 import type { ChatMessage, HeroSectionProps } from '~/types/home';
+
+import { copyToClipboard } from '@/lib/clipboard';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -43,9 +45,16 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
   const [chartPeriod, setChartPeriod] = useState<'Bulan' | 'Tahun'>('Bulan');
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
   const [chatInput, setChatInput] = useState('');
+  const chatListRef = useRef<HTMLDivElement | null>(null);
 
   const { ref: gaugeRef, visible: gaugeVisible } = useReveal<HTMLDivElement>();
   const animatedGauge = useCountUp(gaugeValue, gaugeVisible, 1200, 1);
+
+  useEffect(() => {
+    if (messages.length > INITIAL_MESSAGES.length && chatListRef.current) {
+      chatListRef.current.scrollTop = chatListRef.current.scrollHeight;
+    }
+  }, [messages.length]);
 
   const handleQuickCheckin = () => {
     setGaugeOffset(10);
@@ -73,11 +82,10 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
   };
 
   const handleCopyContact = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(CONTACT_INFO.fullText);
-    }
-    toast.success('Kontak disalin ke clipboard!', {
-      description: `Sekretariat DPRD Kab. Tapin: ${CONTACT_INFO.email}`,
+    void copyToClipboard(CONTACT_INFO.fullText, () => {
+      toast.success('Kontak disalin ke clipboard!', {
+        description: `Sekretariat DPRD Kab. Tapin: ${CONTACT_INFO.email}`,
+      });
     });
   };
 
@@ -126,7 +134,7 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
           <Button
             asChild
-            className="h-auto cursor-pointer gap-2 rounded-full bg-amber-400 px-7 py-3.5 text-sm font-bold text-neutral-900 shadow transition-all hover:-translate-y-0.5 hover:bg-amber-500 hover:shadow-lg active:translate-y-0 sm:text-base"
+            className="h-auto cursor-pointer gap-2 rounded-full bg-amber-400 px-7 py-3.5 text-sm font-bold text-neutral-900 shadow transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-amber-500 hover:shadow-lg active:translate-y-0 sm:text-base"
           >
             <Link to="/login">
               <span>Masuk ke Sistem</span>
@@ -137,7 +145,7 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
             type="button"
             variant="outline"
             onClick={handleCopyContact}
-            className="h-auto cursor-pointer rounded-full border-neutral-300 bg-white px-6 py-3.5 text-sm font-semibold text-neutral-800 shadow-xs transition-all hover:bg-neutral-50 hover:shadow sm:text-base"
+            className="h-auto cursor-pointer rounded-full border-neutral-300 bg-white px-6 py-3.5 text-sm font-semibold text-neutral-800 shadow-xs transition-[background-color,box-shadow] duration-150 hover:bg-neutral-50 hover:shadow sm:text-base"
           >
             Bantuan Bagian Umum & Kepegawaian
           </Button>
@@ -249,7 +257,7 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
                   src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=faces"
                   alt="Pejabat Sekretariat DPRD"
                 />
-                <AvatarFallback className="text-[10px]">SD</AvatarFallback>
+                <AvatarFallback className="text-2xs">SD</AvatarFallback>
               </Avatar>
             </div>
           </div>
@@ -269,7 +277,7 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
               <Button
                 type="button"
                 onClick={handleQuickCheckin}
-                className="h-auto cursor-pointer gap-1.5 rounded-full bg-neutral-900 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-neutral-800"
+                className="h-auto cursor-pointer gap-1.5 rounded-full bg-neutral-900 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-neutral-800"
               >
                 <span className="text-sm leading-none">+</span>
                 <span>Buat Disposisi Apel</span>
@@ -279,7 +287,7 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
                 variant="secondary"
                 onClick={() =>
                   toast.success(
-                    'Pemberitahuan apel dikirimkan ke 142 pegawai Sekretariat DPRD Tapin.'
+                    'Pemberitahuan apel dikirimkan ke seluruh pegawai Sekretariat DPRD Tapin.'
                   )
                 }
                 className="h-auto cursor-pointer gap-1.5 rounded-full bg-neutral-100 px-3.5 py-2 text-xs font-semibold text-neutral-700 transition-colors hover:bg-neutral-200"
@@ -302,7 +310,7 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
           {/* Bento Grid Inside Mockup */}
           <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-12">
             {/* Bento 1: Attendance Performance */}
-            <div className="flex flex-col justify-between rounded-2xl border border-neutral-200/70 bg-[#FAF8F5] p-5 md:col-span-4">
+            <div className="bg-paper flex flex-col justify-between rounded-2xl border border-neutral-200/70 p-5 md:col-span-4">
               <div>
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-xs font-bold text-neutral-800">
@@ -311,12 +319,12 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
                   <button
                     type="button"
                     onClick={() => toast.info('Membuka rekap kehadiran internal DPRD Tapin...')}
-                    className="cursor-pointer text-[11px] font-semibold text-neutral-400 hover:text-neutral-700"
+                    className="text-xs-tight cursor-pointer font-semibold text-neutral-400 hover:text-neutral-700"
                   >
                     Lihat Semua
                   </button>
                 </div>
-                <p className="mb-3 text-[10px] text-neutral-400">Rekap Kehadiran Seluruh Bagian</p>
+                <p className="text-2xs mb-3 text-neutral-400">Rekap Kehadiran Seluruh Bagian</p>
               </div>
 
               <div
@@ -333,34 +341,33 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
                       cx="50"
                       cy="50"
                       r="38"
-                      stroke="#EAE5DC"
                       strokeWidth="9"
                       fill="transparent"
+                      className="stroke-rule"
                     />
                     <circle
                       cx="50"
                       cy="50"
                       r="38"
-                      stroke="#6366F1"
                       strokeWidth="9"
                       fill="transparent"
                       strokeDasharray="238.76"
                       strokeDashoffset={gaugeOffset}
                       strokeLinecap="round"
-                      className="transition-all duration-1000 ease-out"
+                      className="stroke-indigo-500 transition-[stroke-dashoffset] duration-1000 ease-out"
                     />
                   </svg>
                   <div className="absolute flex flex-col items-center">
                     <span className="text-2xl font-black tracking-tight text-neutral-900">
                       {animatedGauge}%
                     </span>
-                    <span className="text-[9px] font-semibold tracking-wider text-neutral-500 uppercase">
+                    <span className="text-2xs font-semibold tracking-wider text-neutral-500 uppercase">
                       Hadir Tepat
                     </span>
                   </div>
                 </div>
 
-                <div className="mt-4 flex w-full items-center justify-between border-t border-neutral-200/60 pt-3 text-[10px]">
+                <div className="text-2xs mt-4 flex w-full items-center justify-between border-t border-neutral-200/60 pt-3">
                   <div className="flex items-center gap-1 text-neutral-600">
                     <span className="h-2 w-2 rounded-full bg-indigo-500"></span>
                     <span>Tepat Waktu</span>
@@ -378,15 +385,15 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
             </div>
 
             {/* Bento 2: Follow-up action card */}
-            <div className="flex flex-col justify-between rounded-2xl border border-neutral-200/70 bg-[#FAF8F5] p-5 md:col-span-4">
+            <div className="bg-paper flex flex-col justify-between rounded-2xl border border-neutral-200/70 p-5 md:col-span-4">
               <div>
                 <div className="mb-1 flex items-center justify-between">
                   <span className="text-xs font-bold text-neutral-800">
                     Tindak Lanjut Arahan Apel
                   </span>
-                  <span className="text-[10px] font-medium text-neutral-400">2 Agenda Siap</span>
+                  <span className="text-2xs font-medium text-neutral-400">2 Agenda Siap</span>
                 </div>
-                <p className="mb-4 text-[10px] text-neutral-400">
+                <p className="text-2xs mb-4 text-neutral-400">
                   Fasilitasi Bahan Rapat Paripurna & Pengawasan
                 </p>
 
@@ -397,17 +404,17 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
                     </h4>
                     <span className="text-xs font-black text-neutral-900">78%</span>
                   </div>
-                  <p className="mb-3 text-[10px] leading-relaxed text-neutral-500">
+                  <p className="text-2xs mb-3 leading-relaxed text-neutral-500">
                     Penyelarasan notulensi apel dan koordinasi berkas sidang bersama Badan Anggaran
                     DPRD.
                   </p>
 
                   <div className="flex items-center justify-between border-t border-neutral-100 pt-2">
                     <div className="flex items-center gap-1.5">
-                      <span className="rounded bg-indigo-100 px-2 py-0.5 text-[9px] font-bold text-indigo-900">
+                      <span className="text-2xs rounded bg-indigo-100 px-2 py-0.5 font-bold text-indigo-900">
                         Bag. Persidangan
                       </span>
-                      <span className="rounded bg-neutral-100 px-2 py-0.5 text-[9px] font-bold text-neutral-700">
+                      <span className="text-2xs rounded bg-neutral-100 px-2 py-0.5 font-bold text-neutral-700">
                         Bag. Umum
                       </span>
                     </div>
@@ -415,7 +422,7 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
                       {TASK_AVATARS.map((src, i) => (
                         <Avatar key={src} className="h-5 w-5 border border-white">
                           <AvatarImage src={src} alt={`Staf ${i + 1}`} />
-                          <AvatarFallback className="text-[7px]">S{i + 1}</AvatarFallback>
+                          <AvatarFallback className="text-2xs">S{i + 1}</AvatarFallback>
                         </Avatar>
                       ))}
                     </div>
@@ -423,14 +430,14 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
                 </div>
               </div>
 
-              <div className="mt-3 flex items-center justify-between text-[11px] text-neutral-500">
+              <div className="text-xs-tight mt-3 flex items-center justify-between text-neutral-500">
                 <span>Target Sidang: 09.30 WITA</span>
                 <span className="font-bold text-indigo-600">On Schedule</span>
               </div>
             </div>
 
             {/* Bento 3: In-app chat */}
-            <div className="flex flex-col justify-between rounded-2xl border border-neutral-200/70 bg-[#FAF8F5] p-5 md:col-span-4">
+            <div className="bg-paper flex flex-col justify-between rounded-2xl border border-neutral-200/70 p-5 md:col-span-4">
               <div>
                 <div className="mb-3 flex items-center justify-between border-b border-neutral-200/60 pb-3">
                   <div className="flex items-center gap-2">
@@ -438,26 +445,26 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
                       {CHAT_AVATARS.map((src, i) => (
                         <Avatar key={src} className="h-6 w-6 border-2 border-white">
                           <AvatarImage src={src} alt={`Staf ${i + 1}`} />
-                          <AvatarFallback className="text-[8px]">S{i + 1}</AvatarFallback>
+                          <AvatarFallback className="text-2xs">S{i + 1}</AvatarFallback>
                         </Avatar>
                       ))}
                     </div>
-                    <span className="rounded-full border border-neutral-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-neutral-500">
+                    <span className="text-2xs rounded-full border border-neutral-200 bg-white px-1.5 py-0.5 font-bold text-neutral-500">
                       3 Bagian
                     </span>
                   </div>
                   <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500"></span>
                 </div>
 
-                <div className="max-h-48 space-y-2 overflow-y-auto pr-1">
+                <div ref={chatListRef} className="max-h-48 space-y-2 overflow-y-auto pr-1">
                   {messages.map((msg) => {
                     if (msg.variant === 'yellow') {
                       return (
                         <div
                           key={msg.id}
-                          className="rounded-2xl rounded-tl-sm border border-amber-200 bg-[#FDE047]/40 p-2.5 text-[11px] leading-relaxed text-neutral-900 shadow-2xs"
+                          className="text-xs-tight rounded-2xl rounded-tl-sm border border-amber-200 bg-yellow-300/40 p-2.5 leading-relaxed text-neutral-900 shadow-2xs"
                         >
-                          <div className="mb-0.5 flex items-center justify-between text-[9px] font-bold text-amber-900">
+                          <div className="text-2xs mb-0.5 flex items-center justify-between font-bold text-amber-900">
                             <span>{msg.sender}</span>
                             <span className="font-normal text-neutral-400">{msg.time}</span>
                           </div>
@@ -470,9 +477,9 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
                       return (
                         <div
                           key={msg.id}
-                          className="ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-[#D7F582] p-2.5 text-[11px] leading-relaxed text-neutral-900 shadow-2xs"
+                          className="text-xs-tight ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-lime-200 p-2.5 leading-relaxed text-neutral-900 shadow-2xs"
                         >
-                          <div className="mb-0.5 flex items-center justify-between text-[9px] font-bold text-emerald-950">
+                          <div className="text-2xs mb-0.5 flex items-center justify-between font-bold text-emerald-950">
                             <span>{msg.sender}</span>
                             <span className="font-normal text-neutral-500">{msg.time}</span>
                           </div>
@@ -484,9 +491,9 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
                     return (
                       <div
                         key={msg.id}
-                        className="ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-indigo-600 p-2.5 text-[11px] leading-relaxed text-white shadow-2xs"
+                        className="text-xs-tight ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-indigo-600 p-2.5 leading-relaxed text-white shadow-2xs"
                       >
-                        <div className="mb-0.5 flex items-center justify-between text-[9px] font-bold text-indigo-100">
+                        <div className="text-2xs mb-0.5 flex items-center justify-between font-bold text-indigo-100">
                           <span>{msg.sender}</span>
                           <span className="font-normal text-indigo-200">{msg.time}</span>
                         </div>
@@ -519,7 +526,7 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
             </div>
 
             {/* Bento 4: Today's Task Card */}
-            <div className="flex flex-col justify-between rounded-2xl border border-neutral-200/70 bg-[#FAF8F5] p-5 md:col-span-5">
+            <div className="bg-paper flex flex-col justify-between rounded-2xl border border-neutral-200/70 p-5 md:col-span-5">
               <div>
                 <div className="mb-1 flex items-center justify-between">
                   <span className="text-xs font-bold text-neutral-800">
@@ -528,12 +535,12 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
                   <button
                     type="button"
                     onClick={() => toast.info('Membuka agenda rapat & sidang dewan...')}
-                    className="cursor-pointer text-[11px] font-semibold text-neutral-400 hover:text-neutral-700"
+                    className="text-xs-tight cursor-pointer font-semibold text-neutral-400 hover:text-neutral-700"
                   >
                     Lihat Semua
                   </button>
                 </div>
-                <p className="mb-3 text-[10px] text-neutral-400">
+                <p className="text-2xs mb-3 text-neutral-400">
                   Tindak lanjut apel & penugasan staf
                 </p>
 
@@ -541,28 +548,31 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
                   <h5 className="mb-1 text-xs font-bold text-neutral-900">
                     Rekapitulasi Kehadiran & Fasilitasi Sidang
                   </h5>
-                  <p className="mb-3 text-[10px] text-neutral-500">
+                  <p className="text-2xs mb-3 text-neutral-500">
                     Verifikasi geotagging apel pagi dan persiapan notulensi rapat Komisi I & II.
                   </p>
 
-                  <div className="flex items-center justify-between text-[10px]">
+                  <div className="text-2xs flex items-center justify-between">
                     <div className="flex -space-x-1.5">
                       {AGENDA_AVATARS.map((src, i) => (
                         <Avatar key={src} className="h-5 w-5 border border-white">
                           <AvatarImage src={src} alt={`Staf ${i + 1}`} />
-                          <AvatarFallback className="text-[7px]">S{i + 1}</AvatarFallback>
+                          <AvatarFallback className="text-2xs">S{i + 1}</AvatarFallback>
                         </Avatar>
                       ))}
                     </div>
                     <div className="h-1.5 w-24 overflow-hidden rounded-full bg-neutral-100">
-                      <div className="h-full w-[82%] rounded-full bg-indigo-600"></div>
+                      <div
+                        className="h-full rounded-full bg-indigo-600"
+                        style={{ width: '82%' }}
+                      ></div>
                     </div>
                     <span className="font-bold text-neutral-700">82%</span>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-3 flex items-center justify-between text-[10px] text-neutral-400">
+              <div className="text-2xs mt-3 flex items-center justify-between text-neutral-400">
                 <span>Batas Waktu: 5 Oktober 2026</span>
                 <span className="rounded bg-emerald-50 px-2 py-0.5 font-bold text-emerald-600">
                   Aktif
@@ -571,18 +581,16 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
             </div>
 
             {/* Bento 5: Activity Monthly Report with bar chart */}
-            <div className="flex flex-col justify-between rounded-2xl border border-neutral-200/70 bg-[#FAF8F5] p-5 md:col-span-7">
+            <div className="bg-paper flex flex-col justify-between rounded-2xl border border-neutral-200/70 p-5 md:col-span-7">
               <div className="mb-1 flex items-center justify-between">
                 <div>
                   <span className="text-xs font-bold text-neutral-800">
                     Kedisiplinan Apel Sekretariat DPRD
                   </span>
-                  <p className="text-[10px] text-neutral-400">
-                    Komparasi Kehadiran Mingguan Aparatur
-                  </p>
+                  <p className="text-2xs text-neutral-400">Komparasi Kehadiran Mingguan Aparatur</p>
                 </div>
 
-                <div className="flex items-center rounded-full border border-neutral-200 bg-white p-0.5 text-[10px] font-bold">
+                <div className="text-2xs flex items-center rounded-full border border-neutral-200 bg-white p-0.5 font-bold">
                   <button
                     type="button"
                     onClick={() => setChartPeriod('Bulan')}
@@ -614,14 +622,14 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
                     <div
                       className={`w-5 rounded-full transition-colors ${bar.level} ${
                         bar.active
-                          ? 'bg-[#B7EB60] shadow-xs hover:bg-[#9ed840]'
+                          ? 'bg-lime-300 shadow-xs hover:bg-lime-400'
                           : bar.day === 'Sab' || bar.day === 'Min'
                             ? 'bg-neutral-200'
-                            : 'bg-[#C7F080] hover:bg-[#b4e662]'
+                            : 'bg-lime-200 hover:bg-lime-300'
                       }`}
                     ></div>
                     <span
-                      className={`text-[9px] ${
+                      className={`text-2xs ${
                         bar.active ? 'font-bold text-neutral-800' : 'font-semibold text-neutral-400'
                       }`}
                     >
