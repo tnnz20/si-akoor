@@ -122,6 +122,8 @@
   - Use `min-h-dvh` instead of arbitrary `min-h-[100dvh]` or `min-h-screen`.
   - Use `rounded-4xl` instead of arbitrary `rounded-[2rem]`.
   - Use project theme tokens (`bg-paper`, `bg-paper-dark`, `text-ink`, `text-ink-muted`, `border-rule`, `bg-accent-amber`, `text-accent-indigo`, `text-status-green`) or semantic Tailwind scales (`border-neutral-200`, `bg-neutral-900`) instead of raw hex values.
+  - Use `text-2xs` (`0.625rem` / `10px`) instead of arbitrary `text-[10px]`.
+  - Use `text-xs-tight` (`0.6875rem` / `11px`) instead of arbitrary `text-[11px]`.
   - Use standard typography scales instead of arbitrary pixel values where standard scales fit.
 - Design tokens and shadcn custom properties are mapped in `:root` and `@theme inline` in [`app/app.css`](./app/app.css).
 

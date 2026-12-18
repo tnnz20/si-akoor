@@ -38,12 +38,12 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
           className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-indigo-600 p-6 text-white shadow-xl sm:p-9 md:col-span-7"
           delay={0}
         >
-          <div className="pointer-events-none absolute -top-10 -right-10 h-40 w-40 rounded-full border-[28px] border-indigo-500"></div>
+          <div className="pointer-events-none absolute -top-10 -right-10 h-40 w-40 rounded-full border-8 border-indigo-500"></div>
 
           <div>
             <Badge
               variant="outline"
-              className="mb-4 rounded-full border-white/30 bg-white/20 px-3 py-1 text-[11px] font-bold tracking-wider text-indigo-100 uppercase backdrop-blur-md"
+              className="text-xs-tight mb-4 rounded-full border-white/30 bg-white/20 px-3 py-1 font-bold tracking-wider text-indigo-100 uppercase backdrop-blur-md"
             >
               Komunikasi & Disposisi Instan
             </Badge>
@@ -63,7 +63,7 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
                   {FEATURE_CHAT_AVATARS.map((src, i) => (
                     <Avatar key={src} className="h-7 w-7 border border-white">
                       <AvatarImage src={src} alt={`Staf ${i + 1}`} />
-                      <AvatarFallback className="text-[9px]">S{i + 1}</AvatarFallback>
+                      <AvatarFallback className="text-2xs">S{i + 1}</AvatarFallback>
                     </Avatar>
                   ))}
                 </div>
@@ -73,7 +73,7 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
               </div>
               <Badge
                 variant="outline"
-                className="border-emerald-200 bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700"
+                className="text-2xs border-emerald-200 bg-emerald-100 px-2 py-0.5 font-bold text-emerald-700"
               >
                 Aktif
               </Badge>
@@ -81,7 +81,7 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
 
             <div className="space-y-2 text-xs">
               <div className="rounded-xl rounded-tl-sm bg-amber-100/80 p-2.5 text-neutral-800">
-                <span className="block text-[10px] font-bold text-amber-900">Sekretaris DPRD:</span>
+                <span className="text-2xs block font-bold text-amber-900">Sekretaris DPRD:</span>
                 &ldquo;Tolong data kehadiran apel hari ini diekspor untuk bahan evaluasi
                 kedisiplinan sebelum rapat koordinasi pimpinan.&rdquo;
               </div>
@@ -95,13 +95,13 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
 
         {/* Bento 2: Rekapitulasi Otomatis */}
         <Reveal
-          className="flex flex-col justify-between rounded-3xl border border-amber-200/80 bg-[#FAF4EC] p-6 shadow-lg sm:p-9 md:col-span-5"
+          className="flex flex-col justify-between rounded-3xl border border-amber-200/80 bg-amber-50/70 p-6 shadow-lg sm:p-9 md:col-span-5"
           delay={100}
         >
           <div>
             <Badge
               variant="outline"
-              className="mb-4 rounded-full border-amber-300 bg-amber-200 px-3 py-1 text-[11px] font-bold tracking-wider text-amber-900 uppercase"
+              className="text-xs-tight mb-4 rounded-full border-amber-300 bg-amber-200 px-3 py-1 font-bold tracking-wider text-amber-900 uppercase"
             >
               Rekapitulasi Otomatis
             </Badge>
@@ -133,7 +133,7 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
                     cx="40"
                     cy="40"
                     r="32"
-                    stroke="#F3E8DC"
+                    className="stroke-amber-100"
                     strokeWidth="8"
                     fill="transparent"
                   />
@@ -141,7 +141,7 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
                     cx="40"
                     cy="40"
                     r="32"
-                    stroke="#6366F1"
+                    className="stroke-indigo-500"
                     strokeWidth="8"
                     fill="transparent"
                     strokeDasharray="201"
@@ -151,7 +151,7 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
                 </svg>
                 <div className="absolute text-center">
                   <span className="text-xl font-black text-neutral-900">{animatedGauge}%</span>
-                  <span className="block text-[8px] font-semibold text-neutral-400 uppercase">
+                  <span className="text-2xs block font-semibold text-neutral-400 uppercase">
                     Target Tercapai
                   </span>
                 </div>
@@ -178,7 +178,7 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
 
         {/* Bento 3: Jadwal & Agenda */}
         <Reveal
-          className="relative flex flex-col justify-between rounded-3xl border border-lime-300 bg-[#EBF8CC] p-6 shadow-lg sm:p-9 md:col-span-6"
+          className="relative flex flex-col justify-between rounded-3xl border border-lime-300 bg-lime-100 p-6 shadow-lg sm:p-9 md:col-span-6"
           delay={0}
         >
           <div className="pointer-events-none absolute top-6 right-6 hidden sm:block">
@@ -203,7 +203,7 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
           <div>
             <Badge
               variant="outline"
-              className="mb-4 rounded-full border-lime-400 bg-lime-300 px-3 py-1 text-[11px] font-bold tracking-wider text-lime-950 uppercase"
+              className="text-xs-tight mb-4 rounded-full border-lime-400 bg-lime-300 px-3 py-1 font-bold tracking-wider text-lime-950 uppercase"
             >
               Jadwal & Agenda
             </Badge>
@@ -229,7 +229,7 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
               </div>
             </div>
 
-            <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[11px]">
+            <div className="text-xs-tight mt-3 grid grid-cols-7 gap-1 text-center">
               <span className="font-semibold text-neutral-400">S</span>
               <span className="font-semibold text-neutral-400">S</span>
               <span className="font-semibold text-neutral-400">R</span>
@@ -265,7 +265,7 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
           <div>
             <Badge
               variant="outline"
-              className="mb-4 rounded-full border-neutral-200 bg-neutral-100 px-3 py-1 text-[11px] font-bold tracking-wider text-neutral-800 uppercase"
+              className="text-xs-tight mb-4 rounded-full border-neutral-200 bg-neutral-100 px-3 py-1 font-bold tracking-wider text-neutral-800 uppercase"
             >
               Keamanan Geofencing
             </Badge>
@@ -278,7 +278,7 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
             </p>
           </div>
 
-          <div className="mt-6 rounded-2xl border border-neutral-200/80 bg-[#FAF8F5] p-5">
+          <div className="bg-paper mt-6 rounded-2xl border border-neutral-200/80 p-5">
             <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="h-3 w-3 animate-pulse rounded-full bg-emerald-500"></span>
@@ -286,7 +286,7 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
                   Halaman Kantor DPRD Kab. Tapin
                 </span>
               </div>
-              <span className="text-[10px] font-bold text-neutral-500">Radius: 25 Meter</span>
+              <span className="text-2xs font-bold text-neutral-500">Radius: 25 Meter</span>
             </div>
 
             <div className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white p-3 text-xs">
@@ -296,12 +296,12 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
                 </div>
                 <div>
                   <p className="font-bold text-neutral-900">Validasi Biometrik & Liveness</p>
-                  <p className="text-[10px] text-neutral-400">
+                  <p className="text-2xs text-neutral-400">
                     Titik Koordinat: Jl. Brigjend H. Hasan Basry
                   </p>
                 </div>
               </div>
-              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+              <span className="text-xs-tight rounded-full bg-emerald-50 px-2.5 py-1 font-bold text-emerald-700">
                 Terverifikasi
               </span>
             </div>

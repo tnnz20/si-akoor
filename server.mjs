@@ -78,8 +78,15 @@ const onListen = (error) => {
 };
 const server = host ? app.listen(port, host, onListen) : app.listen(port, onListen);
 
+let isShuttingDown = false;
+
 for (const signal of ['SIGTERM', 'SIGINT']) {
   process.once(signal, () => {
+    if (isShuttingDown) {
+      return;
+    }
+    isShuttingDown = true;
+
     const forceExitTimer = setTimeout(() => process.exit(1), 10000);
     forceExitTimer.unref();
     server.close((error) => {

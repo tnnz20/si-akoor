@@ -38,6 +38,9 @@
   --font-hand: 'Caveat', cursive;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
+  --text-2xs: 0.625rem;
+  --text-xs-tight: 0.6875rem;
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -125,7 +128,7 @@
 }
 
 .bg-brand-mesh {
-  background-color: #faf7f2;
+  background-color: var(--color-paper);
   background-image: radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px);
   background-size: 22px 22px;
   background-attachment: fixed;
