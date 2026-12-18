@@ -6,8 +6,6 @@ import type { FeaturesSectionProps } from '~/types/home';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 
-import { Reveal } from './reveal';
-
 export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
   const { ref: gaugeRef, visible: gaugeVisible } = useReveal<HTMLDivElement>();
   const animatedGauge = useCountUp(94.2, gaugeVisible, 1200, 1);
@@ -17,7 +15,7 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
 
   return (
     <section id="keunggulan" className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:px-8">
-      <Reveal className="mx-auto mb-16 max-w-2xl text-center">
+      <div className="mx-auto mb-16 max-w-2xl text-center">
         <div className="relative inline-block">
           <span className="font-hand inline-block -rotate-3 transform rounded-full bg-amber-300 px-3 py-0.5 text-lg font-bold text-neutral-900 shadow-sm">
             Kenapa Si Akoor?
@@ -30,14 +28,11 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
           Menghubungkan presensi apel pagi dengan tindak lanjut instruksi Sekretaris Dewan dan
           Pimpinan Bagian tanpa hambatan birokrasi manual.
         </p>
-      </Reveal>
+      </div>
 
       <div id="fitur" className="grid grid-cols-1 gap-6 md:grid-cols-12">
         {/* Bento 1: Koordinasi Pasca Apel */}
-        <Reveal
-          className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-indigo-600 p-6 text-white shadow-xl sm:p-9 md:col-span-7"
-          delay={0}
-        >
+        <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-indigo-600 p-6 text-white shadow-xl sm:p-9 md:col-span-7">
           <div className="pointer-events-none absolute -top-10 -right-10 h-40 w-40 rounded-full border-8 border-indigo-500"></div>
 
           <div>
@@ -91,13 +86,10 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
               </div>
             </div>
           </div>
-        </Reveal>
+        </div>
 
         {/* Bento 2: Rekapitulasi Otomatis */}
-        <Reveal
-          className="flex flex-col justify-between rounded-3xl border border-amber-200/80 bg-amber-50/70 p-6 shadow-lg sm:p-9 md:col-span-5"
-          delay={100}
-        >
+        <div className="flex flex-col justify-between rounded-3xl border border-amber-200/80 bg-amber-50/70 p-6 shadow-lg sm:p-9 md:col-span-5">
           <div>
             <Badge
               variant="outline"
@@ -174,13 +166,10 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
               </div>
             </div>
           </div>
-        </Reveal>
+        </div>
 
         {/* Bento 3: Jadwal & Agenda */}
-        <Reveal
-          className="relative flex flex-col justify-between rounded-3xl border border-lime-300 bg-lime-100 p-6 shadow-lg sm:p-9 md:col-span-6"
-          delay={0}
-        >
+        <div className="relative flex flex-col justify-between rounded-3xl border border-lime-300 bg-lime-100 p-6 shadow-lg sm:p-9 md:col-span-6">
           <div className="pointer-events-none absolute top-6 right-6 hidden sm:block">
             <span className="font-hand inline-block -rotate-6 text-lg font-bold text-lime-950">
               Notifikasi H-30 Menit
@@ -255,13 +244,10 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
               <span className="p-1 text-neutral-400">11</span>
             </div>
           </div>
-        </Reveal>
+        </div>
 
         {/* Bento 4: Geofencing */}
-        <Reveal
-          className="flex flex-col justify-between rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-lg sm:p-9 md:col-span-6"
-          delay={100}
-        >
+        <div className="flex flex-col justify-between rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-lg sm:p-9 md:col-span-6">
           <div>
             <Badge
               variant="outline"
@@ -306,7 +292,7 @@ export function FeaturesSection({ statHadir }: FeaturesSectionProps) {
               </span>
             </div>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );
