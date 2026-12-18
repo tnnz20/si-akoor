@@ -143,16 +143,15 @@ export function Navbar() {
                   </div>
                 </SheetHeader>
 
-                <nav aria-label="Navigasi mobile" className="mt-5 flex flex-col gap-1.5">
+                <nav aria-label="Navigasi mobile" className="mt-2 flex flex-col">
                   {TOP_NAV_LINKS.map((item) => (
                     <Link
                       key={item.label}
                       to={item.href}
                       onClick={handleDrawerLinkClick}
-                      className="flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap text-neutral-700 transition-colors hover:bg-white hover:text-neutral-900"
+                      className="border-b border-neutral-200/70 py-3 text-sm font-semibold whitespace-nowrap text-neutral-700 transition-colors duration-150 hover:text-neutral-900"
                     >
-                      <span>{item.label}</span>
-                      <ArrowRight className="h-3.5 w-3.5 text-neutral-400" aria-hidden="true" />
+                      {item.label}
                     </Link>
                   ))}
                 </nav>
