@@ -59,7 +59,7 @@ export function ApelDetailDialog({ activity, onClose }: ApelDetailDialogProps) {
             </div>
 
             <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
-              <div className="border-cream-border bg-cream-canvas flex flex-wrap items-center gap-3 rounded-xl border p-3.5 text-xs">
+              <div className="border-cream-border bg-paper flex flex-wrap items-center gap-3 rounded-xl border p-3.5 text-xs">
                 <span
                   aria-hidden="true"
                   className="grid size-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-800"
@@ -82,7 +82,7 @@ export function ApelDetailDialog({ activity, onClose }: ApelDetailDialogProps) {
                   <FileText aria-hidden="true" className="size-3.5 text-emerald-700" />
                   Transkrip Rekaman
                 </h3>
-                <p className="border-cream-border bg-cream-canvas rounded-xl border p-3.5 text-sm leading-relaxed whitespace-pre-wrap text-stone-800">
+                <p className="border-cream-border bg-paper rounded-xl border p-3.5 text-sm leading-relaxed whitespace-pre-wrap text-stone-800">
                   {activity.transcript}
                 </p>
               </section>
@@ -168,7 +168,7 @@ export function ApelDetailDialog({ activity, onClose }: ApelDetailDialogProps) {
               </section>
             </div>
 
-            <div className="border-cream-border bg-cream-canvas/70 flex shrink-0 justify-end border-t px-5 py-3.5 sm:px-6">
+            <div className="border-cream-border bg-paper/70 flex shrink-0 justify-end border-t px-5 py-3.5 sm:px-6">
               <Button
                 type="button"
                 variant="outline"

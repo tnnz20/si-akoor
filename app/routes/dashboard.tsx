@@ -50,7 +50,7 @@ function AttendanceTrend() {
         </div>
       </div>
       <ul
-        className="border-cream-border bg-cream-canvas grid grid-cols-5 gap-1 rounded-xl border px-2 py-3 text-center sm:gap-3 sm:px-3"
+        className="border-cream-border bg-paper grid grid-cols-5 gap-1 rounded-xl border px-2 py-3 text-center sm:gap-3 sm:px-3"
         aria-label={trend.label}
       >
         {trend.bars.map(([label, value]) => (
@@ -60,7 +60,7 @@ function AttendanceTrend() {
                 className="relative w-full max-w-14 rounded-t-md bg-emerald-700"
                 style={{ height: `${value}%` }}
               >
-                <span className="absolute inset-x-0 top-2 text-[0.625rem] font-bold text-white sm:text-xs">
+                <span className="text-2xs absolute inset-x-0 top-2 font-bold text-white sm:text-xs">
                   {value}%
                 </span>
               </div>
@@ -153,7 +153,7 @@ export default function Dashboard() {
           </p>
           <ul className="mt-4 space-y-3">
             {DASHBOARD_DIRECTIVES.map(({ title, unit, deadline, progress, status }) => (
-              <li key={title} className="border-cream-border bg-cream-canvas rounded-xl border p-3">
+              <li key={title} className="border-cream-border bg-paper rounded-xl border p-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <h3 className="text-xs font-bold">{title}</h3>
                   <span className={badge}>{status}</span>

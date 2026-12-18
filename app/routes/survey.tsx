@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SubmitEvent } from 'react';
 
+import { MAX_COMMENT_LENGTH, surveySchema } from '@/schema/survey';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -27,8 +28,6 @@ export const meta: Route.MetaFunction = () => [
   { title: `${DASHBOARD_LINKS.survey.label} — Si Akoor` },
 ];
 
-const MAX_COMMENT_LENGTH = 500;
-
 const SENTIMENT_TONE: Record<number, string> = {
   1: 'border-rose-200 bg-rose-50 text-rose-900',
   2: 'border-amber-200 bg-amber-50 text-amber-900',
@@ -39,6 +38,8 @@ const SENTIMENT_TONE: Record<number, string> = {
 
 const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Survey() {
   const [phase, setPhase] = useState<'idle' | 'invalid' | 'sending' | 'sent'>('idle');
+  const [ratingError, setRatingError] = useState('');
+  const [commentError, setCommentError] = useState('');
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [aspects, setAspects] = useState<string[]>([]);
@@ -74,6 +75,8 @@ const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Surv
     clearTimeout(timer.current);
     timer.current = undefined;
     setPhase('idle');
+    setRatingError('');
+    setCommentError('');
     setRating(0);
     setHoveredRating(0);
     setAspects([]);
@@ -84,12 +87,24 @@ const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Surv
     event.preventDefault();
     if (timer.current !== undefined || phase === 'sent') return;
 
-    const selectedValue = new FormData(event.currentTarget).get('rating');
-    if (!SURVEY_RATINGS.some(({ value }) => value === selectedValue)) {
+    const formData = new FormData(event.currentTarget);
+    const parsed = surveySchema.safeParse({
+      rating: formData.get('rating'),
+      aspects,
+      comment,
+    });
+
+    if (!parsed.success) {
+      const nextRatingError = parsed.error.issues.find((issue) => issue.path[0] === 'rating');
+      const nextCommentError = parsed.error.issues.find((issue) => issue.path[0] === 'comment');
+      setRatingError(nextRatingError?.message ?? '');
+      setCommentError(nextCommentError?.message ?? '');
       setPhase('invalid');
       return;
     }
 
+    setRatingError('');
+    setCommentError('');
     setPhase('sending');
     timer.current = setTimeout(() => {
       timer.current = undefined;
@@ -161,7 +176,7 @@ const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Surv
                             ? 'border-amber-400 bg-amber-50/90 shadow-xs'
                             : isLit
                               ? '-translate-y-0.5 border-amber-300/80 bg-amber-50/50'
-                              : 'border-cream-border bg-cream-canvas hover:bg-cream-hover/60 hover:-translate-y-0.5 hover:border-amber-300'
+                              : 'border-cream-border bg-paper hover:bg-cream-hover/60 hover:-translate-y-0.5 hover:border-amber-300'
                         }`}
                       >
                         <input
@@ -173,7 +188,8 @@ const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Surv
                           aria-invalid={invalid}
                           onChange={() => {
                             setRating(numeric);
-                            if (invalid) setPhase('idle');
+                            setRatingError('');
+                            if (invalid && !commentError) setPhase('idle');
                           }}
                           className="peer sr-only"
                         />
@@ -190,7 +206,7 @@ const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Surv
                         <span className="mt-1.5 text-xs font-extrabold text-stone-800 tabular-nums">
                           {value}
                         </span>
-                        <span className="text-dashboard-caption mt-0.5 hidden truncate font-medium text-stone-600 sm:block">
+                        <span className="text-2xs mt-0.5 hidden truncate font-medium text-stone-600 sm:block">
                           {label}
                         </span>
                         <span className="sr-only">
@@ -205,7 +221,7 @@ const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Surv
                   className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs transition-colors ${
                     displayedOption
                       ? SENTIMENT_TONE[Number(displayedOption.value)]
-                      : 'border-cream-border bg-cream-canvas text-stone-600'
+                      : 'border-cream-border bg-paper text-stone-600'
                   }`}
                 >
                   <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -225,14 +241,14 @@ const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Surv
                   </div>
                 </div>
 
-                {invalid ? (
+                {ratingError ? (
                   <p
                     id="survey-rating-error"
                     className="text-destructive flex items-center gap-1.5 text-xs font-semibold"
                     role="alert"
                   >
                     <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
-                    Pilih salah satu nilai kepuasan terlebih dahulu.
+                    {ratingError}
                   </p>
                 ) : null}
               </fieldset>
@@ -266,7 +282,7 @@ const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Surv
                         className={`focus-visible:outline-ring inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
                           active
                             ? 'border-emerald-700 bg-emerald-700 text-white'
-                            : 'border-cream-border bg-cream-canvas hover:bg-cream-hover text-stone-700'
+                            : 'border-cream-border bg-paper hover:bg-cream-hover text-stone-700'
                         }`}
                       >
                         {active ? <Check aria-hidden="true" className="size-3.5" /> : null}
@@ -299,9 +315,24 @@ const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Surv
                     selectedOption?.placeholder ??
                     'Tulis komentar, apresiasi, atau saran perbaikan Anda di sini...'
                   }
-                  onChange={(event) => setComment(event.currentTarget.value)}
-                  className="border-cream-border bg-cream-canvas focus-visible:outline-ring w-full rounded-xl border p-3.5 text-sm text-stone-900 placeholder:text-stone-500 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+                  aria-invalid={Boolean(commentError)}
+                  aria-describedby={commentError ? 'survey-comment-error' : undefined}
+                  onChange={(event) => {
+                    setComment(event.currentTarget.value);
+                    if (commentError) setCommentError('');
+                  }}
+                  className="border-cream-border bg-paper focus-visible:outline-ring w-full rounded-xl border p-3.5 text-sm text-stone-900 placeholder:text-stone-500 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
                 />
+                {commentError ? (
+                  <p
+                    id="survey-comment-error"
+                    className="text-destructive flex items-center gap-1.5 text-xs font-semibold"
+                    role="alert"
+                  >
+                    <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
+                    {commentError}
+                  </p>
+                ) : null}
 
                 {comment.length === 0 ? (
                   <div className="space-y-1.5">
@@ -387,7 +418,7 @@ const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Surv
                 </div>
               </div>
 
-              <div className="border-cream-border bg-cream-canvas space-y-3 rounded-xl border p-4 text-xs">
+              <div className="border-cream-border bg-paper space-y-3 rounded-xl border p-4 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold text-stone-600">Penilaian Anda</span>
                   <span className="inline-flex items-center gap-1.5 font-bold text-stone-900">

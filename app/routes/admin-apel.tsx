@@ -124,7 +124,7 @@ const AdminApel: (props: Route.ComponentProps) => React.JSX.Element = function A
                   return (
                     <tr
                       key={activity.id}
-                      className="hover:bg-cream-canvas/80 transition-colors duration-150"
+                      className="hover:bg-paper/80 transition-colors duration-150"
                     >
                       <th scope="row" className="px-4 py-3.5 font-normal">
                         <div className="flex items-center gap-2.5">

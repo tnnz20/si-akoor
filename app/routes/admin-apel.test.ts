@@ -92,7 +92,7 @@ test('wizard step 3 shows employee attendance table with editable status and bul
     ['Pegawai', 'Status Kehadiran', 'Keterangan']
   );
   assert.match(table, /<th scope="row"/);
-  assert.match(table, /type="checkbox"[^>]*aria-label="Pilih semua pegawai"/);
+  assert.match(table, /role="checkbox"[^>]*aria-label="Pilih semua pegawai"/);
   for (const status of ['present', 'excused', 'sick', 'duty']) {
     assert.match(table, new RegExp(`<option value="${status}">`));
   }

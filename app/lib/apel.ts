@@ -1,3 +1,5 @@
+import { apelAudioFileSchema, apelTranscriptSchema, attendanceRowSchema } from '@/schema/apel';
+
 import type { AttendanceRow, BulkAttendanceStatus, ProcessPhase } from '@/types/apel';
 
 const longDateFormatter = new Intl.DateTimeFormat('id-ID', {
@@ -33,13 +35,13 @@ export function formatFileSize(bytes: number): string {
 }
 
 export function audioError(file: File): string {
-  if (!/\.(wav|mp3)$/i.test(file.name)) return 'Pilih berkas WAV atau MP3.';
-  return file.size === 0 ? 'Berkas audio kosong.' : '';
+  const result = apelAudioFileSchema.safeParse(file);
+  return result.success ? '' : (result.error.issues[0]?.message ?? 'Berkas audio tidak valid.');
 }
 
 export function transcriptError(phase: ProcessPhase, transcript: string): string {
-  if (phase !== 'done') return 'Selesaikan pemrosesan audio sebelum melanjutkan.';
-  return transcript.trim() ? '' : 'Contoh transkrip tidak boleh kosong.';
+  const result = apelTranscriptSchema.safeParse({ phase, transcript });
+  return result.success ? '' : (result.error.issues[0]?.message ?? 'Transkrip tidak valid.');
 }
 
 export function applyBulkStatus(
@@ -57,8 +59,8 @@ export function attendanceSummary(rows: readonly AttendanceRow[]) {
 }
 
 export function attendanceError(row: AttendanceRow): string {
-  if (row.status === 'unset') return 'Pilih status kehadiran.';
-  return row.status !== 'present' && !row.reason?.trim() ? 'Isi keterangan untuk status ini.' : '';
+  const result = attendanceRowSchema.safeParse(row);
+  return result.success ? '' : (result.error.issues[0]?.message ?? 'Data kehadiran tidak valid.');
 }
 
 export function apelSnapshot(transcript: string, rows: readonly AttendanceRow[]) {
