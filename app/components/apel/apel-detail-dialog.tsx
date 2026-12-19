@@ -1,5 +1,7 @@
 import { attendanceSummary, formatApelDate, formatApelWeekday, formatFileSize } from '@/lib/apel';
 
+import { AttendanceSummaryBadges } from '@/components/apel/attendance-summary-badges';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -11,19 +13,17 @@ import {
 
 import type { ApelActivity, AttendanceStatus } from '@/types/apel';
 
-import { ATTENDANCE_SHORT_LABELS, DEMO_EMPLOYEES } from '@/constants/apel';
+import { ATTENDANCE_SHORT_LABELS, DEMO_EMPLOYEE_BY_ID } from '@/constants/apel';
 
 import { CalendarDays, FileAudio, FileText, Users } from 'lucide-react';
 
 const STATUS_BADGE: Record<AttendanceStatus, string> = {
-  present: 'bg-emerald-100 text-emerald-900',
-  excused: 'bg-amber-100 text-amber-900',
-  sick: 'bg-rose-100 text-rose-900',
-  duty: 'bg-sky-100 text-sky-900',
-  unset: 'bg-cream-sand text-stone-700',
+  present: 'border-transparent bg-emerald-100 text-emerald-900',
+  excused: 'border-transparent bg-amber-100 text-amber-900',
+  sick: 'border-transparent bg-rose-100 text-rose-900',
+  duty: 'border-transparent bg-sky-100 text-sky-900',
+  unset: 'border-transparent bg-cream-sand text-stone-700',
 };
-
-const employeeById = new Map(DEMO_EMPLOYEES.map((employee) => [employee.id, employee]));
 
 interface ApelDetailDialogProps {
   activity: ApelActivity | null;
@@ -35,18 +35,18 @@ export function ApelDetailDialog({ activity, onClose }: ApelDetailDialogProps) {
 
   return (
     <Dialog open={activity !== null} onOpenChange={(open) => (!open ? onClose() : undefined)}>
-      <DialogContent className="border-cream-border bg-cream-surface flex max-h-[90dvh] w-[calc(100%-1.5rem)] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-2xl">
+      <DialogContent className="border-cream-border bg-cream-surface dialog-panel flex w-11/12 flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:w-full sm:max-w-2xl">
         {activity && counts ? (
           <>
             <div className="border-cream-border shrink-0 border-b px-5 pt-5 pr-12 pb-4 sm:px-6 sm:pr-12">
               <div className="mb-2 flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-900">
+                <Badge className="border-transparent bg-emerald-100 text-emerald-900">
                   Selesai Direkap
-                </span>
-                <span className="bg-cream-sand inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold text-stone-700">
+                </Badge>
+                <Badge className="bg-cream-sand gap-1 border-transparent text-stone-700">
                   <CalendarDays aria-hidden="true" className="size-3" />
                   <time dateTime={activity.date}>{formatApelWeekday(activity.date)}</time>
-                </span>
+                </Badge>
               </div>
               <DialogHeader className="text-left">
                 <DialogTitle className="text-lg font-extrabold tracking-tight text-stone-900">
@@ -96,26 +96,7 @@ export function ApelDetailDialog({ activity, onClose }: ApelDetailDialogProps) {
                     <Users aria-hidden="true" className="size-3.5 text-emerald-700" />
                     Presensi Pegawai ({activity.attendance.length})
                   </h3>
-                  <div className="flex flex-wrap gap-1.5 text-xs font-semibold tabular-nums">
-                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-emerald-900">
-                      {counts.present} Hadir
-                    </span>
-                    {counts.excused > 0 ? (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-900">
-                        {counts.excused} Izin
-                      </span>
-                    ) : null}
-                    {counts.sick > 0 ? (
-                      <span className="rounded-full bg-rose-100 px-2 py-0.5 text-rose-900">
-                        {counts.sick} Sakit
-                      </span>
-                    ) : null}
-                    {counts.duty > 0 ? (
-                      <span className="rounded-full bg-sky-100 px-2 py-0.5 text-sky-900">
-                        {counts.duty} TL
-                      </span>
-                    ) : null}
-                  </div>
+                  <AttendanceSummaryBadges counts={counts} />
                 </div>
 
                 <div className="border-cream-border overflow-x-auto rounded-xl border">
@@ -125,23 +106,23 @@ export function ApelDetailDialog({ activity, onClose }: ApelDetailDialogProps) {
                   >
                     <thead className="bg-cream-sand text-muted-foreground tracking-wide uppercase">
                       <tr>
-                        <th scope="col" className="px-3.5 py-2.5">
+                        <th scope="col" className="px-2.5 py-2.5 sm:px-3.5">
                           Pegawai
                         </th>
-                        <th scope="col" className="px-3.5 py-2.5">
+                        <th scope="col" className="px-2.5 py-2.5 sm:px-3.5">
                           Status
                         </th>
-                        <th scope="col" className="px-3.5 py-2.5">
+                        <th scope="col" className="px-2.5 py-2.5 sm:px-3.5">
                           Keterangan
                         </th>
                       </tr>
                     </thead>
                     <tbody className="divide-cream-border bg-cream-surface divide-y">
                       {activity.attendance.map((row) => {
-                        const employee = employeeById.get(row.id);
+                        const employee = DEMO_EMPLOYEE_BY_ID.get(row.id);
                         return (
                           <tr key={row.id}>
-                            <th scope="row" className="px-3.5 py-2.5 font-normal">
+                            <th scope="row" className="min-w-0 px-2.5 py-2.5 font-normal sm:px-3.5">
                               <span className="block font-bold text-stone-900">
                                 {employee?.name ?? row.id}
                               </span>
@@ -151,14 +132,14 @@ export function ApelDetailDialog({ activity, onClose }: ApelDetailDialogProps) {
                                 </span>
                               ) : null}
                             </th>
-                            <td className="px-3.5 py-2.5 whitespace-nowrap">
-                              <span
-                                className={`inline-flex rounded-full px-2.5 py-0.5 font-semibold ${STATUS_BADGE[row.status]}`}
-                              >
+                            <td className="px-2.5 py-2.5 whitespace-nowrap sm:px-3.5">
+                              <Badge className={STATUS_BADGE[row.status]}>
                                 {ATTENDANCE_SHORT_LABELS[row.status]}
-                              </span>
+                              </Badge>
                             </td>
-                            <td className="px-3.5 py-2.5 text-stone-700">{row.reason || '—'}</td>
+                            <td className="min-w-0 px-2.5 py-2.5 wrap-anywhere text-stone-700 sm:px-3.5">
+                              {row.reason || '—'}
+                            </td>
                           </tr>
                         );
                       })}

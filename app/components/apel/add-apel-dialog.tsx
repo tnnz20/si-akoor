@@ -34,10 +34,10 @@ import { DEMO_EMPLOYEES, EXAMPLE_TRANSCRIPT } from '@/constants/apel';
 
 import { Check } from 'lucide-react';
 
-const STEPS: readonly { id: AddApelStep; label: string; number: number }[] = [
-  { id: 'date', label: 'Tanggal', number: 1 },
-  { id: 'audio', label: 'Rekaman Audio', number: 2 },
-  { id: 'employees', label: 'Daftar Pegawai', number: 3 },
+const STEPS: readonly { id: AddApelStep; label: string; shortLabel: string; number: number }[] = [
+  { id: 'date', label: 'Tanggal', shortLabel: 'Tanggal', number: 1 },
+  { id: 'audio', label: 'Rekaman Audio', shortLabel: 'Audio', number: 2 },
+  { id: 'employees', label: 'Daftar Pegawai', shortLabel: 'Pegawai', number: 3 },
 ];
 
 const STEP_COPY: Record<AddApelStep, { title: string; description: string }> = {
@@ -122,6 +122,7 @@ export function AddApelWizardContent({
     setTranscript('');
     setPhase('processing');
     setFailNext(false);
+    setAttemptedSave(false);
     timerRef.current = setTimeout(() => {
       setPhase(shouldFail ? 'failed' : 'done');
       if (!shouldFail) setTranscript(EXAMPLE_TRANSCRIPT);
@@ -135,6 +136,7 @@ export function AddApelWizardContent({
     const error = file ? audioError(file) : '';
     setFileError(error);
     setAttemptedAudioNext(false);
+    setAttemptedSave(false);
 
     if (!file || error) {
       setAudio(null);
@@ -149,11 +151,11 @@ export function AddApelWizardContent({
 
   function handleAudioSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setAttemptedAudioNext(true);
     if (!audio) {
       setFileError('Unggah berkas audio WAV atau MP3 terlebih dahulu.');
       return;
     }
+    setAttemptedAudioNext(true);
     if (transcriptError(phase, transcript)) return;
     goToStep('employees');
   }
@@ -181,6 +183,11 @@ export function AddApelWizardContent({
 
   function handleFinalSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!audio) {
+      setFileError('Unggah berkas audio WAV atau MP3 terlebih dahulu.');
+      goToStep('audio');
+      return;
+    }
     setAttemptedSave(true);
     if (rows.some(attendanceError)) return;
 
@@ -188,8 +195,8 @@ export function AddApelWizardContent({
     onSave({
       id: `apel-${date}-${Date.now()}`,
       date,
-      audioName: audio?.name ?? `rekaman-apel-${date}.mp3`,
-      audioSize: audio?.size ?? 0,
+      audioName: audio.name,
+      audioSize: audio.size,
       transcript: snapshot.transcript,
       attendance: snapshot.attendance,
     });
@@ -200,7 +207,7 @@ export function AddApelWizardContent({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="border-cream-border bg-paper/50 shrink-0 border-b px-5 py-3 sm:px-6">
-        <ol aria-label="Tahap tambah kegiatan apel" className="flex items-center gap-2">
+        <ol aria-label="Tahap tambah kegiatan apel" className="flex items-center gap-1.5 sm:gap-2">
           {STEPS.map((item, index) => {
             const isActive = index === activeStepIndex;
             const isCompleted = index < activeStepIndex;
@@ -208,7 +215,7 @@ export function AddApelWizardContent({
               <li
                 key={item.id}
                 aria-current={isActive ? 'step' : undefined}
-                className="flex min-w-0 flex-1 items-center gap-2"
+                className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2"
               >
                 <span
                   className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums transition-colors ${
@@ -222,7 +229,7 @@ export function AddApelWizardContent({
                   {isCompleted ? <Check aria-hidden="true" className="size-3.5" /> : item.number}
                 </span>
                 <span
-                  className={`truncate text-xs font-semibold ${
+                  className={`text-xs font-semibold whitespace-nowrap ${
                     isActive
                       ? 'text-stone-900'
                       : isCompleted
@@ -230,7 +237,8 @@ export function AddApelWizardContent({
                         : 'text-stone-500'
                   }`}
                 >
-                  {item.label}
+                  <span className="sm:hidden">{item.shortLabel}</span>
+                  <span className="hidden sm:inline">{item.label}</span>
                 </span>
                 {index < STEPS.length - 1 ? (
                   <span
@@ -314,7 +322,7 @@ export function AddApelDialog({ open, onOpenChange, existingDates, onSave }: Add
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className={`border-cream-border bg-cream-surface flex max-h-[90dvh] w-[calc(100%-1.5rem)] flex-col gap-0 overflow-hidden rounded-2xl p-0 transition-[max-width] duration-200 ${DIALOG_WIDTH[step]}`}
+        className={`border-cream-border bg-cream-surface dialog-panel flex w-11/12 flex-col gap-0 overflow-hidden rounded-2xl p-0 transition-[max-width] duration-200 sm:w-full ${DIALOG_WIDTH[step]}`}
       >
         <div className="border-cream-border shrink-0 border-b px-5 pt-5 pr-12 pb-4 sm:px-6 sm:pr-12">
           <DialogHeader className="text-left">

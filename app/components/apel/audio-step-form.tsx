@@ -97,7 +97,7 @@ export function AudioStepForm({
                   onChange={onSelectAudio}
                   aria-invalid={Boolean(fileError)}
                   aria-describedby={fileError ? 'apel-file-error' : undefined}
-                  className="border-cream-border bg-cream-surface h-10 cursor-pointer rounded-xl py-1.5 text-xs file:mr-3 file:rounded-lg file:bg-stone-900 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-white"
+                  className="border-cream-border bg-cream-surface h-10 cursor-pointer rounded-xl py-1.5 text-xs file:mr-3 file:rounded-lg file:bg-stone-900 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-white aria-invalid:border-rose-500 aria-invalid:focus-visible:ring-rose-500"
                 />
               </div>
             </div>
@@ -181,7 +181,7 @@ export function AudioStepForm({
             value={transcript}
             disabled={phase !== 'done'}
             placeholder="Unggah berkas audio untuk menampilkan dan mengedit contoh transkrip..."
-            className="border-cream-border bg-background focus-visible:outline-ring w-full rounded-xl border p-3 text-sm text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            className="border-cream-border bg-background focus-visible:outline-ring w-full rounded-xl border p-3 text-sm text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-rose-500 aria-invalid:focus-visible:outline-rose-500"
             aria-invalid={Boolean(textError)}
             aria-describedby={`apel-transcript-help${textError ? ' apel-transcript-error' : ''}`}
             onChange={(event) => onTranscriptChange(event.target.value)}

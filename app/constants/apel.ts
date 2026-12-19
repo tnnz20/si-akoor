@@ -9,6 +9,10 @@ export const DEMO_EMPLOYEES: readonly DemoEmployee[] = [
   { id: 'demo-03', name: 'Citra Lestari', unit: 'Bagian Fasilitasi Penganggaran' },
 ] as const;
 
+export const DEMO_EMPLOYEE_BY_ID: ReadonlyMap<string, DemoEmployee> = new Map(
+  DEMO_EMPLOYEES.map((employee) => [employee.id, employee])
+);
+
 export const ATTENDANCE_LABELS = {
   present: 'Hadir',
   excused: 'Izin',

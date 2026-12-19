@@ -1,5 +1,7 @@
 # SI-AKOOR: Frontend Apel dan Survei — Rencana Implementasi
 
+> **Catatan historis:** Dokumen ini adalah draf MVP awal (`/admin/apel`, `/survey`, dan role switcher). Implementasi pada PR #4 berevolusi menjadi rute `/dashboard`, `/dashboard/admin/apel`, dan `/dashboard/survey` di bawah `dashboard-layout.tsx` tanpa role switcher.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Tujuan:** Admin dapat memilih rekaman, mengoreksi contoh transkrip, dan mencatat presensi. Admin dan pegawai dapat mengisi survei kepuasan.

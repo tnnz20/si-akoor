@@ -93,9 +93,7 @@ test('wizard step 3 shows employee attendance table with editable status and bul
   );
   assert.match(table, /<th scope="row"/);
   assert.match(table, /role="checkbox"[^>]*aria-label="Pilih semua pegawai"/);
-  for (const status of ['present', 'excused', 'sick', 'duty']) {
-    assert.match(table, new RegExp(`<option value="${status}">`));
-  }
+  assert.match(table, /role="combobox"[^>]*aria-label="Status Alya Pratama"/);
   assert.match(table, /Belum diisi/);
   assert.match(step3, /Simpan Kegiatan Apel/);
   assert.doesNotMatch(step3, /id="apel-audio"/);

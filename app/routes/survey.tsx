@@ -4,6 +4,7 @@ import type { SubmitEvent } from 'react';
 import { MAX_COMMENT_LENGTH, surveySchema } from '@/schema/survey';
 import { toast } from 'sonner';
 
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 import { DASHBOARD_LINKS } from '@/constants/navigation';
@@ -36,7 +37,7 @@ const SENTIMENT_TONE: Record<number, string> = {
   5: 'border-emerald-300 bg-emerald-100/80 text-emerald-950',
 };
 
-const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Survey() {
+export default function Survey() {
   const [phase, setPhase] = useState<'idle' | 'invalid' | 'sending' | 'sent'>('idle');
   const [ratingError, setRatingError] = useState('');
   const [commentError, setCommentError] = useState('');
@@ -119,12 +120,12 @@ const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Surv
     <div className="min-w-0 space-y-6 text-stone-900">
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="bg-cream-sand rounded-full px-2.5 py-0.5 text-xs font-semibold text-stone-700">
+          <Badge className="bg-cream-sand border-transparent text-stone-700">
             Data Demo · Simulasi
-          </span>
-          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-900">
+          </Badge>
+          <Badge className="border-transparent bg-emerald-100 text-emerald-900">
             Evaluasi Layanan Apel
-          </span>
+          </Badge>
         </div>
         <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
           {DASHBOARD_LINKS.survey.label}
@@ -146,7 +147,7 @@ const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Surv
               <fieldset
                 className="min-w-0 space-y-3 disabled:opacity-60"
                 disabled={sending}
-                aria-describedby={invalid ? 'survey-rating-error' : undefined}
+                aria-describedby={ratingError ? 'survey-rating-error' : undefined}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <legend className="text-sm font-bold text-stone-900">
@@ -321,7 +322,7 @@ const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Surv
                     setComment(event.currentTarget.value);
                     if (commentError) setCommentError('');
                   }}
-                  className="border-cream-border bg-paper focus-visible:outline-ring w-full rounded-xl border p-3.5 text-sm text-stone-900 placeholder:text-stone-500 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+                  className="border-cream-border bg-paper focus-visible:outline-ring w-full rounded-xl border p-3.5 text-sm text-stone-900 placeholder:text-stone-500 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 aria-invalid:border-rose-500 aria-invalid:focus-visible:outline-rose-500"
                 />
                 {commentError ? (
                   <p
@@ -435,12 +436,12 @@ const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Surv
                     <p className="mb-2 font-semibold text-stone-600">Aspek Dipilih</p>
                     <div className="flex flex-wrap gap-1.5">
                       {aspects.map((aspect) => (
-                        <span
+                        <Badge
                           key={aspect}
-                          className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-semibold text-emerald-900"
+                          className="border-transparent bg-emerald-100 text-emerald-900"
                         >
                           {aspect}
-                        </span>
+                        </Badge>
                       ))}
                     </div>
                   </div>
@@ -479,9 +480,9 @@ const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Surv
               <h2 id="survey-preview-heading" className="text-sm font-bold text-stone-900">
                 Pratinjau Jawaban
               </h2>
-              <span className="bg-cream-sand rounded-full px-2.5 py-0.5 text-xs font-bold text-stone-700 tabular-nums">
+              <Badge className="bg-cream-sand border-transparent font-bold text-stone-700 tabular-nums">
                 {progressScore}%
-              </span>
+              </Badge>
             </div>
 
             <div className="space-y-1.5">
@@ -555,6 +556,4 @@ const Survey: (props: Route.ComponentProps) => React.JSX.Element = function Surv
       ) : null}
     </div>
   );
-};
-
-export default Survey;
+}

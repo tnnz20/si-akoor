@@ -5,6 +5,13 @@ import { attendanceError, attendanceSummary, formatApelDate } from '@/lib/apel';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 import type { AttendanceRow, BulkAttendanceStatus } from '@/types/apel';
 
@@ -13,7 +20,7 @@ import {
   ATTENDANCE_LABELS,
   ATTENDANCE_SHORT_LABELS,
   BULK_ATTENDANCE_STATUSES,
-  DEMO_EMPLOYEES,
+  DEMO_EMPLOYEE_BY_ID,
 } from '@/constants/apel';
 
 import { ArrowLeft, CalendarDays, Check, FileAudio, Users } from 'lucide-react';
@@ -135,7 +142,7 @@ export function EmployeesStepForm({
 
           <div
             role="region"
-            aria-labelledby="apel-attendance-heading"
+            aria-label="Gulir tabel presensi pegawai"
             tabIndex={0}
             className={`border-cream-border overflow-x-auto rounded-xl border ${focusRing}`}
           >
@@ -155,7 +162,7 @@ export function EmployeesStepForm({
                   <th scope="col" className="px-3 py-2.5">
                     Pegawai
                   </th>
-                  <th scope="col" className="w-44 px-3 py-2.5">
+                  <th scope="col" className="w-48 px-3 py-2.5">
                     Status Kehadiran
                   </th>
                   <th scope="col" className="px-3 py-2.5">
@@ -164,8 +171,9 @@ export function EmployeesStepForm({
                 </tr>
               </thead>
               <tbody className="divide-cream-border bg-cream-surface divide-y">
-                {rows.map((row, index) => {
-                  const employee = DEMO_EMPLOYEES[index];
+                {rows.map((row) => {
+                  const employee = DEMO_EMPLOYEE_BY_ID.get(row.id);
+                  const employeeName = employee?.name ?? row.id;
                   const error = attemptedSave ? attendanceError(row) : '';
                   const errorId = `${row.id}-error`;
                   const requiresReason = row.status !== 'present' && row.status !== 'unset';
@@ -174,36 +182,50 @@ export function EmployeesStepForm({
                     <tr key={row.id} className="align-top">
                       <td className="px-3 py-3">
                         <Checkbox
-                          aria-label={`Pilih ${employee.name}`}
+                          aria-label={`Pilih ${employeeName}`}
                           className="mt-1"
                           checked={selected.has(row.id)}
                           onCheckedChange={(checked) => onToggleRow(row.id, checked === true)}
                         />
                       </td>
                       <th scope="row" className="px-3 py-3 font-normal">
-                        <span className="block font-bold text-stone-900">{employee.name}</span>
-                        <span className="text-muted-foreground block text-xs">{employee.unit}</span>
+                        <span className="block font-bold text-stone-900">{employeeName}</span>
+                        {employee ? (
+                          <span className="text-muted-foreground block text-xs">
+                            {employee.unit}
+                          </span>
+                        ) : null}
                       </th>
                       <td className="px-3 py-2.5">
-                        <select
-                          aria-label={`Status ${employee.name}`}
-                          className={`border-cream-border bg-background h-9 w-full rounded-lg border px-2.5 text-xs font-medium text-stone-900 ${focusRing}`}
+                        <Select
                           value={row.status}
-                          aria-invalid={Boolean(error && row.status === 'unset')}
-                          aria-describedby={error && row.status === 'unset' ? errorId : undefined}
-                          onChange={(event) => {
-                            const status = ALL_ATTENDANCE_STATUSES.find(
-                              (item) => item === event.target.value
-                            );
+                          onValueChange={(value) => {
+                            const status = ALL_ATTENDANCE_STATUSES.find((item) => item === value);
                             if (status) onUpdateRow({ ...row, status });
                           }}
                         >
-                          {ALL_ATTENDANCE_STATUSES.map((status) => (
-                            <option key={status} value={status}>
-                              {ATTENDANCE_LABELS[status]}
-                            </option>
-                          ))}
-                        </select>
+                          <SelectTrigger
+                            aria-label={`Status ${employeeName}`}
+                            aria-invalid={Boolean(error && row.status === 'unset')}
+                            aria-describedby={error && row.status === 'unset' ? errorId : undefined}
+                            className="border-cream-border bg-background text-stone-900"
+                          >
+                            <SelectValue placeholder="Pilih status">
+                              {ATTENDANCE_LABELS[row.status]}
+                            </SelectValue>
+                          </SelectTrigger>
+                          <SelectContent className="border-cream-border bg-cream-surface">
+                            {ALL_ATTENDANCE_STATUSES.map((status) => (
+                              <SelectItem
+                                key={status}
+                                value={status}
+                                className="focus:bg-cream-hover text-stone-900"
+                              >
+                                {ATTENDANCE_LABELS[status]}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                         {error && row.status === 'unset' ? (
                           <p
                             id={errorId}
@@ -216,8 +238,8 @@ export function EmployeesStepForm({
                       </td>
                       <td className="px-3 py-2.5">
                         <Input
-                          aria-label={`Keterangan ${employee.name}`}
-                          className="border-cream-border h-9 rounded-lg px-2.5 text-xs"
+                          aria-label={`Keterangan ${employeeName}`}
+                          className="border-cream-border h-9 rounded-lg px-2.5 text-xs aria-invalid:border-rose-500 aria-invalid:focus-visible:ring-rose-500"
                           placeholder={
                             requiresReason ? 'Wajib diisi untuk status ini...' : 'Opsional'
                           }

@@ -40,7 +40,7 @@ export function DateStepForm({
             value={date}
             aria-invalid={Boolean(dateError)}
             aria-describedby={dateError ? 'apel-date-error' : 'apel-date-help'}
-            className="border-cream-border bg-background h-11 rounded-xl"
+            className="border-cream-border bg-background h-11 rounded-xl aria-invalid:border-rose-500 aria-invalid:focus-visible:ring-rose-500"
             onChange={(event) => onDateChange(event.currentTarget.value)}
           />
           {dateError ? (

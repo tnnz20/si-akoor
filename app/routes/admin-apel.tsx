@@ -6,6 +6,8 @@ import { attendanceSummary, formatApelDate, formatApelWeekday, formatFileSize } 
 
 import { AddApelDialog } from '@/components/apel/add-apel-dialog';
 import { ApelDetailDialog } from '@/components/apel/apel-detail-dialog';
+import { AttendanceSummaryBadges } from '@/components/apel/attendance-summary-badges';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 import type { ApelActivity } from '@/types/apel';
@@ -21,7 +23,7 @@ export const meta: Route.MetaFunction = () => [
   { title: `${DASHBOARD_LINKS.apel.label} — Si Akoor` },
 ];
 
-const AdminApel: (props: Route.ComponentProps) => React.JSX.Element = function AdminApel() {
+export default function AdminApel() {
   const [activities, setActivities] = useState<ApelActivity[]>(() => [...INITIAL_APEL_ACTIVITIES]);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [selectedActivity, setSelectedActivity] = useState<ApelActivity | null>(null);
@@ -42,12 +44,10 @@ const AdminApel: (props: Route.ComponentProps) => React.JSX.Element = function A
     <div className="min-w-0 space-y-5 text-stone-900">
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="bg-cream-sand rounded-full px-2.5 py-0.5 text-xs font-semibold text-stone-700">
-            Data Demo
-          </span>
-          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-900 tabular-nums">
+          <Badge className="bg-cream-sand border-transparent text-stone-700">Data Demo</Badge>
+          <Badge className="border-transparent bg-emerald-100 text-emerald-900 tabular-nums">
             {activities.length} Kegiatan Tercatat
-          </span>
+          </Badge>
         </div>
         <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
           {DASHBOARD_LINKS.apel.label}
@@ -83,7 +83,7 @@ const AdminApel: (props: Route.ComponentProps) => React.JSX.Element = function A
 
         <div
           role="region"
-          aria-labelledby="apel-list-heading"
+          aria-label="Gulir tabel daftar kegiatan apel"
           tabIndex={0}
           className="border-cream-border focus-visible:outline-ring overflow-x-auto rounded-xl border focus-visible:outline-2 focus-visible:outline-offset-2"
         >
@@ -164,31 +164,15 @@ const AdminApel: (props: Route.ComponentProps) => React.JSX.Element = function A
                         </div>
                       </td>
                       <td className="px-4 py-3.5">
-                        <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
-                          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-semibold text-emerald-900">
-                            {summary.present}/{activity.attendance.length} Hadir
-                          </span>
-                          {summary.excused > 0 ? (
-                            <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">
-                              {summary.excused} Izin
-                            </span>
-                          ) : null}
-                          {summary.sick > 0 ? (
-                            <span className="rounded-full bg-rose-100 px-2 py-0.5 font-semibold text-rose-900">
-                              {summary.sick} Sakit
-                            </span>
-                          ) : null}
-                          {summary.duty > 0 ? (
-                            <span className="rounded-full bg-sky-100 px-2 py-0.5 font-semibold text-sky-900">
-                              {summary.duty} TL
-                            </span>
-                          ) : null}
-                        </div>
+                        <AttendanceSummaryBadges
+                          counts={summary}
+                          total={activity.attendance.length}
+                        />
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-1 font-semibold text-emerald-900">
+                        <Badge className="border-transparent bg-emerald-100 text-emerald-900">
                           Tersimpan
-                        </span>
+                        </Badge>
                       </td>
                       <td className="px-4 py-3.5 text-right">
                         <Button
@@ -226,6 +210,4 @@ const AdminApel: (props: Route.ComponentProps) => React.JSX.Element = function A
       <ApelDetailDialog activity={selectedActivity} onClose={() => setSelectedActivity(null)} />
     </div>
   );
-};
-
-export default AdminApel;
+}

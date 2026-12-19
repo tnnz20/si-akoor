@@ -1,115 +1,177 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { NavLink, Outlet, useMatch } from 'react-router';
+import { NavLink, Outlet, useLocation, useMatch } from 'react-router';
 
-import { AccountMenu } from '@/components/layout/sidebar/account-menu';
-import { Badge } from '@/components/ui/badge';
+import { AccountMenu, ProfileDialog } from '@/components/layout/sidebar/account-menu';
+import { SidebarBrandContent, SidebarNavContent } from '@/components/layout/sidebar/sidebar-nav';
+import { Button } from '@/components/ui/button';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import { Toaster } from '@/components/ui/sonner';
 
-import { DASHBOARD_UNITS, type DashboardUnit } from '@/constants/dashboard';
+import type { DashboardUnit } from '@/constants/dashboard';
 import { DASHBOARD_LINKS } from '@/constants/navigation';
 
-import { LayoutGrid, MapPin, Radio } from 'lucide-react';
+import { Menu } from 'lucide-react';
 
-export type DashboardOutletContext = { role: 'admin'; unit: DashboardUnit };
+export type DashboardOutletContext = { unit: DashboardUnit };
 
 const { overview, survey, apel } = DASHBOARD_LINKS;
-const links: { href: string; label: string; icon: typeof MapPin; badge?: string }[] = [
-  { ...overview, icon: LayoutGrid },
-  { ...apel, icon: MapPin, badge: '25m' },
-  { ...survey, icon: Radio },
-];
-
-const navItem =
-  'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring';
-const monogram =
-  'grid size-9 shrink-0 place-items-center rounded-xl bg-stone-900 text-xs font-extrabold text-white';
 
 export default function DashboardLayout() {
+  const location = useLocation();
   const [unit, setUnit] = useState<DashboardUnit>('ALL');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const closingViaActionRef = useRef(false);
+  const openProfileRafRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    return () => {
+      if (openProfileRafRef.current !== undefined) {
+        cancelAnimationFrame(openProfileRafRef.current);
+      }
+    };
+  }, []);
+
+  const handleOpenProfile = () => {
+    if (openProfileRafRef.current !== undefined) {
+      cancelAnimationFrame(openProfileRafRef.current);
+    }
+    openProfileRafRef.current = requestAnimationFrame(() => {
+      openProfileRafRef.current = undefined;
+      setProfileOpen(true);
+    });
+  };
+
   const isApel = useMatch(apel.href) !== null;
   const isSurvey = useMatch(survey.href) !== null;
   const page = isApel ? apel : isSurvey ? survey : overview;
 
+  useEffect(() => {
+    const rafId = requestAnimationFrame(() => setDrawerOpen(false));
+    return () => cancelAnimationFrame(rafId);
+  }, [location.pathname, location.hash]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 1024px)');
+    const handleViewportChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        closingViaActionRef.current = true;
+        setDrawerOpen(false);
+      }
+    };
+
+    mediaQuery.addEventListener('change', handleViewportChange);
+    return () => mediaQuery.removeEventListener('change', handleViewportChange);
+  }, []);
+
+  const handleDrawerOpenChange = (open: boolean) => {
+    if (open) {
+      closingViaActionRef.current = false;
+    }
+    setDrawerOpen(open);
+  };
+
+  const closeDrawerFromAction = () => {
+    closingViaActionRef.current = true;
+    setDrawerOpen(false);
+  };
+
   return (
     <>
       <div className="bg-paper grid min-h-dvh font-sans text-stone-900 antialiased lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="border-cream-border bg-cream-surface flex min-w-0 flex-col text-stone-900 lg:sticky lg:top-0 lg:h-dvh lg:border-r">
+        <aside className="border-cream-border bg-cream-surface hidden min-w-0 flex-col text-stone-900 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:border-r">
           <NavLink
             end
             to={overview.href}
             className="focus-visible:outline-ring border-cream-border flex h-16 shrink-0 items-center gap-3 border-b px-5 focus-visible:outline-2 focus-visible:-outline-offset-2"
           >
-            <span className={monogram} aria-hidden="true">
-              AK
-            </span>
-            <span>
-              <span className="block text-sm font-extrabold tracking-tight">
-                Si Akoor{' '}
-                <span className="text-xs-tight font-bold text-emerald-800">.DPRD Tapin</span>
-              </span>
-              <span className="text-2xs block font-medium text-stone-500">
-                Sekretariat DPRD Kab. Tapin
-              </span>
-            </span>
+            <SidebarBrandContent />
           </NavLink>
-          <div className="flex-1 space-y-6 p-4 lg:overflow-y-auto">
-            <nav aria-label="Menu Utama" className="space-y-1">
-              <p className="text-2xs mb-2 px-3 font-bold tracking-wider text-stone-500 uppercase">
-                Menu Utama
-              </p>
-              {links.map(({ href, label, icon: Icon, badge }) => (
-                <NavLink
-                  end
-                  key={href}
-                  to={href}
-                  className={`${navItem} hover:bg-cream-hover aria-[current=page]:bg-cream-sand py-2.5 aria-[current=page]:text-emerald-900`}
-                >
-                  <Icon aria-hidden="true" className="size-4 shrink-0" />
-                  {label}
-                  {badge ? (
-                    <Badge className="ml-auto bg-emerald-100 text-emerald-900">{badge}</Badge>
-                  ) : null}
-                </NavLink>
-              ))}
-            </nav>
-            {page === overview ? (
-              <div role="group" aria-labelledby="dashboard-unit-filter" className="space-y-1">
-                <p
-                  id="dashboard-unit-filter"
-                  className="text-2xs mb-2 px-3 font-bold tracking-wider text-stone-500 uppercase"
-                >
-                  Filter Unit Kerja
-                </p>
-                {DASHBOARD_UNITS.map(({ key, label, total }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={unit === key}
-                    onClick={() => setUnit(key)}
-                    className={`${navItem} hover:bg-cream-hover aria-pressed:bg-cream-sand cursor-pointer aria-pressed:text-emerald-900`}
-                  >
-                    {label}
-                    <span className="ml-auto tabular-nums">{total}</span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-          <AccountMenu />
+          <SidebarNavContent
+            showUnitFilter={page === overview}
+            unit={unit}
+            onUnitChange={setUnit}
+          />
+          <AccountMenu onOpenProfile={handleOpenProfile} />
         </aside>
+
         <div className="min-w-0">
-          <header className="border-cream-border bg-paper flex h-16 flex-col justify-center border-y px-4 sm:px-6 lg:border-t-0 lg:px-8">
-            <p className="text-xs-tight font-medium text-stone-500">
-              Portal Pegawai / {page.label}
-            </p>
-            <p className="text-sm font-extrabold text-stone-900 sm:text-base">{page.label}</p>
+          <header className="border-cream-border bg-paper/95 sticky top-0 z-40 flex h-16 items-center gap-3 border-b px-4 backdrop-blur-xs sm:px-6 lg:static lg:px-8">
+            <Sheet open={drawerOpen} onOpenChange={handleDrawerOpenChange}>
+              <SheetTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Buka menu dashboard"
+                  className="border-cream-border bg-cream-surface hover:bg-cream-hover size-9 shrink-0 cursor-pointer rounded-xl border text-stone-800 lg:hidden"
+                >
+                  <Menu className="size-4" aria-hidden="true" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent
+                side="left"
+                overlayClassName="lg:hidden"
+                onCloseAutoFocus={(event) => {
+                  if (closingViaActionRef.current) {
+                    event.preventDefault();
+                    closingViaActionRef.current = false;
+                  }
+                }}
+                className="border-cream-border bg-cream-surface flex w-5/6 max-w-xs flex-col gap-0 p-0 lg:hidden"
+              >
+                <SheetHeader className="border-cream-border flex h-16 shrink-0 flex-row items-center gap-3 space-y-0 border-b px-5 pr-12 text-left">
+                  <NavLink
+                    end
+                    to={overview.href}
+                    onClick={closeDrawerFromAction}
+                    className="flex items-center gap-3"
+                  >
+                    <SidebarBrandContent />
+                  </NavLink>
+                  <SheetTitle className="sr-only">Menu Dashboard Si Akoor</SheetTitle>
+                  <SheetDescription className="sr-only">
+                    Navigasi halaman utama dan filter unit kerja dashboard Si Akoor.
+                  </SheetDescription>
+                </SheetHeader>
+                <SidebarNavContent
+                  showUnitFilter={page === overview}
+                  unit={unit}
+                  onUnitChange={setUnit}
+                  onNavigate={closeDrawerFromAction}
+                />
+                <AccountMenu
+                  variant="inline"
+                  onAction={closeDrawerFromAction}
+                  onOpenProfile={handleOpenProfile}
+                />
+              </SheetContent>
+            </Sheet>
+
+            <div className="min-w-0">
+              <p className="text-xs-tight truncate font-medium text-stone-500">
+                Portal Pegawai / {page.label}
+              </p>
+              <p className="truncate text-sm font-extrabold text-stone-900 sm:text-base">
+                {page.label}
+              </p>
+            </div>
           </header>
+
           <main className="mx-auto max-w-6xl min-w-0 px-4 pt-6 pb-10 sm:px-6 lg:px-8">
-            <Outlet context={{ role: 'admin', unit } satisfies DashboardOutletContext} />
+            <Outlet context={{ unit } satisfies DashboardOutletContext} />
           </main>
         </div>
       </div>
+      <ProfileDialog open={profileOpen} onOpenChange={setProfileOpen} />
       <Toaster position="bottom-right" richColors />
     </>
   );

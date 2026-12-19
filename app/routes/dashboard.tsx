@@ -1,11 +1,22 @@
 import { useState } from 'react';
 
 import { Link, useOutletContext } from 'react-router';
-import { DASHBOARD_DIRECTIVES, DASHBOARD_TRENDS, getDashboardScope } from '~/constants/dashboard';
-import type { DashboardOutletContext } from '~/layouts/dashboard-layout';
+
+import type { DashboardOutletContext } from '@/layouts/dashboard-layout';
+
+import { Badge } from '@/components/ui/badge';
+
+import { DASHBOARD_DIRECTIVES, DASHBOARD_TRENDS, getDashboardScope } from '@/constants/dashboard';
+import { DASHBOARD_LINKS } from '@/constants/navigation';
+
+import type { Route } from './+types/dashboard';
+
+export const meta: Route.MetaFunction = () => [
+  { title: `${DASHBOARD_LINKS.overview.label} — Si Akoor` },
+];
 
 const panel = 'min-w-0 rounded-2xl border border-cream-border bg-cream-surface p-5 shadow-sm';
-const badge = 'rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-900';
+const badge = 'border-transparent bg-emerald-100 text-emerald-900';
 const columns = [
   'Nama Pegawai',
   'Bagian / Unit Kerja',
@@ -73,7 +84,7 @@ function AttendanceTrend() {
         <span>
           Target Ketertiban TPP: <strong>90.0%</strong>
         </span>
-        <span className="font-bold text-emerald-800 dark:text-emerald-300">{trend.summary}</span>
+        <span className="font-bold text-emerald-800">{trend.summary}</span>
       </div>
     </section>
   );
@@ -90,13 +101,11 @@ export default function Dashboard() {
       >
         <div>
           <div className="mb-2 flex flex-wrap gap-2">
-            <span className={badge}>Apel Pagi Selesai Direkap</span>
-            <span className="bg-cream-sand rounded-full px-2.5 py-1 text-xs font-semibold">
+            <Badge className={badge}>Apel Pagi Selesai Direkap</Badge>
+            <Badge className="bg-cream-sand border-transparent text-stone-900">
               Cakupan: {scope}
-            </span>
-            <span className="bg-cream-sand rounded-full px-2.5 py-1 text-xs font-semibold">
-              Data Demo
-            </span>
+            </Badge>
+            <Badge className="bg-cream-sand border-transparent text-stone-900">Data Demo</Badge>
           </div>
           <h1
             id="dashboard-overview"
@@ -132,9 +141,11 @@ export default function Dashboard() {
             <dd className="mt-3 flex flex-wrap items-baseline gap-2">
               <strong className="text-2xl font-extrabold tabular-nums">{value}</strong>
               {note ? (
-                <span className={note === 'Pegawai' ? 'text-muted-foreground text-xs' : badge}>
-                  {note}
-                </span>
+                note === 'Pegawai' ? (
+                  <span className="text-muted-foreground text-xs">{note}</span>
+                ) : (
+                  <Badge className={badge}>{note}</Badge>
+                )
               ) : null}
             </dd>
             <dd className="text-muted-foreground mt-1 text-xs">{detail}</dd>
@@ -156,7 +167,7 @@ export default function Dashboard() {
               <li key={title} className="border-cream-border bg-paper rounded-xl border p-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <h3 className="text-xs font-bold">{title}</h3>
-                  <span className={badge}>{status}</span>
+                  <Badge className={badge}>{status}</Badge>
                 </div>
                 <p className="text-muted-foreground mt-1 text-xs">
                   {unit} • {deadline}
@@ -189,7 +200,7 @@ export default function Dashboard() {
         </p>
         <div
           role="region"
-          aria-labelledby="dashboard-attendance"
+          aria-label="Gulir tabel rekap kehadiran apel"
           tabIndex={0}
           className="border-cream-border mt-4 overflow-x-auto rounded-xl border"
         >
@@ -216,15 +227,15 @@ export default function Dashboard() {
                   <td className="px-4 py-3 tabular-nums">{time}</td>
                   <td className="px-4 py-3">{location}</td>
                   <td className="px-4 py-3 text-right">
-                    <span
+                    <Badge
                       className={
                         status === 'Tepat Waktu'
                           ? badge
-                          : `rounded-full px-2.5 py-1 font-semibold ${status === 'Dinas Luar' ? 'bg-sky-100 text-sky-900' : 'bg-amber-100 text-amber-900'}`
+                          : `border-transparent ${status === 'Dinas Luar' ? 'bg-sky-100 text-sky-900' : 'bg-amber-100 text-amber-900'}`
                       }
                     >
                       {status}
-                    </span>
+                    </Badge>
                   </td>
                 </tr>
               ))}
