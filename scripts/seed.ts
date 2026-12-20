@@ -1,6 +1,6 @@
 import { type ScriptDb, getScriptDb } from './db';
 import { seedAdmin } from './seed-admin';
-import { seedEmployees } from './seed-employees';
+import { loadEmployeesFromCsv, resolveEmployeesCsvPath, seedEmployees } from './seed-employees';
 import { isRemoteOrProduction, resolveSeedPassword } from './seed-user';
 
 async function runMasterSeed() {
@@ -8,18 +8,29 @@ async function runMasterSeed() {
   let scriptDb: ScriptDb | null = null;
 
   try {
-    // Fail fast before opening DB/SSH connections when remote/prod password env is missing.
+    // Fail fast before opening DB/SSH connections when remote/prod env or CSV data is invalid.
     resolveSeedPassword('ADMIN_PASSWORD', 'admin123');
+    const { filePath, isBundledSample } = resolveEmployeesCsvPath();
+    const shouldSeedEmployees =
+      !isRemoteOrProduction() || !isBundledSample || process.argv.includes('--allow-sample-seed');
+
+    const employees = shouldSeedEmployees
+      ? (() => {
+          resolveSeedPassword('DEFAULT_USER_PASSWORD', 'Tapin2026!');
+          return loadEmployeesFromCsv(filePath);
+        })()
+      : null;
+
     scriptDb = await getScriptDb();
     await seedAdmin(scriptDb);
     console.log('');
 
-    if (isRemoteOrProduction() && !process.argv.includes('--allow-sample-seed')) {
-      console.log(
-        '⏭️ Skipping sample employee accounts with --ssh or NODE_ENV=production. Pass --allow-sample-seed to include demo accounts.'
-      );
+    if (employees) {
+      await seedEmployees(scriptDb, { filePath, employees });
     } else {
-      await seedEmployees(scriptDb);
+      console.log(
+        '⏭️ Skipping bundled sample employee accounts with --ssh or NODE_ENV=production. Pass --file <path/to/employees.csv> for real data or --allow-sample-seed for demo accounts.'
+      );
     }
     console.log('');
 

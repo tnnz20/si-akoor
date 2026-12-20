@@ -36,7 +36,7 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 │   ├── lib/                 # Shared & server helpers (apel, cn, clipboard, password.server, logger.server)
 │   ├── middleware/          # React Router server middleware (logger.server)
 │   ├── routes/              # Route modules (home, login, dashboard, admin-apel, survey)
-│   ├── schema/              # Zod validation schemas (apel.ts, survey.ts)
+│   ├── schema/              # Zod validation schemas (apel.ts, employee-seed.ts, survey.ts)
 │   ├── types/               # Shared TypeScript interfaces & types (apel, home, layout)
 │   ├── app.css              # Tailwind CSS v4 theme tokens & shadcn variables
 │   ├── root.tsx             # Root HTML shell (lang="id") & global middleware
@@ -44,13 +44,16 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 ├── docs/                    # Project plans & internal documentation
 ├── public/                  # Static assets (favicon.ico)
 ├── scripts/
-│   ├── db.ts                # Shared PostgreSQL / SSH tunnel connection helper
-│   ├── migrate.ts           # Drizzle migration runner (local & SSH tunnel)
-│   ├── seed-admin.ts        # Idempotent admin account seeder
-│   ├── seed-employees.ts    # Idempotent sample employee seeder
-│   ├── seed-user.ts         # Shared transactional seed helper & guards
-│   ├── seed.ts              # Master database seeder
-│   └── tunnel.ts            # SSH port forwarder (ssh2)
+│   ├── data/
+│   │   └── employees.csv      # Bundled sample employee dataset (RFC 4180 CSV)
+│   ├── db.ts                  # Shared PostgreSQL / SSH tunnel connection helper
+│   ├── migrate.ts             # Drizzle migration runner (local & SSH tunnel)
+│   ├── seed-admin.ts          # Idempotent admin account seeder
+│   ├── seed-employees.test.ts # Unit tests for CSV parsing & file selector
+│   ├── seed-employees.ts      # CSV-backed employee seeder with --file opt-in
+│   ├── seed-user.ts           # Shared transactional seed helper & guards
+│   ├── seed.ts                # Master database seeder
+│   └── tunnel.ts              # SSH port forwarder (ssh2)
 ├── .env.example             # Environment template
 ├── .gitattributes           # LF line-ending enforcement
 ├── AGENTS.md                # AI agent & engineering guidelines
@@ -116,18 +119,25 @@ make db-migrate ssh=true
 ### 5. Seed Database
 
 ```bash
-# Seed admin + sample employees locally:
+# Seed admin + bundled sample employees (scripts/data/employees.csv) locally:
 make db-seed
 # or: npm run db:seed
+
+# Seed employees only from bundled CSV or a custom CSV file (validated via app/schema/employee-seed.ts):
+make db-seed-employees
+make db-seed-employees file=path/to/employees.csv
+make db-seed file=path/to/employees.csv
 
 # Seed admin account only (skips existing credentials by default):
 make db-seed-admin
 # Reset existing admin credentials/profile from .env intentionally:
 make db-seed-admin force=true
 
-# Remote DB over SSH tunnel (requires explicit ADMIN_PASSWORD in env; skips sample employees):
+# Remote DB over SSH tunnel (requires explicit ADMIN_PASSWORD / DEFAULT_USER_PASSWORD in env;
+# .env.example leaves passwords blank, and bundled sample employees are skipped unless --allow-sample-seed is passed):
 make db-seed ssh=true
 make db-seed-admin ssh=true
+make db-seed-employees ssh=true file=path/to/employees.csv
 ```
 
 ### 6. Start Development or Production Server
@@ -145,25 +155,26 @@ make start
 
 ## Available Commands (Makefile)
 
-| Makefile Target                              | Underlying Command                                | Description                                                        |
-| :------------------------------------------- | :------------------------------------------------ | :----------------------------------------------------------------- |
-| `make install`                               | `npm install`                                     | Install npm dependencies                                           |
-| `make dev`                                   | `npm run dev`                                     | Start React Router dev server on port `5173`                       |
-| `make build`                                 | `npm run build`                                   | Build production client and server bundles                         |
-| `make start`                                 | `npm run start`                                   | Start production Express server (`node ./server.mjs`)              |
-| `make typecheck`                             | `npm run typecheck`                               | Generate React Router types and run `tsc`                          |
-| `make lint`                                  | `npm run lint`                                    | Run ESLint checks                                                  |
-| `make lint-fix`                              | `npm run lint:fix`                                | Auto-fix ESLint issues                                             |
-| `make format`                                | `npm run format`                                  | Format files with Prettier                                         |
-| `make format-check`                          | `npm run format:check`                            | Check Prettier formatting                                          |
-| `make compose-up [engine=docker]`            | `podman compose up -d`                            | Start Compose PostgreSQL container (default: `podman`)             |
-| `make compose-down [engine=docker]`          | `podman compose down`                             | Stop Compose services (default: `podman`)                          |
-| `make db-generate`                           | `npm run db:generate`                             | Generate Drizzle SQL migration files                               |
-| `make db-migrate [ssh=true]`                 | `npm run db:migrate [-- --ssh]`                   | Apply Drizzle migrations locally or over SSH                       |
-| `make db-push`                               | `npm run db:push`                                 | Push schema changes directly without migration files               |
-| `make db-seed [ssh=true]`                    | `npm run db:seed [-- --ssh]`                      | Run database seeders (skips sample employees on remote/prod)       |
-| `make db-seed-admin [ssh=true] [force=true]` | `npm run db:seed:admin [-- --ssh --force-update]` | Seed admin account only (`force=true` resets existing from `.env`) |
-| `make db-studio`                             | `npm run db:studio`                               | Launch Drizzle Studio (`https://local.drizzle.studio`)             |
+| Makefile Target                                | Underlying Command                                   | Description                                                        |
+| :--------------------------------------------- | :--------------------------------------------------- | :----------------------------------------------------------------- |
+| `make install`                                 | `npm install`                                        | Install npm dependencies                                           |
+| `make dev`                                     | `npm run dev`                                        | Start React Router dev server on port `5173`                       |
+| `make build`                                   | `npm run build`                                      | Build production client and server bundles                         |
+| `make start`                                   | `npm run start`                                      | Start production Express server (`node ./server.mjs`)              |
+| `make typecheck`                               | `npm run typecheck`                                  | Generate React Router types and run `tsc`                          |
+| `make lint`                                    | `npm run lint`                                       | Run ESLint checks                                                  |
+| `make lint-fix`                                | `npm run lint:fix`                                   | Auto-fix ESLint issues                                             |
+| `make format`                                  | `npm run format`                                     | Format files with Prettier                                         |
+| `make format-check`                            | `npm run format:check`                               | Check Prettier formatting                                          |
+| `make compose-up [engine=docker]`              | `podman compose up -d`                               | Start Compose PostgreSQL container (default: `podman`)             |
+| `make compose-down [engine=docker]`            | `podman compose down`                                | Stop Compose services (default: `podman`)                          |
+| `make db-generate`                             | `npm run db:generate`                                | Generate Drizzle SQL migration files                               |
+| `make db-migrate [ssh=true]`                   | `npm run db:migrate [-- --ssh]`                      | Apply Drizzle migrations locally or over SSH                       |
+| `make db-push`                                 | `npm run db:push`                                    | Push schema changes directly without migration files               |
+| `make db-seed [ssh=true] [file=<path>]`        | `npm run db:seed [-- --ssh --file <path>]`           | Run database seeders (skips bundled sample CSV on remote/prod)     |
+| `make db-seed-admin [ssh=true] [force=true]`   | `npm run db:seed:admin [-- --ssh --force-update]`    | Seed admin account only (`force=true` resets existing from `.env`) |
+| `make db-seed-employees [ssh=true] [file=<p>]` | `npm run db:seed:employees [-- --ssh --file <path>]` | Seed employees from CSV (defaults to `scripts/data/employees.csv`) |
+| `make db-studio`                               | `npm run db:studio`                                  | Launch Drizzle Studio (`https://local.drizzle.studio`)             |
 
 ---
 

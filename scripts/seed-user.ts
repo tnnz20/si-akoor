@@ -78,6 +78,17 @@ export async function upsertSeedUser(
   const normalizedPosition = input.position?.trim() || null;
   const normalizedPhone = input.phone?.trim() || null;
 
+  const profileValues = {
+    fullName: normalizedFullName,
+    slug: normalizedSlug,
+    gender: input.gender,
+    nip: normalizedNip,
+    employeeType: input.employeeType,
+    department: input.department,
+    position: normalizedPosition,
+    phone: normalizedPhone,
+  };
+
   return db.transaction(async (tx) => {
     const [existingUser] = await tx
       .select({ id: users.id })
@@ -100,14 +111,7 @@ export async function upsertSeedUser(
 
       await tx.insert(userProfiles).values({
         userId: newUser.id,
-        fullName: normalizedFullName,
-        slug: normalizedSlug,
-        gender: input.gender,
-        nip: normalizedNip,
-        employeeType: input.employeeType,
-        department: input.department,
-        position: normalizedPosition,
-        phone: normalizedPhone,
+        ...profileValues,
       });
 
       return { userId: newUser.id, status: 'created' };
@@ -127,14 +131,7 @@ export async function upsertSeedUser(
 
       await tx.insert(userProfiles).values({
         userId,
-        fullName: normalizedFullName,
-        slug: normalizedSlug,
-        gender: input.gender,
-        nip: normalizedNip,
-        employeeType: input.employeeType,
-        department: input.department,
-        position: normalizedPosition,
-        phone: normalizedPhone,
+        ...profileValues,
       });
 
       return { userId, status: 'profile-repaired' };
@@ -159,14 +156,7 @@ export async function upsertSeedUser(
       await tx
         .update(userProfiles)
         .set({
-          fullName: normalizedFullName,
-          slug: normalizedSlug,
-          gender: input.gender,
-          nip: normalizedNip,
-          employeeType: input.employeeType,
-          department: input.department,
-          position: normalizedPosition,
-          phone: normalizedPhone,
+          ...profileValues,
           deletedAt: null,
           updatedAt: now,
         })
@@ -174,14 +164,7 @@ export async function upsertSeedUser(
     } else {
       await tx.insert(userProfiles).values({
         userId,
-        fullName: normalizedFullName,
-        slug: normalizedSlug,
-        gender: input.gender,
-        nip: normalizedNip,
-        employeeType: input.employeeType,
-        department: input.department,
-        position: normalizedPosition,
-        phone: normalizedPhone,
+        ...profileValues,
       });
     }
 

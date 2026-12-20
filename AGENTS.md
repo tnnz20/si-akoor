@@ -31,7 +31,7 @@
 │   ├── lib/               # Utility helpers (apel.ts, cn(), clipboard.ts, password.server.ts, logger.server.ts)
 │   ├── middleware/        # React Router 8 server middlewares (logger.server.ts, auth, etc.)
 │   ├── routes/            # Route modules (home.tsx, login.tsx, dashboard.tsx, admin-apel.tsx, survey.tsx)
-│   ├── schema/            # Zod validation schemas (apel.ts, survey.ts)
+│   ├── schema/            # Zod validation schemas (apel.ts, employee-seed.ts, survey.ts)
 │   ├── types/             # Shared TypeScript interfaces & types (apel.ts, home.ts, layout.ts)
 │   ├── app.css            # Tailwind CSS v4 imports, theme tokens & shadcn variables
 │   ├── root.tsx           # Root document layout, HTML shell, and global middleware
@@ -39,13 +39,16 @@
 ├── docs/                  # Project plans & internal documentation
 ├── public/                # Static assets (favicon.ico)
 ├── scripts/
-│   ├── db.ts              # Shared PostgreSQL / SSH tunnel connection helper
-│   ├── migrate.ts         # Programmatic migration runner (supports local & SSH tunnel)
-│   ├── seed-admin.ts      # Idempotent admin account seeder
-│   ├── seed-employees.ts  # Idempotent sample employee seeder
-│   ├── seed-user.ts       # Shared transactional seed helper & guards
-│   ├── seed.ts            # Master database seeder
-│   └── tunnel.ts          # SSH port forwarding utility (ssh2)
+│   ├── data/
+│   │   └── employees.csv      # Bundled sample employee dataset (RFC 4180 CSV)
+│   ├── db.ts                  # Shared PostgreSQL / SSH tunnel connection helper
+│   ├── migrate.ts             # Programmatic migration runner (supports local & SSH tunnel)
+│   ├── seed-admin.ts          # Idempotent admin account seeder
+│   ├── seed-employees.test.ts # Unit tests for CSV parsing & file selector
+│   ├── seed-employees.ts      # CSV-backed employee seeder with --file opt-in
+│   ├── seed-user.ts           # Shared transactional seed helper & guards
+│   ├── seed.ts                # Master database seeder
+│   └── tunnel.ts              # SSH port forwarding utility (ssh2)
 ├── .gitattributes         # LF line-ending enforcement
 ├── compose.yaml           # Container configuration for PostgreSQL
 ├── design.md              # Locked UI design system tokens & archetypes
