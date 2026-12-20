@@ -5,30 +5,29 @@ ENGINE ?= $(if $(engine),$(engine),podman)
 
 DB_SEED_ARGS := $(strip $(if $(filter true,$(ssh)),--ssh) $(if $(file),--file "$(file)"))
 DB_SEED_ADMIN_ARGS := $(strip $(if $(filter true,$(ssh)),--ssh) $(if $(filter true,$(force)),--force-update))
-DB_SEED_EMPLOYEES_ARGS := $(strip $(if $(filter true,$(ssh)),--ssh) $(if $(file),--file "$(file)"))
 
 help:
 	@echo "Application:"
-	@echo "  dev             Start React Router dev server"
-	@echo "  install         Install dependencies"
-	@echo "  build           Build production application"
-	@echo "  start           Start production server"
-	@echo "  lint            Run ESLint"
-	@echo "  lint-fix        Fix ESLint issues"
-	@echo "  typecheck       Run TypeScript check"
-	@echo "  format          Format files with Prettier"
-	@echo "  format-check    Check formatting with Prettier"
+	@echo "  dev                Start React Router dev server"
+	@echo "  install            Install dependencies"
+	@echo "  build              Build production application"
+	@echo "  start              Start production server"
+	@echo "  lint               Run ESLint"
+	@echo "  lint-fix           Fix ESLint issues"
+	@echo "  typecheck          Run TypeScript check"
+	@echo "  format             Format files with Prettier"
+	@echo "  format-check       Check formatting with Prettier"
 	@echo ""
 	@echo "Database & Containers:"
-	@echo "  compose-up      Start compose services (pass engine=docker, default: podman)"
-	@echo "  compose-down    Stop compose services (pass engine=docker, default: podman)"
-	@echo "  db-generate     Generate Drizzle migrations"
-	@echo "  db-migrate      Run Drizzle migrations (pass ssh=true for SSH tunnel)"
-	@echo "  db-push         Push Drizzle schema to database"
+	@echo "  compose-up         Start compose services (pass engine=docker, default: podman)"
+	@echo "  compose-down       Stop compose services (pass engine=docker, default: podman)"
+	@echo "  db-generate        Generate Drizzle migrations"
+	@echo "  db-migrate         Run Drizzle migrations (pass ssh=true for SSH tunnel)"
+	@echo "  db-push            Push Drizzle schema to database"
 	@echo "  db-seed            Run all database seeders (pass ssh=true, file=<path>)"
 	@echo "  db-seed-admin      Seed admin account only (pass ssh=true, force=true to reset from .env)"
 	@echo "  db-seed-employees  Seed employees from CSV (pass ssh=true, file=<path>)"
-	@echo "  db-studio       Launch Drizzle Studio"
+	@echo "  db-studio          Launch Drizzle Studio"
 
 install:
 	npm install
@@ -79,7 +78,7 @@ db-seed-admin:
 	npm run db:seed:admin $(if $(DB_SEED_ADMIN_ARGS),-- $(DB_SEED_ADMIN_ARGS))
 
 db-seed-employees:
-	npm run db:seed:employees $(if $(DB_SEED_EMPLOYEES_ARGS),-- $(DB_SEED_EMPLOYEES_ARGS))
+	npm run db:seed:employees $(if $(DB_SEED_ARGS),-- $(DB_SEED_ARGS))
 
 db-studio:
 	npm run db:studio

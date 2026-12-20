@@ -95,6 +95,55 @@ test('parseEmployeesCsv rejects empty, header-only, bad headers, and unclosed qu
   );
 });
 
+test('parseEmployeesCsv rejects duplicate unique keys and allows multiple null email/nip', () => {
+  const duplicateCsv = [
+    HEADER,
+    'alpha.user,same@tapinkab.go.id,employee,Alpha User,alpha-slug,male,199001012020011001,pns,general_affairs,,',
+    'ALPHA.USER,SAME@TAPINKAB.GO.ID,employee,Dup User,ALPHA-SLUG,female,199001012020011001,pppk,budget_oversight,,',
+  ].join('\n');
+
+  assert.throws(
+    () => parseEmployeesCsv(duplicateCsv, 'dup.csv'),
+    (err: unknown) => {
+      assert.ok(err instanceof Error);
+      assert.match(
+        err.message,
+        /line 3: duplicate username "alpha\.user" \(already seen on line 2\)/
+      );
+      assert.match(err.message, /line 3: duplicate slug "alpha-slug" \(already seen on line 2\)/);
+      assert.match(
+        err.message,
+        /line 3: duplicate email "same@tapinkab\.go\.id" \(already seen on line 2\)/
+      );
+      assert.match(
+        err.message,
+        /line 3: duplicate nip "199001012020011001" \(already seen on line 2\)/
+      );
+      return true;
+    }
+  );
+
+  const nullKeysCsv = [
+    HEADER,
+    'one.user,,employee,One User,one-slug,male,,non_asn,general_affairs,,',
+    'two.user,,employee,Two User,two-slug,female,,non_asn,general_affairs,,',
+  ].join('\n');
+  const parsed = parseEmployeesCsv(nullKeysCsv, 'nulls.csv');
+  assert.equal(parsed.length, 2);
+});
+
+test('parseEmployeesCsv rejects trailing characters after closing quotes', () => {
+  assert.throws(
+    () =>
+      parseEmployeesCsv(`${HEADER}\na,,employee,"Dr. A" trailing,a,male,,pns,general_affairs,,\n`),
+    /Malformed CSV at line 2: unexpected character after closing quote/
+  );
+  assert.throws(
+    () => parseEmployeesCsv(`${HEADER}\na,,employee,"Dr. A" "foo",a,male,,pns,general_affairs,,\n`),
+    /Malformed CSV at line 2: unexpected character after closing quote/
+  );
+});
+
 test('resolveEmployeesCsvPath supports default, --file, --file=, and missing values', () => {
   const defaultResolved = resolveEmployeesCsvPath(['node', 'seed-employees.ts']);
   assert.equal(defaultResolved.filePath, DEFAULT_EMPLOYEES_CSV_PATH);

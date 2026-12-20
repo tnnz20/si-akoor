@@ -45,6 +45,7 @@ export function parseCsvRows(content: string): CsvRow[] {
   let row: string[] = [];
   let field = '';
   let inQuotes = false;
+  let justClosedQuote = false;
   let lineNumber = 1;
   let rowStartLine = 1;
 
@@ -66,6 +67,7 @@ export function parseCsvRows(content: string): CsvRow[] {
           i += 1;
         } else {
           inQuotes = false;
+          justClosedQuote = true;
         }
       } else {
         field += ch;
@@ -82,15 +84,12 @@ export function parseCsvRows(content: string): CsvRow[] {
       continue;
     }
 
-    if (ch === '"') {
-      if (field.length > 0) {
-        throw new Error(`Malformed CSV at line ${lineNumber}: unexpected quote in unquoted field.`);
-      }
-      inQuotes = true;
-    } else if (ch === ',') {
+    if (ch === ',') {
+      justClosedQuote = false;
       row.push(field);
       field = '';
     } else if (ch === '\r' || ch === '\n') {
+      justClosedQuote = false;
       if (ch === '\r' && text[i + 1] === '\n') {
         i += 1;
       }
@@ -99,6 +98,15 @@ export function parseCsvRows(content: string): CsvRow[] {
       pushRow();
       lineNumber += 1;
       rowStartLine = lineNumber;
+    } else if (justClosedQuote) {
+      throw new Error(
+        `Malformed CSV at line ${lineNumber}: unexpected character after closing quote.`
+      );
+    } else if (ch === '"') {
+      if (field.length > 0) {
+        throw new Error(`Malformed CSV at line ${lineNumber}: unexpected quote in unquoted field.`);
+      }
+      inQuotes = true;
     } else {
       field += ch;
     }
@@ -154,6 +162,27 @@ export function parseEmployeesCsv(content: string, sourceLabel = 'CSV'): Employe
 
   const employees: EmployeeSeed[] = [];
   const errors: string[] = [];
+  const seenUsernames = new Map<string, number>();
+  const seenSlugs = new Map<string, number>();
+  const seenEmails = new Map<string, number>();
+  const seenNips = new Map<string, number>();
+
+  const checkDuplicate = (
+    seen: Map<string, number>,
+    field: string,
+    value: string | null,
+    lineNumber: number
+  ) => {
+    if (value === null) return;
+    const firstLine = seen.get(value);
+    if (firstLine !== undefined) {
+      errors.push(
+        `line ${lineNumber}: duplicate ${field} "${value}" (already seen on line ${firstLine})`
+      );
+      return;
+    }
+    seen.set(value, lineNumber);
+  };
 
   for (const dataRow of dataRows) {
     if (dataRow.values.length !== headers.length) {
@@ -177,7 +206,15 @@ export function parseEmployeesCsv(content: string, sourceLabel = 'CSV'): Employe
       continue;
     }
 
-    employees.push(parsed.data);
+    const duplicateCountBefore = errors.length;
+    checkDuplicate(seenUsernames, 'username', parsed.data.username, dataRow.lineNumber);
+    checkDuplicate(seenSlugs, 'slug', parsed.data.slug, dataRow.lineNumber);
+    checkDuplicate(seenEmails, 'email', parsed.data.email, dataRow.lineNumber);
+    checkDuplicate(seenNips, 'nip', parsed.data.nip, dataRow.lineNumber);
+
+    if (errors.length === duplicateCountBefore) {
+      employees.push(parsed.data);
+    }
   }
 
   if (errors.length > 0) {

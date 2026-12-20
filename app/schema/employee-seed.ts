@@ -16,18 +16,13 @@ export const EMPLOYEE_SEED_HEADERS = [
   'phone',
 ] as const;
 
-const nullableTrimmed = (schema: z.ZodType<string, string> = z.string()) =>
-  z
+function nullableTrimmed<T extends string>(schema: z.ZodType<T, string>) {
+  return z
     .string()
     .trim()
     .transform((value) => (value.length === 0 ? null : value))
     .pipe(schema.nullable());
-
-const nullableDepartment = z
-  .string()
-  .trim()
-  .transform((value) => (value.length === 0 ? null : value))
-  .pipe(z.enum(departmentEnum.enumValues).nullable());
+}
 
 export const employeeSeedCsvRowSchema = z
   .object({
@@ -47,11 +42,11 @@ export const employeeSeedCsvRowSchema = z
       .min(1, 'slug is required')
       .transform((value) => value.toLowerCase()),
     gender: z.string().trim().pipe(z.enum(genderEnum.enumValues)),
-    nip: nullableTrimmed(),
+    nip: nullableTrimmed(z.string()),
     employee_type: z.string().trim().pipe(z.enum(employeeTypeEnum.enumValues)),
-    department: nullableDepartment,
-    position: nullableTrimmed(),
-    phone: nullableTrimmed(),
+    department: nullableTrimmed(z.enum(departmentEnum.enumValues)),
+    position: nullableTrimmed(z.string()),
+    phone: nullableTrimmed(z.string()),
   })
   .transform((row) => ({
     username: row.username,
