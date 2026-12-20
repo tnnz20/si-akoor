@@ -28,7 +28,7 @@
 │   │   └── index.server.ts# Drizzle client singleton with discrete credentials
 │   ├── hooks/             # Custom React client hooks (use-count-up.ts, use-reveal.ts)
 │   ├── layouts/           # Route shell layouts with <Outlet /> (home-layout.tsx, dashboard-layout.tsx)
-│   ├── lib/               # Utility helpers (apel.ts, cn(), clipboard.ts, logger.server.ts)
+│   ├── lib/               # Utility helpers (apel.ts, cn(), clipboard.ts, password.server.ts, logger.server.ts)
 │   ├── middleware/        # React Router 8 server middlewares (logger.server.ts, auth, etc.)
 │   ├── routes/            # Route modules (home.tsx, login.tsx, dashboard.tsx, admin-apel.tsx, survey.tsx)
 │   ├── schema/            # Zod validation schemas (apel.ts, survey.ts)
@@ -39,7 +39,11 @@
 ├── docs/                  # Project plans & internal documentation
 ├── public/                # Static assets (favicon.ico)
 ├── scripts/
+│   ├── db.ts              # Shared PostgreSQL / SSH tunnel connection helper
 │   ├── migrate.ts         # Programmatic migration runner (supports local & SSH tunnel)
+│   ├── seed-admin.ts      # Idempotent admin account seeder
+│   ├── seed-employees.ts  # Idempotent sample employee seeder
+│   ├── seed.ts            # Master database seeder
 │   └── tunnel.ts          # SSH port forwarding utility (ssh2)
 ├── .gitattributes         # LF line-ending enforcement
 ├── compose.yaml           # Container configuration for PostgreSQL

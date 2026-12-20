@@ -33,7 +33,7 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 │   │   └── index.server.ts  # Drizzle client singleton
 │   ├── hooks/               # Custom React hooks (use-count-up, use-reveal)
 │   ├── layouts/             # Persistent route shells with <Outlet /> (home-layout, dashboard-layout)
-│   ├── lib/                 # Shared & server helpers (apel, cn, clipboard, logger.server)
+│   ├── lib/                 # Shared & server helpers (apel, cn, clipboard, password.server, logger.server)
 │   ├── middleware/          # React Router server middleware (logger.server)
 │   ├── routes/              # Route modules (home, login, dashboard, admin-apel, survey)
 │   ├── schema/              # Zod validation schemas (apel.ts, survey.ts)
@@ -44,7 +44,11 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 ├── docs/                    # Project plans & internal documentation
 ├── public/                  # Static assets (favicon.ico)
 ├── scripts/
+│   ├── db.ts                # Shared PostgreSQL / SSH tunnel connection helper
 │   ├── migrate.ts           # Drizzle migration runner (local & SSH tunnel)
+│   ├── seed-admin.ts        # Idempotent admin account seeder
+│   ├── seed-employees.ts    # Idempotent sample employee seeder
+│   ├── seed.ts              # Master database seeder
 │   └── tunnel.ts            # SSH port forwarder (ssh2)
 ├── .env.example             # Environment template
 ├── .gitattributes           # LF line-ending enforcement

@@ -1,9 +1,137 @@
-import { pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { relations, sql } from 'drizzle-orm';
+import {
+  boolean,
+  index,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
-export const users = pgTable('users', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  name: text('name').notNull(),
-  email: text('email').notNull().unique(),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
-});
+// ---------------------------------------------------------------------------
+// 1. Enums
+// ---------------------------------------------------------------------------
+
+// User access role (Hak akses sistem)
+export const userRoleEnum = pgEnum('user_role', [
+  'admin', // Administrator Sistem
+  'employee', // Pegawai Sekretariat DPRD
+]);
+
+// Gender (Jenis kelamin)
+export const genderEnum = pgEnum('gender', [
+  'male', // Laki-laki
+  'female', // Perempuan
+]);
+
+// Indonesian employment status (Status kepegawaian — UU No. 20/2023 tentang ASN, Pasal 5)
+// Note: ASN is the umbrella category encompassing both PNS and PPPK.
+export const employeeTypeEnum = pgEnum('employee_type', [
+  'pns', // PNS (Pegawai Negeri Sipil) — permanent ASN
+  'pppk', // PPPK (Pegawai Pemerintah dengan Perjanjian Kerja) — contract ASN
+  'non_asn', // Non-ASN (Tenaga Alih Daya / Honorer / support staff)
+]);
+
+// Sekretariat DPRD core departments (Bagian pada Sekretariat DPRD)
+// Nullable on user_profiles for system admins or Sekretaris DPRD who oversee all 3 departments
+export const departmentEnum = pgEnum('department', [
+  'general_affairs', // Bagian Umum dan Keuangan
+  'parliamentary_legal', // Bagian Rapat, Risalah, Persidangan, dan Perundang-undangan
+  'budget_oversight', // Bagian Fasilitasi Penganggaran dan Pengawasan
+]);
+
+// ---------------------------------------------------------------------------
+// 2. Users Table (Auth, Identity & RBAC)
+// ---------------------------------------------------------------------------
+export const users = pgTable(
+  'users',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    username: text('username').notNull(),
+    email: text('email'),
+    passwordHash: text('password_hash').notNull(),
+    role: userRoleEnum('role').default('employee').notNull(),
+    isActive: boolean('is_active').default(true).notNull(),
+    lastLoginAt: timestamp('last_login_at'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    deletedAt: timestamp('deleted_at'),
+  },
+  (table) => [
+    uniqueIndex('users_username_active_idx')
+      .on(sql`lower(${table.username})`)
+      .where(sql`${table.deletedAt} IS NULL`),
+    uniqueIndex('users_email_active_idx')
+      .on(sql`lower(${table.email})`)
+      .where(sql`${table.deletedAt} IS NULL AND ${table.email} IS NOT NULL`),
+  ]
+);
+
+// ---------------------------------------------------------------------------
+// 3. User Profiles Table (Indonesian ASN Profile & Admin Detail Metadata)
+// ---------------------------------------------------------------------------
+export const userProfiles = pgTable(
+  'user_profiles',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .unique()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    fullName: text('full_name').notNull(),
+    slug: text('slug').notNull(),
+    gender: genderEnum('gender').notNull(),
+    nip: text('nip'),
+    employeeType: employeeTypeEnum('employee_type').default('pns').notNull(),
+    department: departmentEnum('department'),
+    position: text('position'),
+    phone: text('phone'),
+    avatarUrl: text('avatar_url'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    deletedAt: timestamp('deleted_at'),
+  },
+  (table) => [
+    uniqueIndex('user_profiles_slug_active_idx')
+      .on(sql`lower(${table.slug})`)
+      .where(sql`${table.deletedAt} IS NULL`),
+    uniqueIndex('user_profiles_nip_active_idx')
+      .on(table.nip)
+      .where(sql`${table.deletedAt} IS NULL AND ${table.nip} IS NOT NULL`),
+    index('user_profiles_department_idx').on(table.department),
+    index('user_profiles_employee_type_idx').on(table.employeeType),
+  ]
+);
+
+// ---------------------------------------------------------------------------
+// 4. Relations
+// ---------------------------------------------------------------------------
+export const usersRelations = relations(users, ({ one }) => ({
+  profile: one(userProfiles, {
+    fields: [users.id],
+    references: [userProfiles.userId],
+  }),
+}));
+
+export const userProfilesRelations = relations(userProfiles, ({ one }) => ({
+  user: one(users, {
+    fields: [userProfiles.userId],
+    references: [users.id],
+  }),
+}));
+
+// ---------------------------------------------------------------------------
+// 5. Inferred TypeScript Types
+// ---------------------------------------------------------------------------
+export type UserRole = (typeof userRoleEnum.enumValues)[number];
+export type Gender = (typeof genderEnum.enumValues)[number];
+export type EmployeeType = (typeof employeeTypeEnum.enumValues)[number];
+export type Department = (typeof departmentEnum.enumValues)[number];
+
+export type User = typeof users.$inferSelect;
+export type NewUser = typeof users.$inferInsert;
+
+export type UserProfile = typeof userProfiles.$inferSelect;
+export type NewUserProfile = typeof userProfiles.$inferInsert;
