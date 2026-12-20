@@ -2,7 +2,7 @@ import type { UserRole } from '@/db/schema/schema';
 import { type MiddlewareFunction, createContext, redirect } from 'react-router';
 
 import type { AuthUserPayload } from '@/lib/auth.server';
-import { clearAuthCookies, getAuthUser } from '@/lib/session.server';
+import { buildLoginRedirectTarget, clearAuthCookies, getAuthUser } from '@/lib/session.server';
 
 export const authUserContext = createContext<AuthUserPayload>();
 
@@ -35,8 +35,7 @@ export const authMiddleware: MiddlewareFunction<Response> = async ({ request, co
   const authResult = await getAuthUser(request);
 
   if (!authResult) {
-    const url = new URL(request.url);
-    const redirectTo = `${url.pathname}${url.search}`;
+    const redirectTo = buildLoginRedirectTarget(request.url);
     throw redirect(`/auth/login?redirectTo=${encodeURIComponent(redirectTo)}`, {
       headers: clearAuthCookies(),
     });

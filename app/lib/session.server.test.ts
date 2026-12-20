@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import {
   ACCESS_COOKIE_NAME,
   REFRESH_COOKIE_NAME,
+  buildLoginRedirectTarget,
   clearAuthCookies,
   createAuthCookies,
   parseCookies,
@@ -31,16 +32,18 @@ test('serializeCookie sets security flags and handles session vs persistent cook
   assert.match(session, /HttpOnly/);
 });
 
-test('parseCookies decodes valid values and survives malformed percent-encoding', () => {
+test('parseCookies decodes valid values, uses null prototype, and survives malformed percent-encoding', () => {
   const request = new Request('http://localhost:5173/dashboard', {
     headers: {
-      Cookie: `${ACCESS_COOKIE_NAME}=abc%20123; broken=%E0%A4%A; empty=`,
+      Cookie: `${ACCESS_COOKIE_NAME}=abc%20123; broken=%E0%A4%A; constructor=evil; empty=`,
     },
   });
 
   const cookies = parseCookies(request);
+  assert.equal(Object.getPrototypeOf(cookies), null);
   assert.equal(cookies[ACCESS_COOKIE_NAME], 'abc 123');
   assert.equal(cookies.broken, '%E0%A4%A');
+  assert.equal(cookies.constructor, 'evil');
   assert.equal(cookies.empty, '');
 });
 
@@ -76,6 +79,23 @@ test('sanitizeRedirectTo blocks open redirects and auth loops while keeping inte
   assert.equal(sanitizeRedirectTo('/\\evil.com'), '/dashboard');
   assert.equal(sanitizeRedirectTo('https://evil.com/phish'), '/dashboard');
   assert.equal(sanitizeRedirectTo('/auth/login'), '/dashboard');
+  assert.equal(sanitizeRedirectTo('/auth/login/'), '/dashboard');
+  assert.equal(sanitizeRedirectTo('/AUTH/LOGIN'), '/dashboard');
+  assert.equal(sanitizeRedirectTo('/auth/login.data'), '/dashboard');
+  assert.equal(sanitizeRedirectTo('/auth/logout/'), '/dashboard');
   assert.equal(sanitizeRedirectTo('/auth/logout?next=/'), '/dashboard');
   assert.equal(sanitizeRedirectTo(null), '/dashboard');
+});
+
+test('buildLoginRedirectTarget strips Single Fetch .data suffixes and _routes params', () => {
+  assert.equal(buildLoginRedirectTarget('http://localhost:5173/dashboard.data'), '/dashboard');
+  assert.equal(
+    buildLoginRedirectTarget('http://localhost:5173/dashboard/admin/apel.data?foo=1&_routes=root'),
+    '/dashboard/admin/apel?foo=1'
+  );
+  assert.equal(buildLoginRedirectTarget('http://localhost:5173/_root.data'), '/');
+  assert.equal(
+    buildLoginRedirectTarget('http://localhost:5173/auth/login.data?redirectTo=%2Fdashboard'),
+    '/dashboard'
+  );
 });

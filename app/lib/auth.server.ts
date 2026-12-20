@@ -18,6 +18,7 @@ const DEV_JWT_SECRET = 'si-akoor-dev-jwt-secret-key-min-32-chars-2026';
 const MIN_JWT_SECRET_LENGTH = 32;
 const ISSUER = 'urn:siakoor:issuer';
 const AUDIENCE = 'urn:siakoor:audience';
+const DUMMY_PASSWORD_HASH = `${'0'.repeat(32)}:${'0'.repeat(128)}`;
 
 export const ACCESS_TOKEN_TTL = '15m';
 export const REFRESH_TOKEN_SESSION_TTL = '24h';
@@ -115,8 +116,11 @@ export async function signRefreshToken(userId: string, remember = false): Promis
  * Verifies an access token and validates token type plus enum claims.
  */
 export async function verifyAccessToken(token: string): Promise<AuthUserPayload | null> {
+  const secretKey = getJwtSecretKey();
+
   try {
-    const { payload } = await jwtVerify(token, getJwtSecretKey(), {
+    const { payload } = await jwtVerify(token, secretKey, {
+      algorithms: ['HS256'],
       issuer: ISSUER,
       audience: AUDIENCE,
     });
@@ -161,8 +165,11 @@ export async function verifyAccessToken(token: string): Promise<AuthUserPayload 
 export async function verifyRefreshToken(
   token: string
 ): Promise<{ userId: string; remember: boolean } | null> {
+  const secretKey = getJwtSecretKey();
+
   try {
-    const { payload } = await jwtVerify(token, getJwtSecretKey(), {
+    const { payload } = await jwtVerify(token, secretKey, {
+      algorithms: ['HS256'],
       issuer: ISSUER,
       audience: AUDIENCE,
     });
@@ -231,6 +238,8 @@ export async function authenticateUser(
     .limit(1);
 
   if (!user) {
+    // Match scrypt cost for unknown identifiers to reduce user-existence timing leaks.
+    await verifyPassword(password, DUMMY_PASSWORD_HASH);
     return {
       success: false,
       error: 'NIP/username atau kata sandi tidak sesuai.',

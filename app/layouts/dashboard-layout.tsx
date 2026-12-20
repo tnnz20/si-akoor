@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 
 import { NavLink, Outlet, useLocation, useMatch } from 'react-router';
 
-import type { AuthUserPayload } from '@/lib/auth.server';
-
 import { authMiddleware, authUserContext } from '@/middleware/auth.server';
 
 import {
@@ -32,7 +30,6 @@ import type { Route } from './+types/dashboard-layout';
 
 export type DashboardOutletContext = {
   unit: DashboardUnit;
-  currentUser: AuthUserPayload;
 };
 
 export const middleware: Route.MiddlewareFunction[] = [authMiddleware];
@@ -210,7 +207,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
           </header>
 
           <main className="mx-auto max-w-6xl min-w-0 px-4 pt-6 pb-10 sm:px-6 lg:px-8">
-            <Outlet context={{ unit, currentUser } satisfies DashboardOutletContext} />
+            <Outlet context={{ unit } satisfies DashboardOutletContext} />
           </main>
         </div>
       </div>

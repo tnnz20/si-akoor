@@ -427,7 +427,7 @@ export function LogoutConfirmDialog({ open, onOpenChange }: LogoutConfirmDialogP
             mengakses dashboard Si Akoor.
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter className="mt-4 gap-2">
+        <AlertDialogFooter className="mt-4">
           <AlertDialogCancel className="border-cream-border bg-cream-surface hover:bg-cream-hover rounded-xl text-xs font-semibold text-stone-900 sm:text-sm">
             Batal
           </AlertDialogCancel>

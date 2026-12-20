@@ -111,6 +111,28 @@ test('loginSchema validates NIP/username login input and extracts field errors',
   assert.equal(tooLong.success, false);
 });
 
+test('verifyAccessToken and verifyRefreshToken fail fast when production JWT_SECRET is invalid', async () => {
+  const prevNodeEnv = process.env.NODE_ENV;
+  const prevSecret = process.env.JWT_SECRET;
+
+  try {
+    process.env.NODE_ENV = 'production';
+    process.env.JWT_SECRET = '';
+
+    await assert.rejects(() => verifyAccessToken('invalid.token.value'), /FATAL: JWT_SECRET/);
+    await assert.rejects(() => verifyRefreshToken('invalid.token.value'), /FATAL: JWT_SECRET/);
+
+    process.env.JWT_SECRET = 'too-short-secret';
+    await assert.rejects(() => verifyAccessToken('invalid.token.value'), /at least 32 characters/);
+    await assert.rejects(() => verifyRefreshToken('invalid.token.value'), /at least 32 characters/);
+  } finally {
+    if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = prevNodeEnv;
+    if (prevSecret === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = prevSecret;
+  }
+});
+
 test('getInitials strips Indonesian honorifics and academic degrees', () => {
   assert.equal(getInitials('Drs. H. Noor Ifansyah, M.AP'), 'NI');
   assert.equal(getInitials('Hj. Siti Rahmah, S.Sos'), 'SR');

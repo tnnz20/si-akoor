@@ -78,7 +78,7 @@ export async function action({ request }: Route.ActionArgs) {
 
 export default function LoginRoute({ loaderData, actionData }: Route.ComponentProps) {
   const navigation = useNavigation();
-  const isSubmitting = navigation.state === 'submitting';
+  const isSubmitting = Boolean(navigation.formAction);
 
   return (
     <LoginCard

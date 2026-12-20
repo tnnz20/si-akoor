@@ -63,12 +63,21 @@ export function serializeCookie(name: string, value: string, options: CookieOpti
   return parts.join('; ');
 }
 
+function normalizePathname(pathname: string): string {
+  const lower = pathname.toLowerCase();
+  if (lower === '/_root.data') return '/';
+  if (lower.endsWith('.data')) {
+    return pathname.slice(0, -'.data'.length) || '/';
+  }
+  return pathname;
+}
+
 /**
  * Parses cookies from an incoming HTTP Request safely without throwing on malformed encoding.
  */
 export function parseCookies(request: Request): Record<string, string> {
   const cookieHeader = request.headers.get('Cookie') || '';
-  const cookies: Record<string, string> = {};
+  const cookies: Record<string, string> = Object.create(null);
 
   if (!cookieHeader) return cookies;
 
@@ -84,7 +93,8 @@ export function parseCookies(request: Request): Record<string, string> {
 }
 
 /**
- * Ensures redirect targets stay within the same origin and never loop back to auth endpoints.
+ * Ensures redirect targets stay within the same origin, strip Single Fetch internals,
+ * and never loop back to auth endpoints.
  */
 export function sanitizeRedirectTo(
   rawRedirectTo: string | null | undefined,
@@ -105,8 +115,28 @@ export function sanitizeRedirectTo(
   try {
     const parsed = new URL(trimmed, 'http://localhost');
     if (parsed.origin !== 'http://localhost') return fallback;
-    if (BLOCKED_REDIRECT_PATHS.has(parsed.pathname)) return fallback;
-    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+
+    const pathname = normalizePathname(parsed.pathname);
+    parsed.searchParams.delete('_routes');
+
+    const canonicalPath = (pathname.replace(/\/+$/, '') || '/').toLowerCase();
+    if (BLOCKED_REDIRECT_PATHS.has(canonicalPath)) return fallback;
+
+    const search = parsed.searchParams.toString();
+    return `${pathname}${search ? `?${search}` : ''}${parsed.hash}`;
+  } catch {
+    return fallback;
+  }
+}
+
+/**
+ * Builds a clean post-login redirect target from an incoming request URL,
+ * stripping React Router Single Fetch `.data` suffixes and `_routes` query params.
+ */
+export function buildLoginRedirectTarget(requestUrl: string, fallback = '/dashboard'): string {
+  try {
+    const url = new URL(requestUrl);
+    return sanitizeRedirectTo(`${url.pathname}${url.search}`, fallback);
   } catch {
     return fallback;
   }

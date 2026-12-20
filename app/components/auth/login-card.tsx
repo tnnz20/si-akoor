@@ -71,6 +71,10 @@ export function LoginCard({
 
   const showServerIdentifierError = edited.submittedAt !== submittedAt || !edited.identifier;
   const showServerPasswordError = edited.submittedAt !== submittedAt || !edited.password;
+  const hasClientErrors = Boolean(clientErrors.identifier || clientErrors.password);
+  const hasEditedSinceSubmit =
+    edited.submittedAt === submittedAt && Boolean(edited.identifier || edited.password);
+  const showServerBanner = Boolean(error) && !hasClientErrors && !hasEditedSinceSubmit;
   const identifierError =
     clientErrors.identifier ?? (showServerIdentifierError ? fieldErrors?.identifier : undefined);
   const passwordError =
@@ -137,7 +141,7 @@ export function LoginCard({
         </CardHeader>
 
         <CardContent>
-          {error ? (
+          {showServerBanner ? (
             <div
               role="alert"
               className="mb-5 flex items-center gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-semibold text-rose-700"
