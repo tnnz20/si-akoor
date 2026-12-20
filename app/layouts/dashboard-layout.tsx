@@ -2,7 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 
 import { NavLink, Outlet, useLocation, useMatch } from 'react-router';
 
-import { AccountMenu, ProfileDialog } from '@/components/layout/sidebar/account-menu';
+import { authMiddleware, authUserContext } from '@/middleware/auth.server';
+
+import {
+  AccountMenu,
+  LogoutConfirmDialog,
+  ProfileDialog,
+} from '@/components/layout/sidebar/account-menu';
 import { SidebarBrandContent, SidebarNavContent } from '@/components/layout/sidebar/sidebar-nav';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,22 +26,38 @@ import { DASHBOARD_LINKS } from '@/constants/navigation';
 
 import { Menu } from 'lucide-react';
 
-export type DashboardOutletContext = { unit: DashboardUnit };
+import type { Route } from './+types/dashboard-layout';
+
+export type DashboardOutletContext = {
+  unit: DashboardUnit;
+};
+
+export const middleware: Route.MiddlewareFunction[] = [authMiddleware];
+
+export async function loader({ context }: Route.LoaderArgs) {
+  return { currentUser: context.get(authUserContext) };
+}
 
 const { overview, survey, apel } = DASHBOARD_LINKS;
 
-export default function DashboardLayout() {
+export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
+  const { currentUser } = loaderData;
   const location = useLocation();
   const [unit, setUnit] = useState<DashboardUnit>('ALL');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
   const closingViaActionRef = useRef(false);
   const openProfileRafRef = useRef<number | undefined>(undefined);
+  const openLogoutRafRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     return () => {
       if (openProfileRafRef.current !== undefined) {
         cancelAnimationFrame(openProfileRafRef.current);
+      }
+      if (openLogoutRafRef.current !== undefined) {
+        cancelAnimationFrame(openLogoutRafRef.current);
       }
     };
   }, []);
@@ -47,6 +69,16 @@ export default function DashboardLayout() {
     openProfileRafRef.current = requestAnimationFrame(() => {
       openProfileRafRef.current = undefined;
       setProfileOpen(true);
+    });
+  };
+
+  const handleRequestLogout = () => {
+    if (openLogoutRafRef.current !== undefined) {
+      cancelAnimationFrame(openLogoutRafRef.current);
+    }
+    openLogoutRafRef.current = requestAnimationFrame(() => {
+      openLogoutRafRef.current = undefined;
+      setLogoutOpen(true);
     });
   };
 
@@ -96,11 +128,16 @@ export default function DashboardLayout() {
             <SidebarBrandContent />
           </NavLink>
           <SidebarNavContent
+            role={currentUser.role}
             showUnitFilter={page === overview}
             unit={unit}
             onUnitChange={setUnit}
           />
-          <AccountMenu onOpenProfile={handleOpenProfile} />
+          <AccountMenu
+            currentUser={currentUser}
+            onOpenProfile={handleOpenProfile}
+            onRequestLogout={handleRequestLogout}
+          />
         </aside>
 
         <div className="min-w-0">
@@ -143,15 +180,18 @@ export default function DashboardLayout() {
                   </SheetDescription>
                 </SheetHeader>
                 <SidebarNavContent
+                  role={currentUser.role}
                   showUnitFilter={page === overview}
                   unit={unit}
                   onUnitChange={setUnit}
                   onNavigate={closeDrawerFromAction}
                 />
                 <AccountMenu
+                  currentUser={currentUser}
                   variant="inline"
                   onAction={closeDrawerFromAction}
                   onOpenProfile={handleOpenProfile}
+                  onRequestLogout={handleRequestLogout}
                 />
               </SheetContent>
             </Sheet>
@@ -171,7 +211,13 @@ export default function DashboardLayout() {
           </main>
         </div>
       </div>
-      <ProfileDialog open={profileOpen} onOpenChange={setProfileOpen} />
+      <ProfileDialog
+        currentUser={currentUser}
+        open={profileOpen}
+        onOpenChange={setProfileOpen}
+        onRequestLogout={handleRequestLogout}
+      />
+      <LogoutConfirmDialog open={logoutOpen} onOpenChange={setLogoutOpen} />
       <Toaster position="bottom-right" richColors />
     </>
   );

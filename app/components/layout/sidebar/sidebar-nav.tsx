@@ -1,3 +1,4 @@
+import type { UserRole } from '@/db/schema/schema';
 import { NavLink } from 'react-router';
 
 import { Badge } from '@/components/ui/badge';
@@ -20,9 +21,10 @@ const DASHBOARD_NAV_ITEMS: {
   label: string;
   icon: typeof MapPin;
   badge?: string;
+  adminOnly?: boolean;
 }[] = [
   { ...overview, icon: LayoutGrid },
-  { ...apel, icon: MapPin, badge: '25m' },
+  { ...apel, icon: MapPin, badge: '25m', adminOnly: true },
   { ...survey, icon: Radio },
 ];
 
@@ -45,6 +47,7 @@ export function SidebarBrandContent() {
 }
 
 interface SidebarNavContentProps {
+  role: UserRole;
   showUnitFilter: boolean;
   unit: DashboardUnit;
   onUnitChange: (unit: DashboardUnit) => void;
@@ -52,18 +55,21 @@ interface SidebarNavContentProps {
 }
 
 export function SidebarNavContent({
+  role,
   showUnitFilter,
   unit,
   onUnitChange,
   onNavigate,
 }: SidebarNavContentProps) {
+  const visibleItems = DASHBOARD_NAV_ITEMS.filter((item) => !item.adminOnly || role === 'admin');
+
   return (
     <div className="flex-1 space-y-6 overflow-y-auto p-4">
       <nav aria-label="Menu Utama" className="space-y-1">
         <p className="text-2xs mb-2 px-3 font-bold tracking-wider text-stone-500 uppercase">
           Menu Utama
         </p>
-        {DASHBOARD_NAV_ITEMS.map(({ href, label, icon: Icon, badge }) => (
+        {visibleItems.map(({ href, label, icon: Icon, badge }) => (
           <NavLink
             end
             key={href}

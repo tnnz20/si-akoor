@@ -18,20 +18,21 @@
 ├── app/
 │   ├── components/
 │   │   ├── apel/          # Apel wizard, detail dialog, and attendance summary badges
+│   │   ├── auth/          # LoginCard form component with Zod validation & Sonner feedback
 │   │   ├── home/          # Landing page sections & presentation widgets (hero, features, simulator, etc.)
 │   │   ├── layout/        # Structural layout blocks (navbar, footer, sidebar/)
-│   │   └── ui/            # shadcn/ui primitives (button, badge, checkbox, dialog, dropdown-menu, select, sheet, sonner, etc.)
+│   │   └── ui/            # shadcn/ui primitives (alert-dialog, button, badge, checkbox, dialog, dropdown-menu, select, sheet, sonner, etc.)
 │   ├── constants/         # Static constants & datasets (apel.ts, dashboard.ts, home.ts, navigation.ts, survey.ts)
 │   ├── db/
 │   │   ├── migrations/    # Generated Drizzle SQL migrations and metadata snapshots
 │   │   ├── schema/        # Drizzle table schema definitions (*.ts)
 │   │   └── index.server.ts# Drizzle client singleton with discrete credentials
 │   ├── hooks/             # Custom React client hooks (use-count-up.ts, use-reveal.ts)
-│   ├── layouts/           # Route shell layouts with <Outlet /> (home-layout.tsx, dashboard-layout.tsx)
-│   ├── lib/               # Utility helpers (apel.ts, cn(), clipboard.ts, password.server.ts, logger.server.ts)
-│   ├── middleware/        # React Router 8 server middlewares (logger.server.ts, auth, etc.)
-│   ├── routes/            # Route modules (home.tsx, login.tsx, dashboard.tsx, admin-apel.tsx, survey.tsx)
-│   ├── schema/            # Zod validation schemas (apel.ts, employee-seed.ts, survey.ts)
+│   ├── layouts/           # Route shell layouts with <Outlet /> (home-layout.tsx, auth-layout.tsx, dashboard-layout.tsx)
+│   ├── lib/               # Utility helpers (apel.ts, auth.server.ts, cn(), getInitials(), clipboard.ts, password.server.ts, session.server.ts, logger.server.ts)
+│   ├── middleware/        # React Router 8 server middlewares (logger.server.ts, auth.server.ts)
+│   ├── routes/            # Route modules (home.tsx, auth/{login,logout}.tsx, dashboard.tsx, admin-apel.tsx, survey.tsx)
+│   ├── schema/            # Zod validation schemas (apel.ts, auth.ts, employee-seed.ts, survey.ts)
 │   ├── types/             # Shared TypeScript interfaces & types (apel.ts, home.ts, layout.ts)
 │   ├── app.css            # Tailwind CSS v4 imports, theme tokens & shadcn variables
 │   ├── root.tsx           # Root document layout, HTML shell, and global middleware
@@ -69,9 +70,9 @@
 - Define all routes in [`app/routes.ts`](./app/routes.ts) using `@react-router/dev/routes` helpers (`index`, `route`, `layout`, `prefix`).
 - Wrap route groups inside persistent layout shells using `layout()`:
   ```tsx
-  layout('layouts/home-layout.tsx', [
-    index('routes/home.tsx'),
-    route('login', 'routes/login.tsx'),
+  layout('layouts/auth-layout.tsx', [
+    route('auth/login', 'routes/auth/login.tsx'),
+    route('auth/logout', 'routes/auth/logout.tsx'),
   ]),
   ```
 - Route files must live inside [`app/routes/`](./app/routes/).
@@ -84,7 +85,7 @@
   export async function action({ request }: Route.ActionArgs) { ... }
   export default function Home({ loaderData }: Route.ComponentProps) { ... }
   ```
-- Use React Router `<Link>` and `<NavLink>` for client-side navigation (e.g. `<Link to="/login">`). Use hash anchor links for in-page section scrolling (e.g. `<Link to="/#simulator">`). Never use raw HTML `<a href="...">` for internal routes or anchor jumps to prevent full-page browser reloads.
+- Use React Router `<Link>` and `<NavLink>` for client-side navigation (e.g. `<Link to="/auth/login">`). Use hash anchor links for in-page section scrolling (e.g. `<Link to="/#simulator">`). Never use raw HTML `<a href="...">` for internal routes or anchor jumps to prevent full-page browser reloads.
 - Use `useNavigation().state` in [`app/root.tsx`](./app/root.tsx) for page transition indicators. The root document sets `<html lang="id">` for Indonesian accessibility and screen reader fidelity.
 - Use `HydrateFallback` for routes requiring client-side initialization skeletons.
 

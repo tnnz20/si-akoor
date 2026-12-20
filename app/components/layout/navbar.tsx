@@ -13,7 +13,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 
-import { ArrowLeft, ArrowRight, Menu } from 'lucide-react';
+import { ArrowRight, Menu } from 'lucide-react';
 
 function BrandMark() {
   return (
@@ -36,9 +36,12 @@ function BrandMark() {
   );
 }
 
-export function Navbar() {
+interface NavbarProps {
+  isAuthenticated?: boolean;
+}
+
+export function Navbar({ isAuthenticated = false }: NavbarProps) {
   const location = useLocation();
-  const isLoginPage = location.pathname === '/login';
   const [mobileOpen, setMobileOpen] = useState(false);
   const closingViaNavRef = useRef(false);
 
@@ -99,24 +102,14 @@ export function Navbar() {
 
         {/* Action button + mobile drawer trigger */}
         <div className="flex shrink-0 items-center gap-1.5">
-          {isLoginPage ? (
-            <Button
-              asChild
-              className="h-auto cursor-pointer rounded-full bg-neutral-900 px-4 py-2 text-xs font-semibold whitespace-nowrap text-white shadow transition-[transform,background-color,box-shadow] hover:-translate-y-0.5 hover:bg-neutral-800 hover:shadow-lg active:translate-y-0 sm:px-5 sm:text-sm"
-            >
-              <Link to="/">
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Beranda</span>
-              </Link>
-            </Button>
-          ) : (
-            <Button
-              asChild
-              className="h-auto cursor-pointer rounded-full bg-neutral-900 px-5 py-2 text-xs font-semibold whitespace-nowrap text-white shadow transition-[transform,background-color,box-shadow] hover:-translate-y-0.5 hover:bg-neutral-800 hover:shadow-lg active:translate-y-0 sm:text-sm"
-            >
-              <Link to="/login">Masuk</Link>
-            </Button>
-          )}
+          <Button
+            asChild
+            className="h-auto cursor-pointer rounded-full bg-neutral-900 px-5 py-2 text-xs font-semibold whitespace-nowrap text-white shadow transition-[transform,background-color,box-shadow] hover:-translate-y-0.5 hover:bg-neutral-800 hover:shadow-lg active:translate-y-0 sm:text-sm"
+          >
+            <Link to={isAuthenticated ? '/dashboard' : '/auth/login'}>
+              {isAuthenticated ? 'Dashboard' : 'Masuk'}
+            </Link>
+          </Button>
 
           <Sheet open={mobileOpen} onOpenChange={handleOpenChange}>
             <SheetTrigger asChild>
@@ -172,27 +165,18 @@ export function Navbar() {
               </div>
 
               <div className="border-t border-neutral-200/70 pt-4">
-                {isLoginPage ? (
-                  <Button
-                    asChild
-                    className="h-auto w-full cursor-pointer rounded-full bg-neutral-900 px-5 py-3 text-sm font-semibold whitespace-nowrap text-white shadow transition-colors hover:bg-neutral-800"
+                <Button
+                  asChild
+                  className="h-auto w-full cursor-pointer rounded-full bg-neutral-900 px-5 py-3 text-sm font-semibold whitespace-nowrap text-white shadow transition-colors hover:bg-neutral-800"
+                >
+                  <Link
+                    to={isAuthenticated ? '/dashboard' : '/auth/login'}
+                    onClick={handleDrawerLinkClick}
                   >
-                    <Link to="/" onClick={handleDrawerLinkClick}>
-                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                      <span>Kembali ke Beranda</span>
-                    </Link>
-                  </Button>
-                ) : (
-                  <Button
-                    asChild
-                    className="h-auto w-full cursor-pointer rounded-full bg-neutral-900 px-5 py-3 text-sm font-semibold whitespace-nowrap text-white shadow transition-colors hover:bg-neutral-800"
-                  >
-                    <Link to="/login" onClick={handleDrawerLinkClick}>
-                      <span>Masuk ke Portal Si Akoor</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </Button>
-                )}
+                    <span>{isAuthenticated ? 'Buka Dashboard' : 'Masuk ke Portal Si Akoor'}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </Button>
               </div>
             </SheetContent>
           </Sheet>

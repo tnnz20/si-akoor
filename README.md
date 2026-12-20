@@ -23,20 +23,21 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 ├── app/
 │   ├── components/          # Presentation & UI components
 │   │   ├── apel/            # Apel wizard, detail dialog & summary badges
+│   │   ├── auth/            # LoginCard form component with Zod validation & Sonner feedback
 │   │   ├── home/            # Landing page sections & bento widgets
 │   │   ├── layout/          # Navbar, Footer & dashboard sidebar/ blocks
-│   │   └── ui/              # shadcn/ui primitives (button, badge, checkbox, dialog, dropdown-menu, select, sheet, sonner, etc.)
+│   │   └── ui/              # shadcn/ui primitives (alert-dialog, button, badge, checkbox, dialog, dropdown-menu, select, sheet, sonner, etc.)
 │   ├── constants/           # App & domain constants (apel, dashboard, home, navigation, survey)
 │   ├── db/
 │   │   ├── migrations/      # Generated Drizzle SQL migrations
 │   │   ├── schema/          # PostgreSQL table definitions (schema.ts)
 │   │   └── index.server.ts  # Drizzle client singleton
 │   ├── hooks/               # Custom React hooks (use-count-up, use-reveal)
-│   ├── layouts/             # Persistent route shells with <Outlet /> (home-layout, dashboard-layout)
-│   ├── lib/                 # Shared & server helpers (apel, cn, clipboard, password.server, logger.server)
-│   ├── middleware/          # React Router server middleware (logger.server)
-│   ├── routes/              # Route modules (home, login, dashboard, admin-apel, survey)
-│   ├── schema/              # Zod validation schemas (apel.ts, employee-seed.ts, survey.ts)
+│   ├── layouts/             # Persistent route shells with <Outlet /> (home-layout, auth-layout, dashboard-layout)
+│   ├── lib/                 # Shared & server helpers (apel, auth.server, cn, getInitials, clipboard, password.server, session.server, logger.server)
+│   ├── middleware/          # React Router server middleware (logger.server, auth.server)
+│   ├── routes/              # Route modules (home, auth/{login,logout}, dashboard, admin-apel, survey)
+│   ├── schema/              # Zod validation schemas (apel.ts, auth.ts, employee-seed.ts, survey.ts)
 │   ├── types/               # Shared TypeScript interfaces & types (apel, home, layout)
 │   ├── app.css              # Tailwind CSS v4 theme tokens & shadcn variables
 │   ├── root.tsx             # Root HTML shell (lang="id") & global middleware
@@ -87,7 +88,7 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 cp .env.example .env
 ```
 
-Review `.env` and configure `PORT`, `LOG_LEVEL`, discrete `POSTGRES_*` credentials, and optional `ALLOWED_ACTION_ORIGINS` (for custom reverse-proxy hosts; `siakoor.tapinkab.go.id` is enabled by default in `server.mjs`). Leave `SSH_*` / `SSH_POSTGRES_*` blank unless running remote `--ssh` migrations or seed commands.
+Review `.env` and configure `PORT`, `LOG_LEVEL`, `JWT_SECRET` (minimum 32 characters; required in production, dev fallback used locally), discrete `POSTGRES_*` credentials, and optional `ALLOWED_ACTION_ORIGINS` (for custom reverse-proxy hosts; `siakoor.tapinkab.go.id` is enabled by default in `server.mjs`). Leave `SSH_*` / `SSH_POSTGRES_*` blank unless running remote `--ssh` migrations or seed commands.
 
 ### 2. Start PostgreSQL Container
 

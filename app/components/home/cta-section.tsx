@@ -35,7 +35,7 @@ export function CtaSection() {
               asChild
               className="h-auto cursor-pointer rounded-full bg-amber-400 px-8 py-4 text-sm font-bold text-neutral-900 shadow-lg transition-[transform,background-color,box-shadow] hover:-translate-y-0.5 hover:bg-amber-500 hover:shadow-xl sm:text-base"
             >
-              <Link to="/login">Masuk ke Sistem Si Akoor</Link>
+              <Link to="/auth/login">Masuk ke Sistem Si Akoor</Link>
             </Button>
             <Button
               type="button"
