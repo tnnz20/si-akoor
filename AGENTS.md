@@ -43,6 +43,7 @@
 │   ├── migrate.ts         # Programmatic migration runner (supports local & SSH tunnel)
 │   ├── seed-admin.ts      # Idempotent admin account seeder
 │   ├── seed-employees.ts  # Idempotent sample employee seeder
+│   ├── seed-user.ts       # Shared transactional seed helper & guards
 │   ├── seed.ts            # Master database seeder
 │   └── tunnel.ts          # SSH port forwarding utility (ssh2)
 ├── .gitattributes         # LF line-ending enforcement

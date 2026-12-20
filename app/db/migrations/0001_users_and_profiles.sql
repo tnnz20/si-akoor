@@ -20,16 +20,27 @@ CREATE TABLE "user_profiles" (
 	"position" text,
 	"phone" text,
 	"avatar_url" text,
-	"created_at" timestamp DEFAULT now() NOT NULL,
-	"updated_at" timestamp DEFAULT now() NOT NULL,
-	"deleted_at" timestamp,
+	"created_at" bigint DEFAULT (floor(extract(epoch from now()) * 1000))::bigint NOT NULL,
+	"updated_at" bigint DEFAULT (floor(extract(epoch from now()) * 1000))::bigint NOT NULL,
+	"deleted_at" bigint,
 	CONSTRAINT "user_profiles_user_id_unique" UNIQUE("user_id")
 );
-
 --> statement-breakpoint
 ALTER TABLE "users" DROP CONSTRAINT "users_email_unique";
 --> statement-breakpoint
 ALTER TABLE "users" ALTER COLUMN "email" DROP NOT NULL;
+--> statement-breakpoint
+ALTER TABLE "users" ALTER COLUMN "created_at" DROP DEFAULT;
+--> statement-breakpoint
+ALTER TABLE "users" ALTER COLUMN "created_at" SET DATA TYPE bigint USING (floor(extract(epoch from "created_at") * 1000))::bigint;
+--> statement-breakpoint
+ALTER TABLE "users" ALTER COLUMN "created_at" SET DEFAULT (floor(extract(epoch from now()) * 1000))::bigint;
+--> statement-breakpoint
+ALTER TABLE "users" ALTER COLUMN "updated_at" DROP DEFAULT;
+--> statement-breakpoint
+ALTER TABLE "users" ALTER COLUMN "updated_at" SET DATA TYPE bigint USING (floor(extract(epoch from "updated_at") * 1000))::bigint;
+--> statement-breakpoint
+ALTER TABLE "users" ALTER COLUMN "updated_at" SET DEFAULT (floor(extract(epoch from now()) * 1000))::bigint;
 --> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN "username" text NOT NULL;
 --> statement-breakpoint
@@ -39,9 +50,9 @@ ALTER TABLE "users" ADD COLUMN "role" "user_role" DEFAULT 'employee' NOT NULL;
 --> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN "is_active" boolean DEFAULT true NOT NULL;
 --> statement-breakpoint
-ALTER TABLE "users" ADD COLUMN "last_login_at" timestamp;
+ALTER TABLE "users" ADD COLUMN "last_login_at" bigint;
 --> statement-breakpoint
-ALTER TABLE "users" ADD COLUMN "deleted_at" timestamp;
+ALTER TABLE "users" ADD COLUMN "deleted_at" bigint;
 --> statement-breakpoint
 ALTER TABLE "user_profiles" ADD CONSTRAINT "user_profiles_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint

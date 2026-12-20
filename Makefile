@@ -3,6 +3,8 @@
 
 ENGINE ?= $(if $(engine),$(engine),podman)
 
+DB_SEED_ADMIN_ARGS := $(strip $(if $(filter true,$(ssh)),--ssh) $(if $(filter true,$(force)),--force-update))
+
 help:
 	@echo "Application:"
 	@echo "  dev             Start React Router dev server"
@@ -22,7 +24,7 @@ help:
 	@echo "  db-migrate      Run Drizzle migrations (pass ssh=true for SSH tunnel)"
 	@echo "  db-push         Push Drizzle schema to database"
 	@echo "  db-seed         Run all database seeders (pass ssh=true for SSH tunnel)"
-	@echo "  db-seed-admin   Seed admin account only (pass ssh=true for SSH tunnel)"
+	@echo "  db-seed-admin   Seed admin account only (pass ssh=true, force=true to reset from .env)"
 	@echo "  db-studio       Launch Drizzle Studio"
 
 install:
@@ -71,7 +73,7 @@ db-seed:
 	npm run db:seed $(if $(filter true,$(ssh)),-- --ssh)
 
 db-seed-admin:
-	npm run db:seed:admin $(if $(filter true,$(ssh)),-- --ssh)
+	npm run db:seed:admin $(if $(DB_SEED_ADMIN_ARGS),-- $(DB_SEED_ADMIN_ARGS))
 
 db-studio:
 	npm run db:studio

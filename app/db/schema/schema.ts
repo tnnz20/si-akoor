@@ -1,14 +1,18 @@
 import { relations, sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   index,
   pgEnum,
   pgTable,
   text,
-  timestamp,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+
+// Unix timestamp helpers (milliseconds, 13-digit UTC epoch stored as PostgreSQL bigint)
+const unixNowMs = () => Date.now();
+const unixNowMsSql = sql`(floor(extract(epoch from now()) * 1000))::bigint`;
 
 // ---------------------------------------------------------------------------
 // 1. Enums
@@ -54,10 +58,13 @@ export const users = pgTable(
     passwordHash: text('password_hash').notNull(),
     role: userRoleEnum('role').default('employee').notNull(),
     isActive: boolean('is_active').default(true).notNull(),
-    lastLoginAt: timestamp('last_login_at'),
-    createdAt: timestamp('created_at').defaultNow().notNull(),
-    updatedAt: timestamp('updated_at').defaultNow().notNull(),
-    deletedAt: timestamp('deleted_at'),
+    lastLoginAt: bigint('last_login_at', { mode: 'number' }),
+    createdAt: bigint('created_at', { mode: 'number' }).default(unixNowMsSql).notNull(),
+    updatedAt: bigint('updated_at', { mode: 'number' })
+      .default(unixNowMsSql)
+      .$onUpdate(unixNowMs)
+      .notNull(),
+    deletedAt: bigint('deleted_at', { mode: 'number' }),
   },
   (table) => [
     uniqueIndex('users_username_active_idx')
@@ -89,9 +96,12 @@ export const userProfiles = pgTable(
     position: text('position'),
     phone: text('phone'),
     avatarUrl: text('avatar_url'),
-    createdAt: timestamp('created_at').defaultNow().notNull(),
-    updatedAt: timestamp('updated_at').defaultNow().notNull(),
-    deletedAt: timestamp('deleted_at'),
+    createdAt: bigint('created_at', { mode: 'number' }).default(unixNowMsSql).notNull(),
+    updatedAt: bigint('updated_at', { mode: 'number' })
+      .default(unixNowMsSql)
+      .$onUpdate(unixNowMs)
+      .notNull(),
+    deletedAt: bigint('deleted_at', { mode: 'number' }),
   },
   (table) => [
     uniqueIndex('user_profiles_slug_active_idx')

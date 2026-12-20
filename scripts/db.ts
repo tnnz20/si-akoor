@@ -7,8 +7,6 @@ import { type Tunnel, createTunnel } from './tunnel';
 
 export type ScriptDb = {
   db: ReturnType<typeof drizzle<typeof schema>>;
-  client: postgres.Sql;
-  tunnel: Tunnel | null;
   close: () => Promise<void>;
 };
 
@@ -73,12 +71,15 @@ export async function getScriptDb(): Promise<ScriptDb> {
   const db = drizzle(client, { schema });
 
   const close = async () => {
-    await client.end();
-    if (tunnel) {
-      await tunnel.close();
-      console.log('🔒 SSH tunnel closed.');
+    try {
+      await client.end();
+    } finally {
+      if (tunnel) {
+        await tunnel.close();
+        console.log('🔒 SSH tunnel closed.');
+      }
     }
   };
 
-  return { db, client, tunnel, close };
+  return { db, close };
 }

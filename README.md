@@ -48,6 +48,7 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 │   ├── migrate.ts           # Drizzle migration runner (local & SSH tunnel)
 │   ├── seed-admin.ts        # Idempotent admin account seeder
 │   ├── seed-employees.ts    # Idempotent sample employee seeder
+│   ├── seed-user.ts         # Shared transactional seed helper & guards
 │   ├── seed.ts              # Master database seeder
 │   └── tunnel.ts            # SSH port forwarder (ssh2)
 ├── .env.example             # Environment template
@@ -83,7 +84,7 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 cp .env.example .env
 ```
 
-Review `.env` and configure `PORT`, `LOG_LEVEL`, discrete `POSTGRES_*` credentials, and optional `ALLOWED_ACTION_ORIGINS` (for custom reverse-proxy hosts; `siakoor.tapinkab.go.id` is enabled by default in `server.mjs`). Leave `SSH_*` / `SSH_POSTGRES_*` blank unless running remote `--ssh` migrations.
+Review `.env` and configure `PORT`, `LOG_LEVEL`, discrete `POSTGRES_*` credentials, and optional `ALLOWED_ACTION_ORIGINS` (for custom reverse-proxy hosts; `siakoor.tapinkab.go.id` is enabled by default in `server.mjs`). Leave `SSH_*` / `SSH_POSTGRES_*` blank unless running remote `--ssh` migrations or seed commands.
 
 ### 2. Start PostgreSQL Container
 
@@ -112,7 +113,24 @@ make db-migrate
 make db-migrate ssh=true
 ```
 
-### 5. Start Development or Production Server
+### 5. Seed Database
+
+```bash
+# Seed admin + sample employees locally:
+make db-seed
+# or: npm run db:seed
+
+# Seed admin account only (skips existing credentials by default):
+make db-seed-admin
+# Reset existing admin credentials/profile from .env intentionally:
+make db-seed-admin force=true
+
+# Remote DB over SSH tunnel (requires explicit ADMIN_PASSWORD in env; skips sample employees):
+make db-seed ssh=true
+make db-seed-admin ssh=true
+```
+
+### 6. Start Development or Production Server
 
 ```bash
 # Development server (http://localhost:5173)
@@ -127,23 +145,25 @@ make start
 
 ## Available Commands (Makefile)
 
-| Makefile Target                     | Underlying Command              | Description                                            |
-| :---------------------------------- | :------------------------------ | :----------------------------------------------------- |
-| `make install`                      | `npm install`                   | Install npm dependencies                               |
-| `make dev`                          | `npm run dev`                   | Start React Router dev server on port `5173`           |
-| `make build`                        | `npm run build`                 | Build production client and server bundles             |
-| `make start`                        | `npm run start`                 | Start production Express server (`node ./server.mjs`)  |
-| `make typecheck`                    | `npm run typecheck`             | Generate React Router types and run `tsc`              |
-| `make lint`                         | `npm run lint`                  | Run ESLint checks                                      |
-| `make lint-fix`                     | `npm run lint:fix`              | Auto-fix ESLint issues                                 |
-| `make format`                       | `npm run format`                | Format files with Prettier                             |
-| `make format-check`                 | `npm run format:check`          | Check Prettier formatting                              |
-| `make compose-up [engine=docker]`   | `podman compose up -d`          | Start Compose PostgreSQL container (default: `podman`) |
-| `make compose-down [engine=docker]` | `podman compose down`           | Stop Compose services (default: `podman`)              |
-| `make db-generate`                  | `npm run db:generate`           | Generate Drizzle SQL migration files                   |
-| `make db-migrate [ssh=true]`        | `npm run db:migrate [-- --ssh]` | Apply Drizzle migrations locally or over SSH           |
-| `make db-push`                      | `npm run db:push`               | Push schema changes directly without migration files   |
-| `make db-studio`                    | `npm run db:studio`             | Launch Drizzle Studio (`https://local.drizzle.studio`) |
+| Makefile Target                              | Underlying Command                                | Description                                                        |
+| :------------------------------------------- | :------------------------------------------------ | :----------------------------------------------------------------- |
+| `make install`                               | `npm install`                                     | Install npm dependencies                                           |
+| `make dev`                                   | `npm run dev`                                     | Start React Router dev server on port `5173`                       |
+| `make build`                                 | `npm run build`                                   | Build production client and server bundles                         |
+| `make start`                                 | `npm run start`                                   | Start production Express server (`node ./server.mjs`)              |
+| `make typecheck`                             | `npm run typecheck`                               | Generate React Router types and run `tsc`                          |
+| `make lint`                                  | `npm run lint`                                    | Run ESLint checks                                                  |
+| `make lint-fix`                              | `npm run lint:fix`                                | Auto-fix ESLint issues                                             |
+| `make format`                                | `npm run format`                                  | Format files with Prettier                                         |
+| `make format-check`                          | `npm run format:check`                            | Check Prettier formatting                                          |
+| `make compose-up [engine=docker]`            | `podman compose up -d`                            | Start Compose PostgreSQL container (default: `podman`)             |
+| `make compose-down [engine=docker]`          | `podman compose down`                             | Stop Compose services (default: `podman`)                          |
+| `make db-generate`                           | `npm run db:generate`                             | Generate Drizzle SQL migration files                               |
+| `make db-migrate [ssh=true]`                 | `npm run db:migrate [-- --ssh]`                   | Apply Drizzle migrations locally or over SSH                       |
+| `make db-push`                               | `npm run db:push`                                 | Push schema changes directly without migration files               |
+| `make db-seed [ssh=true]`                    | `npm run db:seed [-- --ssh]`                      | Run database seeders (skips sample employees on remote/prod)       |
+| `make db-seed-admin [ssh=true] [force=true]` | `npm run db:seed:admin [-- --ssh --force-update]` | Seed admin account only (`force=true` resets existing from `.env`) |
+| `make db-studio`                             | `npm run db:studio`                               | Launch Drizzle Studio (`https://local.drizzle.studio`)             |
 
 ---
 

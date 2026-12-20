@@ -1,15 +1,11 @@
-import { and, eq, isNull, sql } from 'drizzle-orm';
-
-import {
-  type Department,
-  type EmployeeType,
-  type Gender,
-  type UserRole,
-  userProfiles,
-  users,
-} from '../app/db/schema/schema';
-import { hashPassword } from '../app/lib/password.server';
+import type { Department, EmployeeType, Gender, UserRole } from '../app/db/schema/schema';
 import { type ScriptDb, getScriptDb } from './db';
+import {
+  isMainModule,
+  isRemoteOrProduction,
+  resolveSeedPassword,
+  upsertSeedUser,
+} from './seed-user';
 
 type EmployeeSeed = {
   username: string;
@@ -120,91 +116,36 @@ const SEED_EMPLOYEES: readonly EmployeeSeed[] = [
 ];
 
 export async function seedEmployees(context?: ScriptDb) {
-  const ownContext = !context ? await getScriptDb() : null;
-  const db = context?.db ?? ownContext!.db;
+  if (isRemoteOrProduction() && !process.argv.includes('--allow-sample-seed')) {
+    throw new Error(
+      'Refusing to seed sample employees with --ssh or NODE_ENV=production. Pass --allow-sample-seed if this is intentional (e.g., staging).'
+    );
+  }
+
+  const defaultPassword = resolveSeedPassword('DEFAULT_USER_PASSWORD', 'Tapin2026!');
+
+  let ownContext: ScriptDb | null = null;
+  const scriptDb = context ?? (ownContext = await getScriptDb());
 
   try {
-    const defaultPassword = process.env.DEFAULT_USER_PASSWORD || 'Tapin2026!';
     console.log(`🌱 Seeding ${SEED_EMPLOYEES.length} sample employee accounts...`);
 
+    const counts = { created: 0, repaired: 0, skipped: 0 };
+
     for (const employee of SEED_EMPLOYEES) {
-      const normalizedUsername = employee.username.toLowerCase();
-      const normalizedEmail = employee.email ? employee.email.toLowerCase() : null;
-      const passwordHash = hashPassword(defaultPassword);
+      const result = await upsertSeedUser(scriptDb.db, {
+        ...employee,
+        password: defaultPassword,
+      });
 
-      const [existingUser] = await db
-        .select({ id: users.id })
-        .from(users)
-        .where(and(sql`lower(${users.username}) = ${normalizedUsername}`, isNull(users.deletedAt)))
-        .limit(1);
-
-      let userId: string;
-
-      if (existingUser) {
-        userId = existingUser.id;
-        await db
-          .update(users)
-          .set({
-            username: normalizedUsername,
-            email: normalizedEmail,
-            passwordHash,
-            role: employee.role,
-            isActive: true,
-            updatedAt: new Date(),
-          })
-          .where(eq(users.id, userId));
-      } else {
-        const [newUser] = await db
-          .insert(users)
-          .values({
-            username: normalizedUsername,
-            email: normalizedEmail,
-            passwordHash,
-            role: employee.role,
-            isActive: true,
-          })
-          .returning({ id: users.id });
-        userId = newUser.id;
-      }
-
-      const [existingProfile] = await db
-        .select({ id: userProfiles.id })
-        .from(userProfiles)
-        .where(eq(userProfiles.userId, userId))
-        .limit(1);
-
-      if (existingProfile) {
-        await db
-          .update(userProfiles)
-          .set({
-            fullName: employee.fullName,
-            slug: employee.slug,
-            gender: employee.gender,
-            nip: employee.nip,
-            employeeType: employee.employeeType,
-            department: employee.department,
-            position: employee.position,
-            phone: employee.phone,
-            deletedAt: null,
-            updatedAt: new Date(),
-          })
-          .where(eq(userProfiles.id, existingProfile.id));
-      } else {
-        await db.insert(userProfiles).values({
-          userId,
-          fullName: employee.fullName,
-          slug: employee.slug,
-          gender: employee.gender,
-          nip: employee.nip,
-          employeeType: employee.employeeType,
-          department: employee.department,
-          position: employee.position,
-          phone: employee.phone,
-        });
-      }
+      if (result.status === 'created') counts.created += 1;
+      else if (result.status === 'profile-repaired') counts.repaired += 1;
+      else counts.skipped += 1;
     }
 
-    console.log(`✅ Seeded ${SEED_EMPLOYEES.length} sample employee accounts successfully.`);
+    console.log(
+      `✅ Sample employees processed: ${counts.created} created, ${counts.repaired} profile-repaired, ${counts.skipped} skipped.`
+    );
   } finally {
     if (ownContext) {
       await ownContext.close();
@@ -212,11 +153,9 @@ export async function seedEmployees(context?: ScriptDb) {
   }
 }
 
-if (process.argv[1]?.includes('seed-employees')) {
-  seedEmployees()
-    .then(() => process.exit(0))
-    .catch((err) => {
-      console.error('❌ Failed to seed employees:', err);
-      process.exit(1);
-    });
+if (isMainModule(import.meta.url)) {
+  seedEmployees().catch((err) => {
+    console.error('❌ Failed to seed employees:', err);
+    process.exitCode = 1;
+  });
 }

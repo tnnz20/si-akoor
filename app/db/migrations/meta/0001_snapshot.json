@@ -79,21 +79,21 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "default": "(floor(extract(epoch from now()) * 1000))::bigint"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "timestamp",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "default": "(floor(extract(epoch from now()) * 1000))::bigint"
         },
         "deleted_at": {
           "name": "deleted_at",
-          "type": "timestamp",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": false
         }
@@ -231,27 +231,27 @@
         },
         "last_login_at": {
           "name": "last_login_at",
-          "type": "timestamp",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": false
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "default": "(floor(extract(epoch from now()) * 1000))::bigint"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "timestamp",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "default": "(floor(extract(epoch from now()) * 1000))::bigint"
         },
         "deleted_at": {
           "name": "deleted_at",
-          "type": "timestamp",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": false
         }
@@ -330,6 +330,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "d8c14b5c-af74-4068-96d4-163ccc46ccf3",
+  "id": "15593ff7-93b0-4d35-b870-44f0eb6fa2c8",
   "prevId": "d6ae141a-a665-4584-ba71-bb4fe75a0e28"
 }
