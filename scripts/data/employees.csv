@@ -1,0 +1,8 @@
+username,email,role,full_name,slug,gender,nip,employee_type,department,position,phone
+noor.ifansyah,setwan@tapinkab.go.id,admin,"Drs. H. Noor Ifansyah, M.AP",noor-ifansyah,male,197004121995031004,pns,,Secretary of DPRD,081250000001
+rizky.fadillah,rizky.fadillah@tapinkab.go.id,employee,"Muhammad Rizky Fadillah, S.STP",rizky-fadillah,male,199308152016091002,pns,general_affairs,Head of General Affairs & Finance,081250000002
+budi.santoso,,employee,Budi Santoso,budi-santoso,male,,non_asn,general_affairs,Operational Support Staff,081250000003
+siti.rahmah,siti.rahmah@tapinkab.go.id,employee,"Hj. Siti Rahmah, S.Sos",siti-rahmah,female,198405202009032007,pns,parliamentary_legal,Head of Parliamentary & Legal Affairs,081250000004
+norhaliza.putri,norhaliza.putri@tapinkab.go.id,employee,"Norhaliza Putri, S.H",norhaliza-putri,female,199611032023212011,pppk,parliamentary_legal,Legal Analyst,081250000005
+ahmad.syauqi,ahmad.syauqi@tapinkab.go.id,employee,"Ahmad Syauqi, S.E",ahmad-syauqi,male,198802142014021003,pns,budget_oversight,Head of Budget & Oversight Facilitation,081250000006
+rina.marlina,rina.marlina@tapinkab.go.id,employee,"Rina Marlina, S.AP",rina-marlina,female,199409282024212008,pppk,budget_oversight,Budget Facilitation Staff,081250000007

@@ -15,10 +15,13 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "tsx --test app/constants/dashboard.test.ts app/routes/admin-apel.test.ts app/routes/survey.test.ts",
+    "test": "tsx --test app/constants/dashboard.test.ts app/lib/password.server.test.ts app/routes/admin-apel.test.ts app/routes/survey.test.ts scripts/seed-employees.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:push": "drizzle-kit push",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:seed:admin": "tsx scripts/seed-admin.ts",
+    "db:seed:employees": "tsx scripts/seed-employees.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
