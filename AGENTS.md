@@ -17,21 +17,22 @@
 ├── .github/workflows/     # CI/CD release deployment workflow (deploy.yml)
 ├── app/
 │   ├── components/
+│   │   ├── apel/          # Apel wizard, detail dialog, and attendance summary badges
 │   │   ├── home/          # Landing page sections & presentation widgets (hero, features, simulator, etc.)
-│   │   ├── layout/        # Structural layout blocks (navbar, footer, sidebar, breadcrumbs)
-│   │   └── ui/            # shadcn/ui primitive components (button, sonner, dialog, input, etc.)
-│   ├── constants/         # Static constants & datasets (home.ts, navigation.ts)
+│   │   ├── layout/        # Structural layout blocks (navbar, footer, sidebar/)
+│   │   └── ui/            # shadcn/ui primitives (button, badge, checkbox, dialog, dropdown-menu, select, sheet, sonner, etc.)
+│   ├── constants/         # Static constants & datasets (apel.ts, dashboard.ts, home.ts, navigation.ts, survey.ts)
 │   ├── db/
-│   │   ├── migrations/    # Generated SQL migrations and metadata snapshots
+│   │   ├── migrations/    # Generated Drizzle SQL migrations and metadata snapshots
 │   │   ├── schema/        # Drizzle table schema definitions (*.ts)
 │   │   └── index.server.ts# Drizzle client singleton with discrete credentials
 │   ├── hooks/             # Custom React client hooks (use-count-up.ts, use-reveal.ts)
-│   ├── layouts/           # Route shell layouts with <Outlet /> (home-layout.tsx, etc.)
-│   ├── lib/               # Utility helpers (cn(), clipboard.ts, logger.server.ts, etc.)
+│   ├── layouts/           # Route shell layouts with <Outlet /> (home-layout.tsx, dashboard-layout.tsx)
+│   ├── lib/               # Utility helpers (apel.ts, cn(), clipboard.ts, logger.server.ts)
 │   ├── middleware/        # React Router 8 server middlewares (logger.server.ts, auth, etc.)
-│   ├── routes/            # Route modules (loaders, actions, page components)
-│   ├── schema/            # (Reserved) Zod validation schemas
-│   ├── types/             # Shared TypeScript interfaces & types (home.ts, layout.ts)
+│   ├── routes/            # Route modules (home.tsx, login.tsx, dashboard.tsx, admin-apel.tsx, survey.tsx)
+│   ├── schema/            # Zod validation schemas (apel.ts, survey.ts)
+│   ├── types/             # Shared TypeScript interfaces & types (apel.ts, home.ts, layout.ts)
 │   ├── app.css            # Tailwind CSS v4 imports, theme tokens & shadcn variables
 │   ├── root.tsx           # Root document layout, HTML shell, and global middleware
 │   └── routes.ts          # Route manifest & URL configuration
@@ -94,7 +95,7 @@
 
 ### 3. Components Organization & shadcn/ui
 
-- **`app/components/ui/`**: Reserved exclusively for official shadcn/ui primitives (`Button`, `Sonner`, `Dialog`, `Sheet`, `Input`, `Avatar`, `Badge`, `Card`, `Checkbox`, `Label`, `Accordion`, `Tooltip`).
+- **`app/components/ui/`**: Reserved exclusively for official shadcn/ui primitives (`Button`, `Sonner`, `Dialog`, `DropdownMenu`, `Select`, `Sheet`, `Input`, `Avatar`, `Badge`, `Card`, `Checkbox`, `Label`, `Accordion`, `Tooltip`).
   - **Official Component Documentation & Source Reference:** [shadcn/ui Components](https://ui.shadcn.com/docs/components).
   - **Strict rule against custom primitives:** Never invent or build custom primitive components by yourself (e.g. manual dropdowns, floating menus, custom backdrops, or bespoke select boxes). Always refer to and install official shadcn/ui component specifications backed by `@radix-ui` primitives.
   - Standard shadcn primitives use `React.forwardRef` and are excluded from React 19 ref refactorings.
@@ -243,4 +244,7 @@ npm run typecheck
 
 # 4. Production build check
 npm run build
+
+# 5. Unit tests (node:test via tsx)
+npm test
 ```

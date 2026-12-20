@@ -34,6 +34,11 @@
   --color-accent-indigo: oklch(0.55 0.22 275);
   --color-status-green: oklch(0.7 0.17 155);
 
+  --color-cream-surface: oklch(0.996 0.005 85);
+  --color-cream-sand: oklch(0.946 0.015 80);
+  --color-cream-border: oklch(0.905 0.018 78);
+  --color-cream-hover: oklch(0.928 0.019 79);
+
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-hand: 'Caveat', cursive;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -47,6 +52,10 @@
   --animate-fade-out: fade-out 0.2s ease-in;
   --animate-sheet-in: sheet-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   --animate-sheet-out: sheet-out 0.2s ease-in;
+  --animate-dialog-in: dialog-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-dialog-out: dialog-out 0.15s ease-in;
+  --animate-dropdown-in: dropdown-in 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-dropdown-out: dropdown-out 0.12s ease-in;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -195,6 +204,50 @@
   }
 }
 
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dialog-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dropdown-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+}
+
 @utility sheet-side-top {
   --sheet-x: 0;
   --sheet-y: -100%;
@@ -213,6 +266,10 @@
 @utility sheet-side-right {
   --sheet-x: 100%;
   --sheet-y: 0;
+}
+
+@utility dialog-panel {
+  max-height: 90dvh;
 }
 
 @media (prefers-reduced-motion: reduce) {
