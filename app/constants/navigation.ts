@@ -16,5 +16,5 @@ export const DASHBOARD_LINKS = {
 
 export const NAV_LINKS: NavLinkItem[] = [
   ...TOP_NAV_LINKS,
-  { label: 'Portal Pegawai', href: '/login' },
+  { label: 'Portal Pegawai', href: '/auth/login' },
 ];

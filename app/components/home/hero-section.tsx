@@ -134,7 +134,7 @@ export function HeroSection({ onCheckin }: HeroSectionProps) {
             asChild
             className="h-auto cursor-pointer gap-2 rounded-full bg-amber-400 px-7 py-3.5 text-sm font-bold text-neutral-900 shadow transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-amber-500 hover:shadow-lg active:translate-y-0 sm:text-base"
           >
-            <Link to="/login">
+            <Link to="/auth/login">
               <span>Masuk ke Sistem</span>
               <ArrowRight className="h-4 w-4" />
             </Link>

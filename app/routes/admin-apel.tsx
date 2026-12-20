@@ -4,6 +4,8 @@ import { toast } from 'sonner';
 
 import { attendanceSummary, formatApelDate, formatApelWeekday, formatFileSize } from '@/lib/apel';
 
+import { requireRoleMiddleware } from '@/middleware/auth.server';
+
 import { AddApelDialog } from '@/components/apel/add-apel-dialog';
 import { ApelDetailDialog } from '@/components/apel/apel-detail-dialog';
 import { AttendanceSummaryBadges } from '@/components/apel/attendance-summary-badges';
@@ -18,6 +20,12 @@ import { DASHBOARD_LINKS } from '@/constants/navigation';
 import { CalendarDays, Eye, FileAudio, Plus } from 'lucide-react';
 
 import type { Route } from './+types/admin-apel';
+
+export const middleware: Route.MiddlewareFunction[] = [requireRoleMiddleware(['admin'])];
+
+export async function loader() {
+  return null;
+}
 
 export const meta: Route.MetaFunction = () => [
   { title: `${DASHBOARD_LINKS.apel.label} — Si Akoor` },
