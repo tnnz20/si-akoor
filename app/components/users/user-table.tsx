@@ -155,7 +155,8 @@ export function UserTable({
               className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2"
             />
             <Input
-              type="search"
+              type="text"
+              enterKeyHint="search"
               name="q"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
