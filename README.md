@@ -26,6 +26,7 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 │   │   ├── auth/            # LoginCard form component with Zod validation & Sonner feedback
 │   │   ├── home/            # Landing page sections & bento widgets
 │   │   ├── layout/          # Navbar, Footer & dashboard sidebar/ blocks
+│   │   ├── survey/          # Employee survey form, admin analytics, table & detail dialog
 │   │   ├── users/           # Admin user management table and Create/Edit/Reset/Toggle/Delete dialogs
 │   │   └── ui/              # shadcn/ui primitives (alert-dialog, button, badge, checkbox, dialog, dropdown-menu, select, sheet, sonner, table, etc.)
 │   ├── constants/           # App & domain constants (apel, dashboard, home, navigation, survey, users)
@@ -35,9 +36,9 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 │   │   └── index.server.ts  # Drizzle client singleton
 │   ├── hooks/               # Custom React hooks (use-count-up, use-reveal)
 │   ├── layouts/             # Persistent route shells with <Outlet /> (home-layout, auth-layout, dashboard-layout)
-│   ├── lib/                 # Shared & server helpers (apel, auth.server, cn, getInitials, stripIndonesianNameAffixes, clipboard, password.server, session.server, users.server, logger.server)
+│   ├── lib/                 # Shared & server helpers (apel, auth.server, cn, escapeLikePattern, formatUnixTimestamp, getInitials, stripIndonesianNameAffixes, clipboard, password.server, session.server, surveys.server, users.server, logger.server)
 │   ├── middleware/          # React Router server middleware (logger.server, auth.server)
-│   ├── routes/              # Route modules (home, auth/{login,logout}, dashboard/admin/{overview,users,user-detail}, dashboard/employee/overview, admin-apel, survey)
+│   ├── routes/              # Route modules (home, auth/{login,logout}, dashboard/admin/{overview,surveys,users,user-detail}, dashboard/employee/{overview,survey}, admin-apel)
 │   ├── schema/              # Zod validation schemas (apel.ts, auth.ts, employee-seed.ts, survey.ts, user-management.ts)
 │   ├── types/               # Shared TypeScript interfaces & types (apel, home, layout)
 │   ├── app.css              # Tailwind CSS v4 theme tokens & shadcn variables
@@ -53,6 +54,7 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 │   ├── seed-admin.ts          # Idempotent admin account seeder
 │   ├── seed-employees.test.ts # Unit tests for CSV parsing & file selector
 │   ├── seed-employees.ts      # CSV-backed employee seeder with --file opt-in
+│   ├── seed-surveys.ts        # Idempotent local sample survey seeder
 │   ├── seed-user.ts           # Shared transactional seed helper & guards
 │   ├── seed.ts                # Master database seeder
 │   └── tunnel.ts              # SSH port forwarder (ssh2)
@@ -121,9 +123,12 @@ make db-migrate ssh=true
 ### 5. Seed Database
 
 ```bash
-# Seed admin + bundled sample employees (scripts/data/employees.csv) locally:
+# Seed admin + bundled sample employees (scripts/data/employees.csv) + sample surveys locally:
 make db-seed
 # or: npm run db:seed
+
+# Seed sample surveys only (idempotent; skipped on --ssh / production unless --allow-sample-seed):
+npm run db:seed:surveys
 
 # Seed employees only from bundled CSV or a custom CSV file (validated via app/schema/employee-seed.ts):
 make db-seed-employees

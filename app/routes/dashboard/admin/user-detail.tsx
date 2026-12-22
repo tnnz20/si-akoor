@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 
 import { copyToClipboard } from '@/lib/clipboard';
 import { executeUserAction, getUserDetailBySlug, getUserIdBySlug } from '@/lib/users.server';
-import { getInitials } from '@/lib/utils';
+import { formatUnixTimestamp, getInitials } from '@/lib/utils';
 
 import { authUserContext, requireRoleMiddleware } from '@/middleware/auth.server';
 
@@ -143,15 +143,6 @@ export const meta: Route.MetaFunction = ({ loaderData }) => [
       : 'Pengguna Tidak Ditemukan — Si Akoor',
   },
 ];
-
-function formatTimestamp(epochMs: number | null): string {
-  if (epochMs === null) return 'Belum pernah';
-  return new Intl.DateTimeFormat('id-ID', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'Asia/Makassar',
-  }).format(new Date(epochMs));
-}
 
 const panel = 'min-w-0 rounded-3xl border border-rule bg-paper-card p-5 shadow-sm';
 
@@ -441,15 +432,21 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
               <Clock aria-hidden="true" className="size-3.5 text-amber-600" />
               Login Terakhir
             </dt>
-            <dd className="mt-1 font-bold text-neutral-900">{formatTimestamp(user.lastLoginAt)}</dd>
+            <dd className="mt-1 font-bold text-neutral-900">
+              {formatUnixTimestamp(user.lastLoginAt, 'Belum pernah')}
+            </dd>
           </div>
           <div className="border-rule bg-paper rounded-2xl border p-3.5">
             <dt className="text-muted-foreground font-medium">Dibuat Pada</dt>
-            <dd className="mt-1 font-bold text-neutral-900">{formatTimestamp(user.createdAt)}</dd>
+            <dd className="mt-1 font-bold text-neutral-900">
+              {formatUnixTimestamp(user.createdAt)}
+            </dd>
           </div>
           <div className="border-rule bg-paper rounded-2xl border p-3.5">
             <dt className="text-muted-foreground font-medium">Diperbarui Pada</dt>
-            <dd className="mt-1 font-bold text-neutral-900">{formatTimestamp(user.updatedAt)}</dd>
+            <dd className="mt-1 font-bold text-neutral-900">
+              {formatUnixTimestamp(user.updatedAt)}
+            </dd>
           </div>
         </dl>
 
@@ -477,8 +474,8 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
                     </p>
                     <p className="text-muted-foreground text-xs-tight tabular-nums">
                       IP: {session.ipAddress ?? '-'} · Aktif terakhir{' '}
-                      {formatTimestamp(session.lastUsedAt)} · Kedaluwarsa{' '}
-                      {formatTimestamp(session.expiresAt)}
+                      {formatUnixTimestamp(session.lastUsedAt)} · Kedaluwarsa{' '}
+                      {formatUnixTimestamp(session.expiresAt)}
                     </p>
                   </div>
                 </div>

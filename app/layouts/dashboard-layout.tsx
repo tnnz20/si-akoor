@@ -38,7 +38,7 @@ export async function loader({ context }: Route.LoaderArgs) {
   return { currentUser: context.get(authUserContext) };
 }
 
-const { overview, employeeOverview, survey, apel, users } = DASHBOARD_LINKS;
+const { overview, employeeOverview, survey, adminSurveys, apel, users } = DASHBOARD_LINKS;
 const USER_DETAIL_PAGE = { label: 'Detail Pengguna', href: users.href } as const;
 
 export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
@@ -85,6 +85,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
 
   const isApel = useMatch(apel.href) !== null;
   const isSurvey = useMatch(survey.href) !== null;
+  const isAdminSurveys = useMatch(adminSurveys.href) !== null;
   const isUsers = useMatch(users.href) !== null;
   const isUserDetail = useMatch(`${users.href}/:slug`) !== null;
   const isEmployeeOverview = useMatch(employeeOverview.href) !== null;
@@ -96,11 +97,13 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
       ? USER_DETAIL_PAGE
       : isUsers
         ? users
-        : isSurvey
-          ? survey
-          : isEmployeeOverview
-            ? employeeOverview
-            : defaultOverview;
+        : isAdminSurveys
+          ? adminSurveys
+          : isSurvey
+            ? survey
+            : isEmployeeOverview
+              ? employeeOverview
+              : defaultOverview;
   const showUnitFilter = currentUser.role === 'admin' && isAdminOverview;
 
   useEffect(() => {

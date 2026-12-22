@@ -1,92 +1,282 @@
-import { useEffect, useRef, useState } from 'react';
-import type { SubmitEvent } from 'react';
+import { type SubmitEvent, useEffect, useRef, useState } from 'react';
 
-import { MAX_COMMENT_LENGTH, surveySchema } from '@/schema/survey';
+import {
+  MAX_COMMENT_LENGTH,
+  type SubmittedSurveySummary,
+  type SurveyFieldErrors,
+  extractSurveyFieldErrors,
+  surveySchema,
+} from '@/schema/survey';
 import { toast } from 'sonner';
 
+import { formatUnixTimestamp } from '@/lib/utils';
+
+import { SURVEY_SENTIMENT_TONE } from '@/components/survey/survey-display';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 import { DASHBOARD_LINKS } from '@/constants/navigation';
-import { SURVEY_ASPECTS, SURVEY_QUICK_NOTES, SURVEY_RATINGS } from '@/constants/survey';
+import {
+  SURVEY_ASPECT_LABELS,
+  SURVEY_ASPECT_OPTIONS,
+  SURVEY_QUICK_NOTES,
+  SURVEY_RATINGS,
+  SURVEY_RATING_LABELS,
+  type SurveyAspectKey,
+} from '@/constants/survey';
 
 import {
   AlertCircle,
   Check,
   CheckCircle2,
   Clock,
+  History,
   Loader2,
   MessageSquareText,
   RotateCcw,
   Send,
-  ShieldAlert,
   Sparkles,
 } from 'lucide-react';
 
-import type { Route } from './+types/survey';
+export interface SurveyFormSubmitPayload {
+  rating: '1' | '2' | '3' | '4' | '5';
+  aspects: SurveyAspectKey[];
+  comment: string;
+}
 
-export const meta: Route.MetaFunction = () => [
-  { title: `${DASHBOARD_LINKS.survey.label} — Si Akoor` },
-];
+interface SurveyFormProps {
+  recentResponses: SubmittedSurveySummary[];
+  isSubmitting?: boolean;
+  submittedResponse?: SubmittedSurveySummary | null;
+  serverFieldErrors?: SurveyFieldErrors;
+  onSubmit: (payload: SurveyFormSubmitPayload) => void;
+  onSubmitAnother?: () => void;
+}
 
-const SENTIMENT_TONE: Record<number, string> = {
-  1: 'border-rose-200 bg-rose-50 text-rose-900',
-  2: 'border-amber-200 bg-amber-50 text-amber-900',
-  3: 'border-rule bg-neutral-100 text-neutral-800',
-  4: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-  5: 'border-emerald-300 bg-emerald-100/80 text-emerald-950',
-};
+function SurveyConfirmationCard({
+  response,
+  onSubmitAnother,
+}: {
+  response: SubmittedSurveySummary;
+  onSubmitAnother?: () => void;
+}) {
+  const statusRef = useRef<HTMLDivElement>(null);
 
-export default function Survey() {
-  const [phase, setPhase] = useState<'idle' | 'invalid' | 'sending' | 'sent'>('idle');
-  const [ratingError, setRatingError] = useState('');
-  const [commentError, setCommentError] = useState('');
+  useEffect(() => {
+    statusRef.current?.focus();
+  }, []);
+
+  const ratingLabel = SURVEY_RATING_LABELS[response.rating] ?? '';
+
+  return (
+    <div
+      ref={statusRef}
+      tabIndex={-1}
+      role="status"
+      className="border-rule bg-paper-card space-y-5 rounded-3xl border p-6 shadow-sm focus-visible:outline-none sm:p-8"
+    >
+      <div className="flex items-start gap-4">
+        <span
+          aria-hidden="true"
+          className="grid size-12 shrink-0 place-items-center rounded-2xl bg-emerald-100 text-emerald-700"
+        >
+          <CheckCircle2 className="size-6" />
+        </span>
+        <div className="min-w-0">
+          <Badge className="border-transparent bg-emerald-100 text-emerald-900">Tersimpan</Badge>
+          <h2 className="mt-1.5 text-lg font-extrabold tracking-tight text-neutral-900">
+            Terima kasih atas masukan Anda!
+          </h2>
+          <p className="mt-1 text-xs text-neutral-600 sm:text-sm">
+            Penilaian Anda telah tersimpan pada{' '}
+            <span className="font-semibold text-neutral-800">
+              {formatUnixTimestamp(response.createdAt)} WITA
+            </span>
+            .
+          </p>
+        </div>
+      </div>
+
+      <div className="border-rule bg-paper space-y-3 rounded-2xl border p-4 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-semibold text-neutral-600">Penilaian Anda</span>
+          <span className="inline-flex items-center gap-1.5 font-bold text-neutral-900">
+            <span aria-hidden="true" className="text-base tracking-widest text-amber-500">
+              {'★'.repeat(response.rating)}
+              {'☆'.repeat(5 - response.rating)}
+            </span>
+            {ratingLabel ? `(${ratingLabel})` : ''}
+          </span>
+        </div>
+
+        {response.aspects.length > 0 ? (
+          <div className="border-rule border-t pt-3">
+            <p className="mb-2 font-semibold text-neutral-600">Aspek Dipilih</p>
+            <div className="flex flex-wrap gap-1.5">
+              {response.aspects.map((aspectKey) => (
+                <Badge
+                  key={aspectKey}
+                  className="border-transparent bg-emerald-100 text-emerald-900"
+                >
+                  {SURVEY_ASPECT_LABELS[aspectKey]}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {response.comment ? (
+          <div className="border-rule border-t pt-3">
+            <p className="mb-1 font-semibold text-neutral-600">Komentar / Saran</p>
+            <p className="leading-relaxed whitespace-pre-wrap text-neutral-800">
+              {response.comment}
+            </p>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button
+          type="button"
+          onClick={onSubmitAnother}
+          className="rounded-xl bg-neutral-900 whitespace-nowrap text-white hover:bg-neutral-800"
+        >
+          <RotateCcw aria-hidden="true" className="size-4" />
+          Isi Survei Lagi
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function SurveyHistoryCard({ responses }: { responses: SubmittedSurveySummary[] }) {
+  return (
+    <section
+      aria-labelledby="survey-history-heading"
+      className="border-rule bg-paper-card space-y-3 rounded-3xl border p-5 text-xs shadow-sm"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h2
+          id="survey-history-heading"
+          className="flex items-center gap-1.5 text-sm font-bold text-neutral-900"
+        >
+          <History aria-hidden="true" className="size-4 text-amber-600" />
+          Riwayat Survei Anda
+        </h2>
+        <Badge className="border-transparent bg-neutral-100 text-neutral-800 tabular-nums">
+          {responses.length} terbaru
+        </Badge>
+      </div>
+
+      {responses.length === 0 ? (
+        <p className="border-rule bg-paper text-muted-foreground rounded-2xl border px-3.5 py-5 text-center">
+          Belum ada survei yang Anda kirimkan.
+        </p>
+      ) : (
+        <ul className="space-y-2.5">
+          {responses.map((item) => (
+            <li
+              key={item.id}
+              className="border-rule bg-paper space-y-1.5 rounded-2xl border px-3.5 py-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1 font-bold text-neutral-900 tabular-nums">
+                  <span aria-hidden="true" className="text-amber-500">
+                    {'★'.repeat(item.rating)}
+                    {'☆'.repeat(5 - item.rating)}
+                  </span>
+                  {item.rating}/5
+                </span>
+                <span className="text-xs-tight text-ink-muted tabular-nums">
+                  {formatUnixTimestamp(item.createdAt)}
+                </span>
+              </div>
+              <p className="text-neutral-700">
+                {item.comment ? (
+                  <span className="line-clamp-2">{item.comment}</span>
+                ) : (
+                  <span className="text-ink-muted italic">Tanpa komentar tambahan</span>
+                )}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export function SurveyForm({
+  recentResponses,
+  isSubmitting = false,
+  submittedResponse = null,
+  serverFieldErrors = {},
+  onSubmit,
+  onSubmitAnother,
+}: SurveyFormProps) {
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
-  const [aspects, setAspects] = useState<string[]>([]);
+  const [aspects, setAspects] = useState<SurveyAspectKey[]>([]);
   const [comment, setComment] = useState('');
-
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const statusRef = useRef<HTMLDivElement>(null);
+  const [localErrors, setLocalErrors] = useState<SurveyFieldErrors>({});
+  const [clearedServerFields, setClearedServerFields] = useState<ReadonlySet<string>>(
+    () => new Set()
+  );
 
   const activeRating = hoveredRating || rating;
   const displayedOption = activeRating > 0 ? SURVEY_RATINGS[activeRating - 1] : null;
   const selectedOption = rating > 0 ? SURVEY_RATINGS[rating - 1] : null;
-  const invalid = phase === 'invalid';
-  const sending = phase === 'sending';
   const hasDraft = rating > 0 || aspects.length > 0 || comment.trim().length > 0;
 
   const progressScore =
     (rating > 0 ? 50 : 0) + (aspects.length > 0 ? 25 : 0) + (comment.trim().length > 0 ? 25 : 0);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  useEffect(() => {
-    if (phase === 'sent') statusRef.current?.focus();
-  }, [phase]);
-
-  function toggleAspect(aspect: string) {
-    if (sending) return;
-    setAspects((current) =>
-      current.includes(aspect) ? current.filter((item) => item !== aspect) : [...current, aspect]
-    );
+  function getFieldError(field: keyof SurveyFieldErrors): string | undefined {
+    if (localErrors[field]) return localErrors[field];
+    if (!clearedServerFields.has(field) && serverFieldErrors[field]) {
+      return serverFieldErrors[field];
+    }
+    return undefined;
   }
 
-  function resetForm() {
-    clearTimeout(timer.current);
-    timer.current = undefined;
-    setPhase('idle');
-    setRatingError('');
-    setCommentError('');
+  function clearFieldError(field: keyof SurveyFieldErrors) {
+    setClearedServerFields((current) => {
+      if (current.has(field)) return current;
+      const next = new Set(current);
+      next.add(field);
+      return next;
+    });
+    if (localErrors[field]) {
+      setLocalErrors((current) => {
+        const next = { ...current };
+        delete next[field];
+        return next;
+      });
+    }
+  }
+
+  function toggleAspect(aspectKey: SurveyAspectKey) {
+    if (isSubmitting) return;
+    setAspects((current) =>
+      current.includes(aspectKey)
+        ? current.filter((item) => item !== aspectKey)
+        : [...current, aspectKey]
+    );
+    clearFieldError('aspects');
+  }
+
+  function resetDraft() {
     setRating(0);
     setHoveredRating(0);
     setAspects([]);
     setComment('');
+    setLocalErrors({});
+    setClearedServerFields(new Set(['rating', 'aspects', 'comment']));
   }
 
-  function submit(event: SubmitEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (timer.current !== undefined || phase === 'sent') return;
+    if (isSubmitting || submittedResponse) return;
 
     const formData = new FormData(event.currentTarget);
     const parsed = surveySchema.safeParse({
@@ -96,32 +286,30 @@ export default function Survey() {
     });
 
     if (!parsed.success) {
-      const nextRatingError = parsed.error.issues.find((issue) => issue.path[0] === 'rating');
-      const nextCommentError = parsed.error.issues.find((issue) => issue.path[0] === 'comment');
-      setRatingError(nextRatingError?.message ?? '');
-      setCommentError(nextCommentError?.message ?? '');
-      setPhase('invalid');
+      setLocalErrors(extractSurveyFieldErrors(parsed.error));
+      toast.error('Mohon lengkapi penilaian survei terlebih dahulu.');
       return;
     }
 
-    setRatingError('');
-    setCommentError('');
-    setPhase('sending');
-    timer.current = setTimeout(() => {
-      timer.current = undefined;
-      setPhase('sent');
-      toast.success('Survei demo berhasil dikirim.', {
-        description: 'Ini hanya simulasi — jawaban tidak disimpan ke server.',
-      });
-    }, 800);
+    setLocalErrors({});
+    setClearedServerFields(new Set());
+    onSubmit({
+      rating: parsed.data.rating,
+      aspects: parsed.data.aspects,
+      comment: parsed.data.comment ?? '',
+    });
   }
+
+  const ratingError = getFieldError('rating');
+  const aspectsError = getFieldError('aspects');
+  const commentError = getFieldError('comment');
 
   return (
     <div className="min-w-0 space-y-6 text-neutral-900">
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge className="border-transparent bg-neutral-100 text-neutral-700">
-            Data Demo · Simulasi
+          <Badge className="bg-accent-amber/25 border-transparent text-neutral-900">
+            Portal Pegawai
           </Badge>
           <Badge className="border-transparent bg-emerald-100 text-emerald-900">
             Evaluasi Layanan Apel
@@ -132,21 +320,26 @@ export default function Survey() {
         </h1>
         <p className="text-xs text-neutral-600 sm:text-sm">
           Berikan penilaian atas pelaksanaan apel pagi dan koordinasi Sekretariat DPRD Kab. Tapin.
-          Ini hanya simulasi. Jawaban tidak dikirim atau disimpan.
+          Masukan Anda tercatat atas nama akun Anda untuk membantu peningkatan mutu layanan.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-7 xl:col-span-8">
-          {phase !== 'sent' ? (
+          {submittedResponse ? (
+            <SurveyConfirmationCard
+              response={submittedResponse}
+              onSubmitAnother={onSubmitAnother}
+            />
+          ) : (
             <form
               className="border-rule bg-paper-card space-y-6 rounded-3xl border p-5 shadow-sm sm:p-6"
               noValidate
-              onSubmit={submit}
+              onSubmit={handleSubmit}
             >
               <fieldset
                 className="min-w-0 space-y-3 disabled:opacity-60"
-                disabled={sending}
+                disabled={isSubmitting}
                 aria-describedby={ratingError ? 'survey-rating-error' : undefined}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -186,11 +379,10 @@ export default function Survey() {
                           value={value}
                           checked={rating === numeric}
                           required
-                          aria-invalid={invalid}
+                          aria-invalid={Boolean(ratingError)}
                           onChange={() => {
                             setRating(numeric);
-                            setRatingError('');
-                            if (invalid && !commentError) setPhase('idle');
+                            clearFieldError('rating');
                           }}
                           className="peer sr-only"
                         />
@@ -221,7 +413,7 @@ export default function Survey() {
                 <div
                   className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs transition-colors ${
                     displayedOption
-                      ? SENTIMENT_TONE[Number(displayedOption.value)]
+                      ? SURVEY_SENTIMENT_TONE[Number(displayedOption.value)]
                       : 'border-rule bg-paper text-neutral-600'
                   }`}
                 >
@@ -245,7 +437,7 @@ export default function Survey() {
                 {ratingError ? (
                   <p
                     id="survey-rating-error"
-                    className="text-destructive flex items-center gap-1.5 text-xs font-semibold"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-rose-500"
                     role="alert"
                   >
                     <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
@@ -271,27 +463,36 @@ export default function Survey() {
                   aria-labelledby="survey-aspects-label"
                   className="flex flex-wrap gap-2"
                 >
-                  {SURVEY_ASPECTS.map((aspect) => {
-                    const active = aspects.includes(aspect);
+                  {SURVEY_ASPECT_OPTIONS.map(({ key, label }) => {
+                    const active = aspects.includes(key);
                     return (
                       <button
-                        key={aspect}
+                        key={key}
                         type="button"
-                        disabled={sending}
+                        disabled={isSubmitting}
                         aria-pressed={active}
-                        onClick={() => toggleAspect(aspect)}
-                        className={`focus-visible:outline-ring inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                        onClick={() => toggleAspect(key)}
+                        className={`focus-visible:outline-ring inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-[background-color,border-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
                           active
-                            ? 'border-emerald-700 bg-emerald-700 text-white'
+                            ? 'border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800'
                             : 'border-rule bg-paper text-neutral-700 hover:bg-neutral-100'
                         }`}
                       >
                         {active ? <Check aria-hidden="true" className="size-3.5" /> : null}
-                        {aspect}
+                        {label}
                       </button>
                     );
                   })}
                 </div>
+                {aspectsError ? (
+                  <p
+                    className="flex items-center gap-1.5 text-xs font-semibold text-rose-500"
+                    role="alert"
+                  >
+                    <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
+                    {aspectsError}
+                  </p>
+                ) : null}
               </div>
 
               <div className="border-rule space-y-2.5 border-t pt-5">
@@ -308,9 +509,10 @@ export default function Survey() {
                 </div>
                 <textarea
                   id="survey-comment"
+                  name="comment"
                   rows={4}
                   maxLength={MAX_COMMENT_LENGTH}
-                  disabled={sending}
+                  disabled={isSubmitting}
                   value={comment}
                   placeholder={
                     selectedOption?.placeholder ??
@@ -320,14 +522,14 @@ export default function Survey() {
                   aria-describedby={commentError ? 'survey-comment-error' : undefined}
                   onChange={(event) => {
                     setComment(event.currentTarget.value);
-                    if (commentError) setCommentError('');
+                    clearFieldError('comment');
                   }}
                   className="border-rule bg-paper focus-visible:outline-ring w-full rounded-xl border p-3.5 text-sm text-neutral-900 placeholder:text-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 aria-invalid:border-rose-500 aria-invalid:focus-visible:outline-rose-500"
                 />
                 {commentError ? (
                   <p
                     id="survey-comment-error"
-                    className="text-destructive flex items-center gap-1.5 text-xs font-semibold"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-rose-500"
                     role="alert"
                   >
                     <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
@@ -343,8 +545,11 @@ export default function Survey() {
                         <button
                           key={note}
                           type="button"
-                          disabled={sending}
-                          onClick={() => setComment(note)}
+                          disabled={isSubmitting}
+                          onClick={() => {
+                            setComment(note);
+                            clearFieldError('comment');
+                          }}
                           className="border-rule bg-paper-card focus-visible:outline-ring cursor-pointer rounded-lg border px-2.5 py-1 text-left text-xs text-neutral-700 transition-colors hover:bg-neutral-100 focus-visible:outline-2"
                         >
                           &ldquo;{note}&rdquo;
@@ -360,8 +565,8 @@ export default function Survey() {
                   <Button
                     type="button"
                     variant="outline"
-                    disabled={sending}
-                    onClick={resetForm}
+                    disabled={isSubmitting}
+                    onClick={resetDraft}
                     className="border-rule bg-paper-card rounded-xl whitespace-nowrap hover:bg-neutral-100"
                   >
                     <RotateCcw aria-hidden="true" className="size-4" />
@@ -374,10 +579,10 @@ export default function Survey() {
                 )}
                 <Button
                   type="submit"
-                  disabled={sending}
+                  disabled={isSubmitting}
                   className="rounded-xl bg-neutral-900 whitespace-nowrap text-white hover:bg-neutral-800"
                 >
-                  {sending ? (
+                  {isSubmitting ? (
                     <>
                       <Loader2 aria-hidden="true" className="size-4 animate-spin" />
                       Mengirim…
@@ -385,89 +590,12 @@ export default function Survey() {
                   ) : (
                     <>
                       <Send aria-hidden="true" className="size-4" />
-                      Kirim Survei Demo
+                      Kirim Survei
                     </>
                   )}
                 </Button>
               </div>
             </form>
-          ) : (
-            <div
-              ref={statusRef}
-              tabIndex={-1}
-              role="status"
-              className="border-rule bg-paper-card space-y-5 rounded-3xl border p-6 shadow-sm focus-visible:outline-none sm:p-8"
-            >
-              <div className="flex items-start gap-4">
-                <span
-                  aria-hidden="true"
-                  className="grid size-12 shrink-0 place-items-center rounded-2xl bg-emerald-100 text-emerald-700"
-                >
-                  <CheckCircle2 className="size-6" />
-                </span>
-                <div className="min-w-0">
-                  <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-900">
-                    Simulasi Selesai
-                  </span>
-                  <h2 className="mt-1.5 text-lg font-extrabold tracking-tight text-neutral-900">
-                    Terima kasih telah mengisi survei demo!
-                  </h2>
-                  <p className="mt-1 text-xs text-neutral-600 sm:text-sm">
-                    Masukan Anda telah ditampilkan pada ringkasan di bawah. Jawaban tidak dikirim
-                    atau disimpan ke server.
-                  </p>
-                </div>
-              </div>
-
-              <div className="border-rule bg-paper space-y-3 rounded-2xl border p-4 text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-neutral-600">Penilaian Anda</span>
-                  <span className="inline-flex items-center gap-1.5 font-bold text-neutral-900">
-                    <span aria-hidden="true" className="text-base tracking-widest text-amber-500">
-                      {'★'.repeat(rating)}
-                      {'☆'.repeat(5 - rating)}
-                    </span>
-                    {selectedOption ? `(${selectedOption.label})` : ''}
-                  </span>
-                </div>
-
-                {aspects.length > 0 ? (
-                  <div className="border-rule border-t pt-3">
-                    <p className="mb-2 font-semibold text-neutral-600">Aspek Dipilih</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {aspects.map((aspect) => (
-                        <Badge
-                          key={aspect}
-                          className="border-transparent bg-emerald-100 text-emerald-900"
-                        >
-                          {aspect}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-
-                {comment.trim() ? (
-                  <div className="border-rule border-t pt-3">
-                    <p className="mb-1 font-semibold text-neutral-600">Komentar / Saran</p>
-                    <p className="leading-relaxed whitespace-pre-wrap text-neutral-800">
-                      {comment.trim()}
-                    </p>
-                  </div>
-                ) : null}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <Button
-                  type="button"
-                  onClick={resetForm}
-                  className="rounded-xl bg-neutral-900 whitespace-nowrap text-white hover:bg-neutral-800"
-                >
-                  <RotateCcw aria-hidden="true" className="size-4" />
-                  Isi Survei Lagi
-                </Button>
-              </div>
-            </div>
           )}
         </div>
 
@@ -523,37 +651,25 @@ export default function Survey() {
             </dl>
           </section>
 
+          <SurveyHistoryCard responses={recentResponses} />
+
           <section
             aria-labelledby="survey-info-heading"
             className="border-rule bg-paper-card space-y-3 rounded-3xl border p-5 text-xs shadow-sm"
           >
             <h2 id="survey-info-heading" className="text-sm font-bold text-neutral-900">
-              Informasi Simulasi
+              Informasi Layanan
             </h2>
-            <ul className="space-y-2.5 text-neutral-700">
-              <li className="flex items-start gap-2.5">
-                <ShieldAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
-                <span>
-                  Halaman ini berjalan dalam mode demo lokal. Jawaban tidak dikirim atau disimpan.
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Clock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
-                <span>
-                  Apel rutin Sekretariat DPRD Kab. Tapin dilaksanakan setiap hari kerja pukul 07.30
-                  WITA.
-                </span>
-              </li>
-            </ul>
+            <p className="flex items-start gap-2.5 text-neutral-700">
+              <Clock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
+              <span>
+                Apel rutin Sekretariat DPRD Kab. Tapin dilaksanakan setiap hari kerja pukul 07.30
+                WITA.
+              </span>
+            </p>
           </section>
         </aside>
       </div>
-
-      {phase === 'sending' ? (
-        <p className="text-muted-foreground text-xs" role="status">
-          Simulasi pengiriman sedang berlangsung…
-        </p>
-      ) : null}
     </div>
   );
 }

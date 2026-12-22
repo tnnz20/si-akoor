@@ -37,3 +37,24 @@ export function getInitials(fullName: string): string {
 
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
+
+/**
+ * Escapes PostgreSQL LIKE/ILIKE wildcard characters so user searches match literally.
+ */
+export function escapeLikePattern(term: string): string {
+  return term.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_');
+}
+
+const witaTimestampFormatter = new Intl.DateTimeFormat('id-ID', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'Asia/Makassar',
+});
+
+/**
+ * Formats a Unix epoch timestamp (milliseconds) in Indonesian locale using WITA (Asia/Makassar).
+ */
+export function formatUnixTimestamp(epochMs: number | null, fallback = '-'): string {
+  if (epochMs === null) return fallback;
+  return witaTimestampFormatter.format(new Date(epochMs));
+}

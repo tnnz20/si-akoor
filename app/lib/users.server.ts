@@ -26,7 +26,9 @@ import crypto from 'node:crypto';
 
 import { hashPassword } from '@/lib/password.server';
 import { revokeAllUserSessions } from '@/lib/session.server';
-import { stripIndonesianNameAffixes } from '@/lib/utils';
+import { escapeLikePattern, stripIndonesianNameAffixes } from '@/lib/utils';
+
+export { escapeLikePattern };
 
 const DEV_DEFAULT_USER_PASSWORD = 'Tapin2026!';
 const MAX_SLUG_RETRY_ATTEMPTS = 3;
@@ -102,13 +104,6 @@ export function resolveDefaultUserPassword(): string {
   }
 
   return DEV_DEFAULT_USER_PASSWORD;
-}
-
-/**
- * Escapes PostgreSQL LIKE/ILIKE wildcard characters so user searches match literally.
- */
-export function escapeLikePattern(term: string): string {
-  return term.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_');
 }
 
 /**

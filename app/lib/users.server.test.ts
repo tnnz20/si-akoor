@@ -7,7 +7,7 @@ import {
   resolveDefaultUserPassword,
   slugifyFullName,
 } from './users.server';
-import { stripIndonesianNameAffixes } from './utils';
+import { formatUnixTimestamp, stripIndonesianNameAffixes } from './utils';
 
 test('stripIndonesianNameAffixes strips honorifics and academic degrees cleanly', () => {
   assert.equal(stripIndonesianNameAffixes('Drs. H. Noor Ifansyah, M.AP'), 'Noor Ifansyah');
@@ -25,6 +25,14 @@ test('slugifyFullName strips Indonesian honorifics and academic degrees cleanly'
 test('escapeLikePattern escapes backslash, percent, and underscore wildcards', () => {
   assert.equal(escapeLikePattern('100%_test\\name'), '100\\%\\_test\\\\name');
   assert.equal(escapeLikePattern('Rina Marlina'), 'Rina Marlina');
+});
+
+test('formatUnixTimestamp formats epoch ms in WITA and returns fallback for null', () => {
+  assert.equal(formatUnixTimestamp(null), '-');
+  assert.equal(formatUnixTimestamp(null, 'Belum pernah'), 'Belum pernah');
+  const formatted = formatUnixTimestamp(Date.parse('2026-12-22T16:30:00.000Z'));
+  assert.match(formatted, /23 Des 2026/);
+  assert.match(formatted, /00[.:]30/);
 });
 
 test('isSlugUniqueConflict matches direct and wrapped PostgreSQL 23505 slug index errors', () => {
