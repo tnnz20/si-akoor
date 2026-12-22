@@ -200,10 +200,15 @@ async function countActiveAdminsLocked(tx: DbTransaction): Promise<number> {
 }
 
 /**
- * Lists non-deleted users with server-side pagination and search over fullName and NIP only.
+ * Lists non-deleted employee users (excluding admin accounts) with server-side pagination
+ * and search over fullName and NIP only.
  */
 export async function listUsers(query: UserListQuery): Promise<UserListResult> {
-  const baseActive = and(isNull(users.deletedAt), isNull(userProfiles.deletedAt));
+  const baseActive = and(
+    eq(users.role, 'employee'),
+    isNull(users.deletedAt),
+    isNull(userProfiles.deletedAt)
+  );
   const filterConditions = [baseActive];
 
   if (query.q.length > 0) {
