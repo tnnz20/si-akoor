@@ -7,7 +7,6 @@ import { type UserListRow, executeUserAction, listUsers } from '@/lib/users.serv
 
 import { authUserContext, requireRoleMiddleware } from '@/middleware/auth.server';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CreateUserDialog } from '@/components/users/create-user-dialog';
 import { DeleteUserDialog } from '@/components/users/delete-user-dialog';
@@ -120,15 +119,7 @@ export default function AdminUsers({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="min-w-0 space-y-5 text-stone-900">
-      <div className="space-y-1.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge className="border-transparent bg-emerald-100 text-emerald-900 tabular-nums">
-            {summary.total} Pengguna Terdaftar
-          </Badge>
-          <Badge className="bg-cream-sand border-transparent text-stone-800 tabular-nums">
-            {summary.active} Aktif
-          </Badge>
-        </div>
+      <div className="space-y-1">
         <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
           {DASHBOARD_LINKS.users.label}
         </h1>
