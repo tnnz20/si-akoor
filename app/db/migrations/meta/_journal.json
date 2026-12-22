@@ -15,6 +15,13 @@
       "when": 1797759459535,
       "tag": "0001_users_and_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797941825181,
+      "tag": "0002_sessions",
+      "breakpoints": true
     }
   ]
 }

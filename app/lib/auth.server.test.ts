@@ -5,6 +5,11 @@ import { test } from 'node:test';
 
 import {
   type AuthUserPayload,
+  DEFAULT_ACCESS_TOKEN_TTL_SECONDS,
+  DEFAULT_REFRESH_TOKEN_REMEMBER_TTL_SECONDS,
+  DEFAULT_REFRESH_TOKEN_TTL_SECONDS,
+  getAccessTokenTtlSeconds,
+  getRefreshTokenTtlSeconds,
   signAccessToken,
   signRefreshToken,
   verifyAccessToken,
@@ -12,8 +17,10 @@ import {
 } from './auth.server';
 import { getInitials } from './utils';
 
+const SAMPLE_SESSION_ID = 'f1e2d3c4-b5a6-4789-8012-3456789abcde';
 const SAMPLE_USER: AuthUserPayload = {
   id: '57bfa9be-882d-43e4-a272-7b89d7e8148b',
+  sid: SAMPLE_SESSION_ID,
   username: 'budi.santoso',
   email: null,
   role: 'employee',
@@ -26,38 +33,72 @@ const SAMPLE_USER: AuthUserPayload = {
   avatarUrl: null,
 };
 
-test('signAccessToken and verifyAccessToken roundtrip preserves claims including nulls', async () => {
+test('signAccessToken and verifyAccessToken roundtrip preserves claims including sid and nulls', async () => {
   const token = await signAccessToken(SAMPLE_USER);
   const verified = await verifyAccessToken(token);
 
   assert.deepEqual(verified, SAMPLE_USER);
 });
 
-test('signRefreshToken and verifyRefreshToken preserve remember flag', async () => {
-  const sessionToken = await signRefreshToken(SAMPLE_USER.id, false);
-  const rememberToken = await signRefreshToken(SAMPLE_USER.id, true);
+test('signRefreshToken and verifyRefreshToken preserve userId, sessionId, remember, and unique jti', async () => {
+  const sessionTokenA = await signRefreshToken(SAMPLE_USER.id, SAMPLE_SESSION_ID, false);
+  const sessionTokenB = await signRefreshToken(SAMPLE_USER.id, SAMPLE_SESSION_ID, false);
+  const rememberToken = await signRefreshToken(SAMPLE_USER.id, SAMPLE_SESSION_ID, true);
 
-  assert.deepEqual(await verifyRefreshToken(sessionToken), {
+  assert.notEqual(sessionTokenA, sessionTokenB);
+  assert.deepEqual(await verifyRefreshToken(sessionTokenA), {
     userId: SAMPLE_USER.id,
+    sessionId: SAMPLE_SESSION_ID,
     remember: false,
   });
   assert.deepEqual(await verifyRefreshToken(rememberToken), {
     userId: SAMPLE_USER.id,
+    sessionId: SAMPLE_SESSION_ID,
     remember: true,
   });
 });
 
-test('verifyAccessToken and verifyRefreshToken reject token-type confusion and invalid signatures', async () => {
+test('verifyAccessToken and verifyRefreshToken reject token-type confusion, missing sid, and invalid signatures', async () => {
   const accessToken = await signAccessToken(SAMPLE_USER);
-  const refreshToken = await signRefreshToken(SAMPLE_USER.id, true);
+  const refreshToken = await signRefreshToken(SAMPLE_USER.id, SAMPLE_SESSION_ID, true);
 
   assert.equal(await verifyAccessToken(refreshToken), null);
   assert.equal(await verifyRefreshToken(accessToken), null);
   assert.equal(await verifyAccessToken(`${accessToken}tampered`), null);
   assert.equal(await verifyRefreshToken(`${refreshToken}tampered`), null);
 
+  const devSecret = new TextEncoder().encode('si-akoor-dev-jwt-secret-key-min-32-chars-2026');
+  const accessWithoutSid = await new SignJWT({
+    tokenType: 'access',
+    username: SAMPLE_USER.username,
+    role: SAMPLE_USER.role,
+    fullName: SAMPLE_USER.fullName,
+    slug: SAMPLE_USER.slug,
+    employeeType: SAMPLE_USER.employeeType,
+    department: SAMPLE_USER.department,
+  })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setSubject(SAMPLE_USER.id)
+    .setIssuer('urn:siakoor:issuer')
+    .setAudience('urn:siakoor:audience')
+    .setIssuedAt()
+    .setExpirationTime('15m')
+    .sign(devSecret);
+  assert.equal(await verifyAccessToken(accessWithoutSid), null);
+
+  const refreshWithoutSid = await new SignJWT({ tokenType: 'refresh', remember: false })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setSubject(SAMPLE_USER.id)
+    .setIssuer('urn:siakoor:issuer')
+    .setAudience('urn:siakoor:audience')
+    .setIssuedAt()
+    .setExpirationTime('24h')
+    .sign(devSecret);
+  assert.equal(await verifyRefreshToken(refreshWithoutSid), null);
+
   const wrongSecretToken = await new SignJWT({
     tokenType: 'access',
+    sid: SAMPLE_SESSION_ID,
     username: SAMPLE_USER.username,
     role: SAMPLE_USER.role,
     fullName: SAMPLE_USER.fullName,
@@ -74,6 +115,44 @@ test('verifyAccessToken and verifyRefreshToken reject token-type confusion and i
     .sign(new TextEncoder().encode('completely-different-secret-key-at-least-32-chars'));
 
   assert.equal(await verifyAccessToken(wrongSecretToken), null);
+});
+
+test('JWT TTL helpers read env defaults, custom seconds, and reject invalid values', () => {
+  const prevAccess = process.env.JWT_ACCESS_TTL_SECONDS;
+  const prevRefresh = process.env.JWT_REFRESH_TTL_SECONDS;
+  const prevRemember = process.env.JWT_REFRESH_REMEMBER_TTL_SECONDS;
+
+  try {
+    delete process.env.JWT_ACCESS_TTL_SECONDS;
+    delete process.env.JWT_REFRESH_TTL_SECONDS;
+    delete process.env.JWT_REFRESH_REMEMBER_TTL_SECONDS;
+
+    assert.equal(getAccessTokenTtlSeconds(), DEFAULT_ACCESS_TOKEN_TTL_SECONDS);
+    assert.equal(getRefreshTokenTtlSeconds(false), DEFAULT_REFRESH_TOKEN_TTL_SECONDS);
+    assert.equal(getRefreshTokenTtlSeconds(true), DEFAULT_REFRESH_TOKEN_REMEMBER_TTL_SECONDS);
+
+    process.env.JWT_ACCESS_TTL_SECONDS = '   ';
+    assert.equal(getAccessTokenTtlSeconds(), DEFAULT_ACCESS_TOKEN_TTL_SECONDS);
+
+    process.env.JWT_ACCESS_TTL_SECONDS = '300';
+    process.env.JWT_REFRESH_TTL_SECONDS = '3600';
+    process.env.JWT_REFRESH_REMEMBER_TTL_SECONDS = '604800';
+    assert.equal(getAccessTokenTtlSeconds(), 300);
+    assert.equal(getRefreshTokenTtlSeconds(false), 3600);
+    assert.equal(getRefreshTokenTtlSeconds(true), 604800);
+
+    for (const bad of ['0', '-5', '15m', 'abc']) {
+      process.env.JWT_ACCESS_TTL_SECONDS = bad;
+      assert.throws(() => getAccessTokenTtlSeconds(), /JWT_ACCESS_TTL_SECONDS/);
+    }
+  } finally {
+    if (prevAccess === undefined) delete process.env.JWT_ACCESS_TTL_SECONDS;
+    else process.env.JWT_ACCESS_TTL_SECONDS = prevAccess;
+    if (prevRefresh === undefined) delete process.env.JWT_REFRESH_TTL_SECONDS;
+    else process.env.JWT_REFRESH_TTL_SECONDS = prevRefresh;
+    if (prevRemember === undefined) delete process.env.JWT_REFRESH_REMEMBER_TTL_SECONDS;
+    else process.env.JWT_REFRESH_REMEMBER_TTL_SECONDS = prevRemember;
+  }
 });
 
 test('loginSchema validates NIP/username login input and extracts field errors', () => {
