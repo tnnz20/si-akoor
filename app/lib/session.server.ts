@@ -275,6 +275,20 @@ async function revokeSessionById(sessionId: string, now = Date.now()): Promise<v
 }
 
 /**
+ * Revokes every active session belonging to a user (e.g. password reset, deactivation, soft delete).
+ */
+export async function revokeAllUserSessions(
+  userId: string,
+  now = Date.now(),
+  executor: Pick<typeof db, 'update'> = db
+): Promise<void> {
+  await executor
+    .update(sessions)
+    .set({ revokedAt: now, updatedAt: now })
+    .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)));
+}
+
+/**
  * Revokes the current request's DB session row if a valid refresh or access token cookie is present.
  */
 export async function revokeSessionFromRequest(request: Request): Promise<void> {

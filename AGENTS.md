@@ -6,7 +6,7 @@
 - **Architecture:** Full-stack React Router v8.5 in Framework Mode with Express 5 (`server.mjs`), powered by Vite v8, React 19, and Tailwind CSS v4.
 - **Runtime:** Node.js `>=26.15.0` (Alpine container runtime: `node:26.15.0-alpine`).
 - **Database:** PostgreSQL 16 (Alpine) via discrete credentials and Drizzle ORM (`postgres` driver).
-- **Design System:** Locked visual tokens and component archetypes in [`design.md`](./design.md).
+- **Design System:** Locked visual tokens and component archetypes in [`DESIGN.md`](./DESIGN.md).
 
 ---
 
@@ -21,18 +21,19 @@
 │   │   ├── auth/          # LoginCard form component with Zod validation & Sonner feedback
 │   │   ├── home/          # Landing page sections & presentation widgets (hero, features, simulator, etc.)
 │   │   ├── layout/        # Structural layout blocks (navbar, footer, sidebar/)
-│   │   └── ui/            # shadcn/ui primitives (alert-dialog, button, badge, checkbox, dialog, dropdown-menu, select, sheet, sonner, etc.)
-│   ├── constants/         # Static constants & datasets (apel.ts, dashboard.ts, home.ts, navigation.ts, survey.ts)
+│   │   ├── users/         # Admin user management table and Create/Edit/Reset/Toggle/Delete dialogs
+│   │   └── ui/            # shadcn/ui primitives (alert-dialog, button, badge, checkbox, dialog, dropdown-menu, select, sheet, sonner, table, etc.)
+│   ├── constants/         # Static constants & datasets (apel.ts, dashboard.ts, home.ts, navigation.ts, survey.ts, users.ts)
 │   ├── db/
 │   │   ├── migrations/    # Generated Drizzle SQL migrations and metadata snapshots
 │   │   ├── schema/        # Drizzle table schema definitions (*.ts)
 │   │   └── index.server.ts# Drizzle client singleton with discrete credentials
 │   ├── hooks/             # Custom React client hooks (use-count-up.ts, use-reveal.ts)
 │   ├── layouts/           # Route shell layouts with <Outlet /> (home-layout.tsx, auth-layout.tsx, dashboard-layout.tsx)
-│   ├── lib/               # Utility helpers (apel.ts, auth.server.ts, cn(), getInitials(), clipboard.ts, password.server.ts, session.server.ts, logger.server.ts)
+│   ├── lib/               # Utility helpers (apel.ts, auth.server.ts, cn(), getInitials(), clipboard.ts, password.server.ts, session.server.ts, users.server.ts, logger.server.ts)
 │   ├── middleware/        # React Router 8 server middlewares (logger.server.ts, auth.server.ts)
-│   ├── routes/            # Route modules (home.tsx, auth/{login,logout}.tsx, dashboard.tsx, admin-apel.tsx, survey.tsx)
-│   ├── schema/            # Zod validation schemas (apel.ts, auth.ts, employee-seed.ts, survey.ts)
+│   ├── routes/            # Route modules (home.tsx, auth/{login,logout}.tsx, dashboard/admin/{overview,users,user-detail}.tsx, dashboard/employee/overview.tsx, admin-apel.tsx, survey.tsx)
+│   ├── schema/            # Zod validation schemas (apel.ts, auth.ts, employee-seed.ts, survey.ts, user-management.ts)
 │   ├── types/             # Shared TypeScript interfaces & types (apel.ts, home.ts, layout.ts)
 │   ├── app.css            # Tailwind CSS v4 imports, theme tokens & shadcn variables
 │   ├── root.tsx           # Root document layout, HTML shell, and global middleware
@@ -52,7 +53,7 @@
 │   └── tunnel.ts              # SSH port forwarding utility (ssh2)
 ├── .gitattributes         # LF line-ending enforcement
 ├── compose.yaml           # Container configuration for PostgreSQL
-├── design.md              # Locked UI design system tokens & archetypes
+├── DESIGN.md              # Locked UI design system tokens & archetypes
 ├── Dockerfile             # Multi-stage production container
 ├── drizzle.config.ts      # Drizzle Kit configuration (PostgreSQL dialect)
 ├── Makefile               # Developer task automation
@@ -104,7 +105,7 @@
 
 ### 3. Components Organization & shadcn/ui
 
-- **`app/components/ui/`**: Reserved exclusively for official shadcn/ui primitives (`Button`, `Sonner`, `Dialog`, `DropdownMenu`, `Select`, `Sheet`, `Input`, `Avatar`, `Badge`, `Card`, `Checkbox`, `Label`, `Accordion`, `Tooltip`).
+- **`app/components/ui/`**: Reserved exclusively for official shadcn/ui primitives (`AlertDialog`, `Button`, `Sonner`, `Dialog`, `DropdownMenu`, `Select`, `Sheet`, `Table`, `Input`, `Avatar`, `Badge`, `Card`, `Checkbox`, `Label`, `Accordion`, `Tooltip`).
   - **Official Component Documentation & Source Reference:** [shadcn/ui Components](https://ui.shadcn.com/docs/components).
   - **Strict rule against custom primitives:** Never invent or build custom primitive components by yourself (e.g. manual dropdowns, floating menus, custom backdrops, or bespoke select boxes). Always refer to and install official shadcn/ui component specifications backed by `@radix-ui` primitives.
   - Standard shadcn primitives use `React.forwardRef` and are excluded from React 19 ref refactorings.

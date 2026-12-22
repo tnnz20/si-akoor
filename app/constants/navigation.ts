@@ -1,3 +1,4 @@
+import type { UserRole } from '@/db/schema/schema';
 import type { NavLinkItem } from '~/types/layout';
 
 export const TOP_NAV_LINKS: NavLinkItem[] = [
@@ -10,9 +11,15 @@ export const TOP_NAV_LINKS: NavLinkItem[] = [
 
 export const DASHBOARD_LINKS = {
   overview: { label: 'Ringkasan', href: '/dashboard' },
+  employeeOverview: { label: 'Ringkasan', href: '/dashboard/overview' },
   survey: { label: 'Survei Kepuasan', href: '/dashboard/survey' },
   apel: { label: 'Kelola Apel', href: '/dashboard/admin/apel' },
+  users: { label: 'Kelola Pengguna', href: '/dashboard/users' },
 } as const;
+
+export function getDefaultDashboardPath(role: UserRole): string {
+  return role === 'admin' ? DASHBOARD_LINKS.overview.href : DASHBOARD_LINKS.employeeOverview.href;
+}
 
 export const NAV_LINKS: NavLinkItem[] = [
   ...TOP_NAV_LINKS,

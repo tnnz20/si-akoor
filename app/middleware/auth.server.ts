@@ -4,6 +4,8 @@ import { type MiddlewareFunction, createContext, redirect } from 'react-router';
 import type { AuthUserPayload } from '@/lib/auth.server';
 import { buildLoginRedirectTarget, clearAuthCookies, getAuthUser } from '@/lib/session.server';
 
+import { getDefaultDashboardPath } from '@/constants/navigation';
+
 export const authUserContext = createContext<AuthUserPayload>();
 
 function appendSetCookies(target: Response, source: Headers): Response {
@@ -61,7 +63,7 @@ export function requireRoleMiddleware(
     const user = context.get(authUserContext);
 
     if (!allowedRoles.includes(user.role)) {
-      throw redirect('/dashboard');
+      throw redirect(getDefaultDashboardPath(user.role));
     }
 
     return next();

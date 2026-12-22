@@ -6,26 +6,29 @@ import { Badge } from '@/components/ui/badge';
 import { DASHBOARD_UNITS, type DashboardUnit } from '@/constants/dashboard';
 import { DASHBOARD_LINKS } from '@/constants/navigation';
 
-import { LayoutGrid, MapPin, Radio } from 'lucide-react';
+import { LayoutGrid, MapPin, Radio, Users } from 'lucide-react';
 
 export const SIDEBAR_MONOGRAM_CLASS =
-  'grid size-9 shrink-0 place-items-center rounded-xl bg-stone-900 text-xs font-extrabold text-white';
+  'grid size-9 shrink-0 place-items-center rounded-xl bg-neutral-900 text-xs font-extrabold text-white';
 
 const navItemClass =
   'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring';
 
-const { overview, survey, apel } = DASHBOARD_LINKS;
+const { overview, employeeOverview, survey, apel, users } = DASHBOARD_LINKS;
 
 const DASHBOARD_NAV_ITEMS: {
   href: string;
   label: string;
   icon: typeof MapPin;
   badge?: string;
-  adminOnly?: boolean;
+  roles?: readonly UserRole[];
+  end?: boolean;
 }[] = [
-  { ...overview, icon: LayoutGrid },
-  { ...apel, icon: MapPin, badge: '25m', adminOnly: true },
-  { ...survey, icon: Radio },
+  { ...overview, icon: LayoutGrid, roles: ['admin'], end: true },
+  { ...employeeOverview, icon: LayoutGrid, roles: ['employee'], end: true },
+  { ...apel, icon: MapPin, badge: '25m', roles: ['admin'], end: true },
+  { ...users, icon: Users, roles: ['admin'], end: false },
+  { ...survey, icon: Radio, end: true },
 ];
 
 export function SidebarBrandContent() {
@@ -36,9 +39,9 @@ export function SidebarBrandContent() {
       </span>
       <span>
         <span className="block text-sm font-extrabold tracking-tight">
-          Si Akoor <span className="text-xs-tight font-bold text-emerald-800">.DPRD Tapin</span>
+          Si Akoor <span className="text-xs-tight font-bold text-amber-600">.DPRD Tapin</span>
         </span>
-        <span className="text-2xs block font-medium text-stone-500">
+        <span className="text-2xs text-ink-muted block font-medium">
           Sekretariat DPRD Kab. Tapin
         </span>
       </span>
@@ -61,26 +64,28 @@ export function SidebarNavContent({
   onUnitChange,
   onNavigate,
 }: SidebarNavContentProps) {
-  const visibleItems = DASHBOARD_NAV_ITEMS.filter((item) => !item.adminOnly || role === 'admin');
+  const visibleItems = DASHBOARD_NAV_ITEMS.filter(
+    (item) => !item.roles || item.roles.includes(role)
+  );
 
   return (
     <div className="flex-1 space-y-6 overflow-y-auto p-4">
       <nav aria-label="Menu Utama" className="space-y-1">
-        <p className="text-2xs mb-2 px-3 font-bold tracking-wider text-stone-500 uppercase">
+        <p className="text-2xs text-ink-muted mb-2 px-3 font-bold tracking-wider uppercase">
           Menu Utama
         </p>
-        {visibleItems.map(({ href, label, icon: Icon, badge }) => (
+        {visibleItems.map(({ href, label, icon: Icon, badge, end }) => (
           <NavLink
-            end
+            end={end}
             key={href}
             to={href}
             onClick={onNavigate}
-            className={`${navItemClass} hover:bg-cream-hover aria-[current=page]:bg-cream-sand py-2.5 aria-[current=page]:text-emerald-900`}
+            className={`${navItemClass} aria-[current=page]:bg-accent-amber/20 py-2.5 hover:bg-neutral-100 aria-[current=page]:text-neutral-900`}
           >
             <Icon aria-hidden="true" className="size-4 shrink-0" />
             {label}
             {badge ? (
-              <Badge className="ml-auto border-transparent bg-emerald-100 text-emerald-900">
+              <Badge className="bg-accent-amber/25 ml-auto border-transparent text-neutral-900">
                 {badge}
               </Badge>
             ) : null}
@@ -91,7 +96,7 @@ export function SidebarNavContent({
         <div role="group" aria-labelledby="dashboard-unit-filter" className="space-y-1">
           <p
             id="dashboard-unit-filter"
-            className="text-2xs mb-2 px-3 font-bold tracking-wider text-stone-500 uppercase"
+            className="text-2xs text-ink-muted mb-2 px-3 font-bold tracking-wider uppercase"
           >
             Filter Unit Kerja
           </p>
@@ -104,7 +109,7 @@ export function SidebarNavContent({
                 onUnitChange(key);
                 onNavigate?.();
               }}
-              className={`${navItemClass} hover:bg-cream-hover aria-pressed:bg-cream-sand cursor-pointer aria-pressed:text-emerald-900`}
+              className={`${navItemClass} aria-pressed:bg-accent-amber/20 cursor-pointer hover:bg-neutral-100 aria-pressed:text-neutral-900`}
             >
               {label}
               <span className="ml-auto tabular-nums">{total}</span>

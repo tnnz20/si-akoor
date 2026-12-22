@@ -22,7 +22,7 @@ import {
 import { Toaster } from '@/components/ui/sonner';
 
 import type { DashboardUnit } from '@/constants/dashboard';
-import { DASHBOARD_LINKS } from '@/constants/navigation';
+import { DASHBOARD_LINKS, getDefaultDashboardPath } from '@/constants/navigation';
 
 import { Menu } from 'lucide-react';
 
@@ -38,7 +38,8 @@ export async function loader({ context }: Route.LoaderArgs) {
   return { currentUser: context.get(authUserContext) };
 }
 
-const { overview, survey, apel } = DASHBOARD_LINKS;
+const { overview, employeeOverview, survey, apel, users } = DASHBOARD_LINKS;
+const USER_DETAIL_PAGE = { label: 'Detail Pengguna', href: users.href } as const;
 
 export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
   const { currentUser } = loaderData;
@@ -84,7 +85,23 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
 
   const isApel = useMatch(apel.href) !== null;
   const isSurvey = useMatch(survey.href) !== null;
-  const page = isApel ? apel : isSurvey ? survey : overview;
+  const isUsers = useMatch(users.href) !== null;
+  const isUserDetail = useMatch(`${users.href}/:slug`) !== null;
+  const isEmployeeOverview = useMatch(employeeOverview.href) !== null;
+  const isAdminOverview = useMatch({ path: overview.href, end: true }) !== null;
+  const defaultOverview = currentUser.role === 'admin' ? overview : employeeOverview;
+  const page = isApel
+    ? apel
+    : isUserDetail
+      ? USER_DETAIL_PAGE
+      : isUsers
+        ? users
+        : isSurvey
+          ? survey
+          : isEmployeeOverview
+            ? employeeOverview
+            : defaultOverview;
+  const showUnitFilter = currentUser.role === 'admin' && isAdminOverview;
 
   useEffect(() => {
     const rafId = requestAnimationFrame(() => setDrawerOpen(false));
@@ -118,18 +135,18 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      <div className="bg-paper grid min-h-dvh font-sans text-stone-900 antialiased lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="border-cream-border bg-cream-surface hidden min-w-0 flex-col text-stone-900 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:border-r">
+      <div className="bg-paper grid min-h-dvh font-sans text-neutral-900 antialiased lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <aside className="border-rule bg-paper-card hidden min-w-0 flex-col text-neutral-900 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:border-r">
           <NavLink
             end
-            to={overview.href}
-            className="focus-visible:outline-ring border-cream-border flex h-16 shrink-0 items-center gap-3 border-b px-5 focus-visible:outline-2 focus-visible:-outline-offset-2"
+            to={getDefaultDashboardPath(currentUser.role)}
+            className="focus-visible:outline-ring border-rule flex h-16 shrink-0 items-center gap-3 border-b px-5 focus-visible:outline-2 focus-visible:-outline-offset-2"
           >
             <SidebarBrandContent />
           </NavLink>
           <SidebarNavContent
             role={currentUser.role}
-            showUnitFilter={page === overview}
+            showUnitFilter={showUnitFilter}
             unit={unit}
             onUnitChange={setUnit}
           />
@@ -141,7 +158,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
         </aside>
 
         <div className="min-w-0">
-          <header className="border-cream-border bg-paper/95 sticky top-0 z-40 flex h-16 items-center gap-3 border-b px-4 backdrop-blur-xs sm:px-6 lg:static lg:px-8">
+          <header className="border-rule bg-paper/95 sticky top-0 z-40 flex h-16 items-center gap-3 border-b px-4 backdrop-blur-xs sm:px-6 lg:static lg:px-8">
             <Sheet open={drawerOpen} onOpenChange={handleDrawerOpenChange}>
               <SheetTrigger asChild>
                 <Button
@@ -149,7 +166,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
                   variant="ghost"
                   size="icon"
                   aria-label="Buka menu dashboard"
-                  className="border-cream-border bg-cream-surface hover:bg-cream-hover size-9 shrink-0 cursor-pointer rounded-xl border text-stone-800 lg:hidden"
+                  className="border-rule bg-paper-card size-9 shrink-0 cursor-pointer rounded-xl border text-neutral-800 hover:bg-neutral-100 lg:hidden"
                 >
                   <Menu className="size-4" aria-hidden="true" />
                 </Button>
@@ -163,12 +180,12 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
                     closingViaActionRef.current = false;
                   }
                 }}
-                className="border-cream-border bg-cream-surface flex w-5/6 max-w-xs flex-col gap-0 p-0 lg:hidden"
+                className="border-rule bg-paper-card flex w-5/6 max-w-xs flex-col gap-0 p-0 lg:hidden"
               >
-                <SheetHeader className="border-cream-border flex h-16 shrink-0 flex-row items-center gap-3 space-y-0 border-b px-5 pr-12 text-left">
+                <SheetHeader className="border-rule flex h-16 shrink-0 flex-row items-center gap-3 space-y-0 border-b px-5 pr-12 text-left">
                   <NavLink
                     end
-                    to={overview.href}
+                    to={getDefaultDashboardPath(currentUser.role)}
                     onClick={closeDrawerFromAction}
                     className="flex items-center gap-3"
                   >
@@ -181,7 +198,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
                 </SheetHeader>
                 <SidebarNavContent
                   role={currentUser.role}
-                  showUnitFilter={page === overview}
+                  showUnitFilter={showUnitFilter}
                   unit={unit}
                   onUnitChange={setUnit}
                   onNavigate={closeDrawerFromAction}
@@ -197,16 +214,16 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
             </Sheet>
 
             <div className="min-w-0">
-              <p className="text-xs-tight truncate font-medium text-stone-500">
+              <p className="text-xs-tight text-ink-muted truncate font-medium">
                 Portal Pegawai / {page.label}
               </p>
-              <p className="truncate text-sm font-extrabold text-stone-900 sm:text-base">
+              <p className="truncate text-sm font-extrabold text-neutral-900 sm:text-base">
                 {page.label}
               </p>
             </div>
           </header>
 
-          <main className="mx-auto max-w-6xl min-w-0 px-4 pt-6 pb-10 sm:px-6 lg:px-8">
+          <main className="mx-auto w-full max-w-7xl min-w-0 px-4 pt-6 pb-10 sm:px-6 lg:px-8">
             <Outlet context={{ unit } satisfies DashboardOutletContext} />
           </main>
         </div>

@@ -49,18 +49,18 @@ export default function AdminApel() {
   }
 
   return (
-    <div className="min-w-0 space-y-5 text-stone-900">
+    <div className="min-w-0 space-y-5 text-neutral-900">
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge className="bg-cream-sand border-transparent text-stone-700">Data Demo</Badge>
-          <Badge className="border-transparent bg-emerald-100 text-emerald-900 tabular-nums">
+          <Badge className="border-transparent bg-neutral-100 text-neutral-700">Data Demo</Badge>
+          <Badge className="border-transparent bg-emerald-100 text-emerald-800 tabular-nums">
             {activities.length} Kegiatan Tercatat
           </Badge>
         </div>
         <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
           {DASHBOARD_LINKS.apel.label}
         </h1>
-        <p className="text-xs text-stone-600 sm:text-sm">
+        <p className="text-xs text-neutral-600 sm:text-sm">
           Kelola daftar kegiatan apel pagi, unggah rekaman WAV atau MP3, dan catat kehadiran
           pegawai.
         </p>
@@ -68,11 +68,11 @@ export default function AdminApel() {
 
       <section
         aria-labelledby="apel-list-heading"
-        className="border-cream-border bg-cream-surface min-w-0 rounded-2xl border p-4 shadow-sm sm:p-6"
+        className="border-rule bg-paper-card min-w-0 rounded-3xl border p-4 shadow-sm sm:p-6"
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 id="apel-list-heading" className="text-sm font-bold text-stone-900 sm:text-base">
+            <h2 id="apel-list-heading" className="text-sm font-bold text-neutral-900 sm:text-base">
               Daftar Kegiatan Apel
             </h2>
             <p className="text-muted-foreground mt-0.5 text-xs">
@@ -82,7 +82,7 @@ export default function AdminApel() {
           <Button
             type="button"
             onClick={() => setIsAddOpen(true)}
-            className="rounded-xl bg-emerald-700 text-xs font-semibold whitespace-nowrap text-white hover:bg-emerald-800 sm:text-sm"
+            className="rounded-xl bg-neutral-900 text-xs font-semibold whitespace-nowrap text-white hover:bg-neutral-800 sm:text-sm"
           >
             <Plus aria-hidden="true" className="size-4" />
             Tambahkan Kegiatan Apel
@@ -93,13 +93,13 @@ export default function AdminApel() {
           role="region"
           aria-label="Gulir tabel daftar kegiatan apel"
           tabIndex={0}
-          className="border-cream-border focus-visible:outline-ring overflow-x-auto rounded-xl border focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="border-rule focus-visible:outline-ring overflow-x-auto rounded-2xl border focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <table
             aria-labelledby="apel-list-heading"
             className="w-full min-w-156 text-left text-xs whitespace-nowrap"
           >
-            <thead className="bg-cream-sand text-muted-foreground tracking-wide uppercase">
+            <thead className="text-muted-foreground bg-neutral-100/80 tracking-wide uppercase">
               <tr>
                 <th scope="col" className="px-4 py-3">
                   Tanggal Apel
@@ -118,10 +118,10 @@ export default function AdminApel() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-cream-border divide-y">
+            <tbody className="divide-rule divide-y">
               {activities.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-stone-600">
+                  <td colSpan={5} className="px-4 py-10 text-center text-neutral-600">
                     Belum ada kegiatan apel. Klik &ldquo;Tambahkan Kegiatan Apel&rdquo; untuk mulai
                     mencatat.
                   </td>
@@ -138,14 +138,14 @@ export default function AdminApel() {
                         <div className="flex items-center gap-2.5">
                           <span
                             aria-hidden="true"
-                            className="bg-cream-sand grid size-8 shrink-0 place-items-center rounded-lg text-emerald-800"
+                            className="bg-accent-amber/20 grid size-8 shrink-0 place-items-center rounded-lg text-neutral-900"
                           >
                             <CalendarDays className="size-4" />
                           </span>
                           <div>
                             <time
                               dateTime={activity.date}
-                              className="block font-bold text-stone-900"
+                              className="block font-bold text-neutral-900"
                             >
                               {formatApelDate(activity.date)}
                             </time>
@@ -159,10 +159,10 @@ export default function AdminApel() {
                         <div className="flex items-center gap-2">
                           <FileAudio
                             aria-hidden="true"
-                            className="size-4 shrink-0 text-emerald-700"
+                            className="size-4 shrink-0 text-amber-600"
                           />
                           <div>
-                            <span className="block max-w-56 truncate font-semibold text-stone-900">
+                            <span className="block max-w-56 truncate font-semibold text-neutral-900">
                               {activity.audioName}
                             </span>
                             <span className="text-muted-foreground block text-xs tabular-nums">
@@ -178,7 +178,7 @@ export default function AdminApel() {
                         />
                       </td>
                       <td className="px-4 py-3.5">
-                        <Badge className="border-transparent bg-emerald-100 text-emerald-900">
+                        <Badge className="border-transparent bg-emerald-100 text-emerald-800">
                           Tersimpan
                         </Badge>
                       </td>
@@ -188,7 +188,7 @@ export default function AdminApel() {
                           size="sm"
                           variant="outline"
                           onClick={() => setSelectedActivity(activity)}
-                          className="border-cream-border bg-cream-surface hover:bg-cream-hover h-8 rounded-lg px-3 text-xs font-semibold whitespace-nowrap text-stone-900"
+                          className="border-rule bg-paper-card h-8 rounded-lg px-3 text-xs font-semibold whitespace-nowrap text-neutral-900 hover:bg-neutral-100"
                         >
                           <Eye aria-hidden="true" className="size-3.5" />
                           Detail

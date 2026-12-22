@@ -1,0 +1,98 @@
+import { useCallback } from 'react';
+
+import type { UserActionData } from '@/schema/user-management';
+import { useFetcher } from 'react-router';
+
+import type { UserListRow } from '@/lib/users.server';
+
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { useUserActionFeedback } from '@/components/users/use-user-action-feedback';
+
+import { KeyRound, Loader2 } from 'lucide-react';
+
+interface ResetPasswordDialogProps {
+  user: UserListRow | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  actionUrl?: string;
+}
+
+export function ResetPasswordDialog({
+  user,
+  open,
+  onOpenChange,
+  actionUrl,
+}: ResetPasswordDialogProps) {
+  const fetcher = useFetcher<UserActionData>();
+  const isSubmitting = fetcher.state !== 'idle';
+  const handleSuccess = useCallback(() => onOpenChange(false), [onOpenChange]);
+
+  useUserActionFeedback({
+    fetcher,
+    intent: 'reset-password',
+    errorTitle: 'Gagal mereset kata sandi.',
+    onSuccess: handleSuccess,
+  });
+
+  function handleConfirm() {
+    if (!user) return;
+    const formData = new FormData();
+    formData.set('intent', 'reset-password');
+    formData.set('userId', user.id);
+    void fetcher.submit(formData, { method: 'post', action: actionUrl });
+  }
+
+  return (
+    <AlertDialog open={open} onOpenChange={(next) => !isSubmitting && onOpenChange(next)}>
+      <AlertDialogContent className="border-rule bg-paper-card w-11/12 rounded-3xl p-6 shadow-2xl sm:w-full sm:max-w-md">
+        <AlertDialogHeader>
+          <AlertDialogTitle className="flex items-center gap-2 text-lg font-extrabold text-neutral-900">
+            <KeyRound aria-hidden="true" className="size-5 text-amber-600" />
+            Reset Kata Sandi Pengguna
+          </AlertDialogTitle>
+          <AlertDialogDescription className="text-muted-foreground text-xs sm:text-sm">
+            {user ? (
+              <>
+                Kata sandi akun <strong className="text-neutral-900">{user.fullName}</strong> (
+                <span>@{user.username}</span>) akan dikembalikan ke kata sandi bawaan server.
+                Seluruh sesi login aktif pengguna ini akan segera diakhiri.
+              </>
+            ) : null}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter className="mt-4">
+          <AlertDialogCancel
+            disabled={isSubmitting}
+            className="border-rule bg-paper-card rounded-xl text-xs font-semibold text-neutral-900 hover:bg-neutral-100 sm:text-sm"
+          >
+            Batal
+          </AlertDialogCancel>
+          <Button
+            type="button"
+            disabled={isSubmitting}
+            onClick={handleConfirm}
+            className="bg-accent-amber rounded-xl text-xs font-bold text-neutral-900 hover:bg-amber-400 sm:text-sm"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+                Mereset...
+              </>
+            ) : (
+              'Ya, Reset Password'
+            )}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}

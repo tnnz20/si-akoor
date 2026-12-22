@@ -8,16 +8,24 @@ export function cn(...inputs: ClassValue[]) {
 const HONORIFIC_PREFIX_PATTERN = /^(drs|dra|dr|h|hj|ir|prof|kh)\.?\s+/i;
 
 /**
- * Extracts up to 2 uppercase initials from an Indonesian full name,
- * stripping leading honorifics and trailing academic degrees.
+ * Strips trailing comma-separated academic degrees and leading Indonesian honorifics.
  */
-export function getInitials(fullName: string): string {
-  const withoutDegrees = fullName.split(',')[0]?.trim() ?? '';
-  let cleaned = withoutDegrees;
+export function stripIndonesianNameAffixes(fullName: string): string {
+  let cleaned = fullName.split(',')[0]?.trim() ?? '';
 
   while (HONORIFIC_PREFIX_PATTERN.test(cleaned)) {
     cleaned = cleaned.replace(HONORIFIC_PREFIX_PATTERN, '').trim();
   }
+
+  return cleaned;
+}
+
+/**
+ * Extracts up to 2 uppercase initials from an Indonesian full name,
+ * stripping leading honorifics and trailing academic degrees.
+ */
+export function getInitials(fullName: string): string {
+  const cleaned = stripIndonesianNameAffixes(fullName);
 
   const parts = cleaned.split(/\s+/).filter(Boolean);
   if (parts.length === 0) {

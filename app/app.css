@@ -23,7 +23,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Si Akoor Design Tokens from design.md */
+  /* Si Akoor Design Tokens from DESIGN.md */
   --color-paper: oklch(0.985 0.006 85);
   --color-paper-card: oklch(1 0 0);
   --color-paper-dark: oklch(0.18 0.01 60);
