@@ -1,8 +1,8 @@
 import { type LoginFieldErrors, extractLoginFieldErrors, loginSchema } from '@/schema/auth';
 import { data, redirect, useNavigation } from 'react-router';
 
-import { authenticateUser, signAccessToken, signRefreshToken } from '@/lib/auth.server';
-import { createAuthCookies, getAuthUser, sanitizeRedirectTo } from '@/lib/session.server';
+import { authenticateUser } from '@/lib/auth.server';
+import { createUserSession, getAuthUser, sanitizeRedirectTo } from '@/lib/session.server';
 
 import { LoginCard } from '@/components/auth/login-card';
 
@@ -69,9 +69,7 @@ export async function action({ request }: Route.ActionArgs) {
     );
   }
 
-  const accessToken = await signAccessToken(authResult.user);
-  const refreshToken = await signRefreshToken(authResult.user.id, rememberMe);
-  const headers = createAuthCookies({ accessToken, refreshToken }, { remember: rememberMe });
+  const { headers } = await createUserSession(request, authResult.user, { remember: rememberMe });
 
   return redirect(redirectTo, { headers });
 }

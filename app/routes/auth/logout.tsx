@@ -1,8 +1,11 @@
 import { redirect } from 'react-router';
 
-import { clearAuthCookies } from '@/lib/session.server';
+import { clearAuthCookies, revokeSessionFromRequest } from '@/lib/session.server';
 
-export async function action() {
+import type { Route } from './+types/logout';
+
+export async function action({ request }: Route.ActionArgs) {
+  await revokeSessionFromRequest(request);
   return redirect('/auth/login', { headers: clearAuthCookies() });
 }
 

@@ -11,6 +11,7 @@ import {
 } from '@/db/schema/schema';
 import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import { SignJWT, jwtVerify } from 'jose';
+import crypto from 'node:crypto';
 
 import { verifyPassword } from '@/lib/password.server';
 
@@ -19,12 +20,14 @@ const MIN_JWT_SECRET_LENGTH = 32;
 const ISSUER = 'urn:siakoor:issuer';
 const AUDIENCE = 'urn:siakoor:audience';
 const DUMMY_PASSWORD_HASH = `${'0'.repeat(32)}:${'0'.repeat(128)}`;
+const POSITIVE_INT_PATTERN = /^\d+$/;
 
-export const ACCESS_TOKEN_TTL = '15m';
-export const REFRESH_TOKEN_SESSION_TTL = '24h';
-export const REFRESH_TOKEN_REMEMBER_TTL = '30d';
+export const DEFAULT_ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
+export const DEFAULT_REFRESH_TOKEN_TTL_SECONDS = 24 * 60 * 60;
+export const DEFAULT_REFRESH_TOKEN_REMEMBER_TTL_SECONDS = 30 * 24 * 60 * 60;
+export const MAX_JWT_TTL_SECONDS = 365 * 24 * 60 * 60;
 
-export interface AuthUserPayload {
+export interface AuthUserIdentity {
   id: string;
   username: string;
   email: string | null;
@@ -36,6 +39,45 @@ export interface AuthUserPayload {
   department: Department | null;
   position: string | null;
   avatarUrl: string | null;
+}
+
+export interface AuthUserPayload extends AuthUserIdentity {
+  sid: string;
+}
+
+function parsePositiveIntEnv(envVarName: string, defaultValue: number): number {
+  const raw = process.env[envVarName]?.trim();
+  if (!raw) return defaultValue;
+
+  if (!POSITIVE_INT_PATTERN.test(raw)) {
+    throw new Error(`${envVarName} must be a positive integer (seconds), got "${raw}".`);
+  }
+
+  const parsed = Number(raw);
+  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
+    throw new Error(`${envVarName} must be a positive safe integer (seconds), got "${raw}".`);
+  }
+
+  if (parsed > MAX_JWT_TTL_SECONDS) {
+    throw new Error(
+      `${envVarName} must be between 1 and ${MAX_JWT_TTL_SECONDS} seconds (1 year), got "${raw}".`
+    );
+  }
+
+  return parsed;
+}
+
+export function getAccessTokenTtlSeconds(): number {
+  return parsePositiveIntEnv('JWT_ACCESS_TTL_SECONDS', DEFAULT_ACCESS_TOKEN_TTL_SECONDS);
+}
+
+export function getRefreshTokenTtlSeconds(remember = false): number {
+  return remember
+    ? parsePositiveIntEnv(
+        'JWT_REFRESH_REMEMBER_TTL_SECONDS',
+        DEFAULT_REFRESH_TOKEN_REMEMBER_TTL_SECONDS
+      )
+    : parsePositiveIntEnv('JWT_REFRESH_TTL_SECONDS', DEFAULT_REFRESH_TOKEN_TTL_SECONDS);
 }
 
 function getJwtSecretKey(): Uint8Array {
@@ -73,11 +115,12 @@ function isDepartment(value: unknown): value is Department {
 }
 
 /**
- * Signs a short-lived access token (15m) containing authenticated user claims.
+ * Signs a short-lived access token containing authenticated user and session claims.
  */
 export async function signAccessToken(payload: AuthUserPayload): Promise<string> {
   return new SignJWT({
     tokenType: 'access',
+    sid: payload.sid,
     username: payload.username,
     email: payload.email,
     role: payload.role,
@@ -94,26 +137,31 @@ export async function signAccessToken(payload: AuthUserPayload): Promise<string>
     .setIssuer(ISSUER)
     .setAudience(AUDIENCE)
     .setIssuedAt()
-    .setExpirationTime(ACCESS_TOKEN_TTL)
+    .setExpirationTime(`${getAccessTokenTtlSeconds()}s`)
     .sign(getJwtSecretKey());
 }
 
 /**
- * Signs a refresh token (24h session or 30d remember-me) containing subject user ID.
+ * Signs a unique refresh token bound to a persistent sessions row via sid and jti.
  */
-export async function signRefreshToken(userId: string, remember = false): Promise<string> {
-  return new SignJWT({ tokenType: 'refresh', remember })
+export async function signRefreshToken(
+  userId: string,
+  sessionId: string,
+  remember = false
+): Promise<string> {
+  return new SignJWT({ tokenType: 'refresh', sid: sessionId })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(userId)
+    .setJti(crypto.randomUUID())
     .setIssuer(ISSUER)
     .setAudience(AUDIENCE)
     .setIssuedAt()
-    .setExpirationTime(remember ? REFRESH_TOKEN_REMEMBER_TTL : REFRESH_TOKEN_SESSION_TTL)
+    .setExpirationTime(`${getRefreshTokenTtlSeconds(remember)}s`)
     .sign(getJwtSecretKey());
 }
 
 /**
- * Verifies an access token and validates token type plus enum claims.
+ * Verifies an access token and validates token type, session ID, and enum claims.
  */
 export async function verifyAccessToken(token: string): Promise<AuthUserPayload | null> {
   const secretKey = getJwtSecretKey();
@@ -127,6 +175,7 @@ export async function verifyAccessToken(token: string): Promise<AuthUserPayload 
 
     if (payload.tokenType !== 'access') return null;
     if (typeof payload.sub !== 'string' || !payload.sub) return null;
+    if (typeof payload.sid !== 'string' || !payload.sid) return null;
     if (typeof payload.username !== 'string' || !payload.username) return null;
     if (typeof payload.fullName !== 'string' || !payload.fullName) return null;
     if (typeof payload.slug !== 'string' || !payload.slug) return null;
@@ -143,6 +192,7 @@ export async function verifyAccessToken(token: string): Promise<AuthUserPayload 
 
     return {
       id: payload.sub,
+      sid: payload.sid,
       username: payload.username,
       email: typeof payload.email === 'string' ? payload.email : null,
       role: payload.role,
@@ -160,11 +210,11 @@ export async function verifyAccessToken(token: string): Promise<AuthUserPayload 
 }
 
 /**
- * Verifies a refresh token and validates token type.
+ * Verifies a refresh token and validates token type and session ID.
  */
 export async function verifyRefreshToken(
   token: string
-): Promise<{ userId: string; remember: boolean } | null> {
+): Promise<{ userId: string; sessionId: string } | null> {
   const secretKey = getJwtSecretKey();
 
   try {
@@ -176,10 +226,11 @@ export async function verifyRefreshToken(
 
     if (payload.tokenType !== 'refresh') return null;
     if (typeof payload.sub !== 'string' || !payload.sub) return null;
+    if (typeof payload.sid !== 'string' || !payload.sid) return null;
 
     return {
       userId: payload.sub,
-      remember: payload.remember === true,
+      sessionId: payload.sid,
     };
   } catch {
     return null;
@@ -187,7 +238,7 @@ export async function verifyRefreshToken(
 }
 
 export type AuthenticateUserResult =
-  { success: true; user: AuthUserPayload } | { success: false; error: string; status: 401 | 403 };
+  { success: true; user: AuthUserIdentity } | { success: false; error: string; status: 401 | 403 };
 
 /**
  * Authenticates an active user by NIP or username against PostgreSQL.

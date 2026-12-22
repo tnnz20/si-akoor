@@ -116,13 +116,44 @@ export const userProfiles = pgTable(
 );
 
 // ---------------------------------------------------------------------------
-// 4. Relations
+// 4. Auth Sessions Table (Hashed Refresh Tokens & Per-Device Revocation)
 // ---------------------------------------------------------------------------
-export const usersRelations = relations(users, ({ one }) => ({
+export const sessions = pgTable(
+  'sessions',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    refreshTokenHash: text('refresh_token_hash').notNull(),
+    remember: boolean('remember').default(false).notNull(),
+    userAgent: text('user_agent'),
+    ipAddress: text('ip_address'),
+    expiresAt: bigint('expires_at', { mode: 'number' }).notNull(),
+    lastUsedAt: bigint('last_used_at', { mode: 'number' }).default(unixNowMsSql).notNull(),
+    revokedAt: bigint('revoked_at', { mode: 'number' }),
+    createdAt: bigint('created_at', { mode: 'number' }).default(unixNowMsSql).notNull(),
+    updatedAt: bigint('updated_at', { mode: 'number' })
+      .default(unixNowMsSql)
+      .$onUpdate(unixNowMs)
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex('sessions_refresh_token_hash_idx').on(table.refreshTokenHash),
+    index('sessions_user_id_idx').on(table.userId),
+    index('sessions_expires_at_idx').on(table.expiresAt),
+  ]
+);
+
+// ---------------------------------------------------------------------------
+// 5. Relations
+// ---------------------------------------------------------------------------
+export const usersRelations = relations(users, ({ one, many }) => ({
   profile: one(userProfiles, {
     fields: [users.id],
     references: [userProfiles.userId],
   }),
+  sessions: many(sessions),
 }));
 
 export const userProfilesRelations = relations(userProfiles, ({ one }) => ({
@@ -132,8 +163,15 @@ export const userProfilesRelations = relations(userProfiles, ({ one }) => ({
   }),
 }));
 
+export const sessionsRelations = relations(sessions, ({ one }) => ({
+  user: one(users, {
+    fields: [sessions.userId],
+    references: [users.id],
+  }),
+}));
+
 // ---------------------------------------------------------------------------
-// 5. Inferred TypeScript Types
+// 6. Inferred TypeScript Types
 // ---------------------------------------------------------------------------
 export type UserRole = (typeof userRoleEnum.enumValues)[number];
 export type Gender = (typeof genderEnum.enumValues)[number];
@@ -145,3 +183,6 @@ export type NewUser = typeof users.$inferInsert;
 
 export type UserProfile = typeof userProfiles.$inferSelect;
 export type NewUserProfile = typeof userProfiles.$inferInsert;
+
+export type Session = typeof sessions.$inferSelect;
+export type NewSession = typeof sessions.$inferInsert;

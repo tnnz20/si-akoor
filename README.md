@@ -88,7 +88,7 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 cp .env.example .env
 ```
 
-Review `.env` and configure `PORT`, `LOG_LEVEL`, `JWT_SECRET` (minimum 32 characters; required in production, dev fallback used locally), discrete `POSTGRES_*` credentials, and optional `ALLOWED_ACTION_ORIGINS` (for custom reverse-proxy hosts; `siakoor.tapinkab.go.id` is enabled by default in `server.mjs`). Leave `SSH_*` / `SSH_POSTGRES_*` blank unless running remote `--ssh` migrations or seed commands.
+Review `.env` and configure `PORT`, `LOG_LEVEL`, `JWT_SECRET` (minimum 32 characters; required in production, dev fallback used locally), optional `JWT_ACCESS_TTL_SECONDS` / `JWT_REFRESH_TTL_SECONDS` / `JWT_REFRESH_REMEMBER_TTL_SECONDS` overrides (defaults: `900`, `86400`, `2592000`), discrete `POSTGRES_*` credentials, and optional `ALLOWED_ACTION_ORIGINS` (for custom reverse-proxy hosts; `siakoor.tapinkab.go.id` is enabled by default in `server.mjs`). Leave `SSH_*` / `SSH_POSTGRES_*` blank unless running remote `--ssh` migrations or seed commands.
 
 ### 2. Start PostgreSQL Container
 
