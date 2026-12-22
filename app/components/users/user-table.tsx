@@ -256,7 +256,7 @@ export function UserTable({
               <TableHead>Pegawai</TableHead>
               <TableHead>NIP</TableHead>
               <TableHead>Status Kepegawaian</TableHead>
-              <TableHead>Bagian / Jabatan</TableHead>
+              <TableHead>Bagian</TableHead>
               <TableHead>Peran & Status</TableHead>
               <TableHead className="text-right">Aksi</TableHead>
             </TableRow>
@@ -308,22 +308,15 @@ export function UserTable({
                     </TableCell>
 
                     <TableCell>
-                      <div className="space-y-1">
-                        {user.department ? (
-                          <Badge className={DEPARTMENT_BADGE_CLASS[user.department]}>
-                            {DEPARTMENT_LABELS[user.department]}
-                          </Badge>
-                        ) : (
-                          <span className="text-muted-foreground block font-medium">
-                            Lintas Bagian / Sekretariat
-                          </span>
-                        )}
-                        {user.position ? (
-                          <span className="block max-w-56 truncate text-xs text-stone-600">
-                            {user.position}
-                          </span>
-                        ) : null}
-                      </div>
+                      {user.department ? (
+                        <Badge className={DEPARTMENT_BADGE_CLASS[user.department]}>
+                          {DEPARTMENT_LABELS[user.department]}
+                        </Badge>
+                      ) : (
+                        <span className="text-muted-foreground block font-medium">
+                          Lintas Bagian / Sekretariat
+                        </span>
+                      )}
                     </TableCell>
 
                     <TableCell>
