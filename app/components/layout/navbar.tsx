@@ -37,10 +37,11 @@ function BrandMark() {
 }
 
 interface NavbarProps {
-  isAuthenticated?: boolean;
+  dashboardPath?: string | null;
 }
 
-export function Navbar({ isAuthenticated = false }: NavbarProps) {
+export function Navbar({ dashboardPath = null }: NavbarProps) {
+  const isAuthenticated = Boolean(dashboardPath);
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const closingViaNavRef = useRef(false);
@@ -106,7 +107,7 @@ export function Navbar({ isAuthenticated = false }: NavbarProps) {
             asChild
             className="h-auto cursor-pointer rounded-full bg-neutral-900 px-5 py-2 text-xs font-semibold whitespace-nowrap text-white shadow transition-[transform,background-color,box-shadow] hover:-translate-y-0.5 hover:bg-neutral-800 hover:shadow-lg active:translate-y-0 sm:text-sm"
           >
-            <Link to={isAuthenticated ? '/dashboard' : '/auth/login'}>
+            <Link to={dashboardPath ?? '/auth/login'}>
               {isAuthenticated ? 'Dashboard' : 'Masuk'}
             </Link>
           </Button>
@@ -169,10 +170,7 @@ export function Navbar({ isAuthenticated = false }: NavbarProps) {
                   asChild
                   className="h-auto w-full cursor-pointer rounded-full bg-neutral-900 px-5 py-3 text-sm font-semibold whitespace-nowrap text-white shadow transition-colors hover:bg-neutral-800"
                 >
-                  <Link
-                    to={isAuthenticated ? '/dashboard' : '/auth/login'}
-                    onClick={handleDrawerLinkClick}
-                  >
+                  <Link to={dashboardPath ?? '/auth/login'} onClick={handleDrawerLinkClick}>
                     <span>{isAuthenticated ? 'Buka Dashboard' : 'Masuk ke Portal Si Akoor'}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>

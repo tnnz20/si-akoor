@@ -105,7 +105,7 @@
 
 ### 3. Components Organization & shadcn/ui
 
-- **`app/components/ui/`**: Reserved exclusively for official shadcn/ui primitives (`Button`, `Sonner`, `Dialog`, `DropdownMenu`, `Select`, `Sheet`, `Input`, `Avatar`, `Badge`, `Card`, `Checkbox`, `Label`, `Accordion`, `Tooltip`).
+- **`app/components/ui/`**: Reserved exclusively for official shadcn/ui primitives (`AlertDialog`, `Button`, `Sonner`, `Dialog`, `DropdownMenu`, `Select`, `Sheet`, `Table`, `Input`, `Avatar`, `Badge`, `Card`, `Checkbox`, `Label`, `Accordion`, `Tooltip`).
   - **Official Component Documentation & Source Reference:** [shadcn/ui Components](https://ui.shadcn.com/docs/components).
   - **Strict rule against custom primitives:** Never invent or build custom primitive components by yourself (e.g. manual dropdowns, floating menus, custom backdrops, or bespoke select boxes). Always refer to and install official shadcn/ui component specifications backed by `@radix-ui` primitives.
   - Standard shadcn primitives use `React.forwardRef` and are excluded from React 19 ref refactorings.

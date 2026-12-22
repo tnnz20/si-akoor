@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { Link, data, useNavigate } from 'react-router';
+import { Link, type ShouldRevalidateFunctionArgs, data, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
 import { copyToClipboard } from '@/lib/clipboard';
-import { executeUserAction, getUserDetailBySlug } from '@/lib/users.server';
+import { executeUserAction, getUserDetailBySlug, getUserIdBySlug } from '@/lib/users.server';
 import { getInitials } from '@/lib/utils';
 
 import { authUserContext, requireRoleMiddleware } from '@/middleware/auth.server';
@@ -21,6 +21,7 @@ import {
   DEPARTMENT_LABELS,
   EMPLOYEE_TYPE_LABELS,
   GENDER_LABELS,
+  UNASSIGNED_DEPARTMENT_LABEL,
   USER_ROLE_LABELS,
 } from '@/constants/users';
 
@@ -60,9 +61,72 @@ export async function loader({ params, context }: Route.LoaderArgs) {
   return { user, currentUserId: currentUser.id };
 }
 
-export async function action({ request, context }: Route.ActionArgs) {
+function isSuccessfulDeleteAction(result: unknown): boolean {
+  return (
+    typeof result === 'object' &&
+    result !== null &&
+    'ok' in result &&
+    result.ok === true &&
+    'intent' in result &&
+    result.intent === 'delete'
+  );
+}
+
+/**
+ * Skip loader revalidation after deleting this user so DeleteUserDialog stays mounted
+ * long enough to show its success toast and navigate back to /dashboard/users cleanly.
+ */
+export function shouldRevalidate({
+  actionResult,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs) {
+  if (isSuccessfulDeleteAction(actionResult)) {
+    return false;
+  }
+  return defaultShouldRevalidate;
+}
+
+export async function action({ request, params, context }: Route.ActionArgs) {
   const formData = await request.formData();
   const currentUser = context.get(authUserContext);
+  const rawIntent = String(formData.get('intent') ?? '');
+  const targetId = await getUserIdBySlug(params.slug);
+
+  if (!targetId) {
+    return data(
+      {
+        ok: false as const,
+        intent:
+          rawIntent === 'edit' ||
+          rawIntent === 'reset-password' ||
+          rawIntent === 'toggle-status' ||
+          rawIntent === 'delete'
+            ? rawIntent
+            : ('delete' as const),
+        error: 'Pengguna tidak ditemukan atau telah dihapus.',
+      },
+      { status: 404 }
+    );
+  }
+
+  const submittedUserId = String(formData.get('userId') ?? '');
+  if (submittedUserId !== targetId) {
+    return data(
+      {
+        ok: false as const,
+        intent:
+          rawIntent === 'edit' ||
+          rawIntent === 'reset-password' ||
+          rawIntent === 'toggle-status' ||
+          rawIntent === 'delete'
+            ? rawIntent
+            : ('edit' as const),
+        error: 'ID pengguna tidak sesuai dengan halaman detail ini.',
+      },
+      { status: 400 }
+    );
+  }
+
   const result = await executeUserAction(formData, currentUser.id, [
     'edit',
     'reset-password',
@@ -127,7 +191,7 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
   const isSelf = user.id === currentUserId;
   const departmentLabel = user.department
     ? DEPARTMENT_LABELS[user.department]
-    : 'Lintas Bagian / Sekretariat';
+    : UNASSIGNED_DEPARTMENT_LABEL;
 
   function handleCopyEmail() {
     if (!user?.email) return;
@@ -208,6 +272,7 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
               type="button"
               size="sm"
               variant="outline"
+              disabled={isSelf}
               onClick={() => setActiveDialog('reset-password')}
               className="rounded-xl border-white/20 bg-white/10 text-xs font-semibold text-white hover:bg-white/20 hover:text-white"
             >
@@ -415,12 +480,13 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
                     </p>
                     <p className="text-muted-foreground text-xs-tight tabular-nums">
                       IP: {session.ipAddress ?? '-'} · Aktif terakhir{' '}
-                      {formatTimestamp(session.lastUsedAt)}
+                      {formatTimestamp(session.lastUsedAt)} · Kedaluwarsa{' '}
+                      {formatTimestamp(session.expiresAt)}
                     </p>
                   </div>
                 </div>
                 <Badge className="bg-cream-sand border-transparent text-stone-800">
-                  {session.remember ? 'Ingat 30 Hari' : 'Sesi 24 Jam'}
+                  {session.remember ? 'Sesi Persisten' : 'Sesi Sementara'}
                 </Badge>
               </li>
             ))}

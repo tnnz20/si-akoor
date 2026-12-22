@@ -1,8 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useCallback } from 'react';
 
 import type { UserActionData } from '@/schema/user-management';
 import { useFetcher } from 'react-router';
-import { toast } from 'sonner';
 
 import type { UserListRow } from '@/lib/users.server';
 
@@ -16,6 +15,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { useUserActionFeedback } from '@/components/users/use-user-action-feedback';
 
 import { KeyRound, Loader2 } from 'lucide-react';
 
@@ -33,23 +33,15 @@ export function ResetPasswordDialog({
   actionUrl,
 }: ResetPasswordDialogProps) {
   const fetcher = useFetcher<UserActionData>();
-  const prevStateRef = useRef(fetcher.state);
   const isSubmitting = fetcher.state !== 'idle';
+  const handleSuccess = useCallback(() => onOpenChange(false), [onOpenChange]);
 
-  useEffect(() => {
-    const prevState = prevStateRef.current;
-    prevStateRef.current = fetcher.state;
-
-    if (prevState !== 'idle' && fetcher.state === 'idle' && fetcher.data) {
-      if (fetcher.data.intent !== 'reset-password') return;
-      if (fetcher.data.ok) {
-        toast.success(fetcher.data.message);
-        onOpenChange(false);
-      } else {
-        toast.error('Gagal mereset kata sandi.', { description: fetcher.data.error });
-      }
-    }
-  }, [fetcher.state, fetcher.data, onOpenChange]);
+  useUserActionFeedback({
+    fetcher,
+    intent: 'reset-password',
+    errorTitle: 'Gagal mereset kata sandi.',
+    onSuccess: handleSuccess,
+  });
 
   function handleConfirm() {
     if (!user) return;

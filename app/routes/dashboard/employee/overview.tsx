@@ -5,7 +5,11 @@ import { authUserContext, requireRoleMiddleware } from '@/middleware/auth.server
 import { Badge } from '@/components/ui/badge';
 
 import { DASHBOARD_LINKS } from '@/constants/navigation';
-import { DEPARTMENT_LABELS, EMPLOYEE_TYPE_LABELS } from '@/constants/users';
+import {
+  DEPARTMENT_LABELS,
+  EMPLOYEE_TYPE_LABELS,
+  UNASSIGNED_DEPARTMENT_LABEL,
+} from '@/constants/users';
 
 import { Briefcase, Building2, CalendarClock, ClipboardList, IdCard, Radio } from 'lucide-react';
 
@@ -27,7 +31,7 @@ export default function EmployeeOverview({ loaderData }: Route.ComponentProps) {
   const { currentUser } = loaderData;
   const departmentLabel = currentUser.department
     ? DEPARTMENT_LABELS[currentUser.department]
-    : 'Lintas Bagian / Sekretariat';
+    : UNASSIGNED_DEPARTMENT_LABEL;
 
   return (
     <div className="min-w-0 space-y-6 text-stone-900">

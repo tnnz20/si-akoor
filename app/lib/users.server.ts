@@ -22,12 +22,14 @@ import {
   userIdActionSchema,
 } from '@/schema/user-management';
 import { and, asc, count, desc, eq, gt, isNull, or, sql } from 'drizzle-orm';
+import crypto from 'node:crypto';
 
 import { hashPassword } from '@/lib/password.server';
 import { revokeAllUserSessions } from '@/lib/session.server';
+import { stripIndonesianNameAffixes } from '@/lib/utils';
 
 const DEV_DEFAULT_USER_PASSWORD = 'Tapin2026!';
-const HONORIFIC_PREFIX_PATTERN = /^(drs|dra|dr|h|hj|ir|prof|kh)\.?\s+/i;
+const MAX_SLUG_RETRY_ATTEMPTS = 3;
 
 export interface UserListRow {
   id: string;
@@ -90,8 +92,8 @@ export type UserMutationResult =
  * Fails fast in production when unset; uses the local seed dev fallback otherwise.
  */
 export function resolveDefaultUserPassword(): string {
-  const configured = process.env.DEFAULT_USER_PASSWORD?.trim();
-  if (configured) {
+  const configured = process.env.DEFAULT_USER_PASSWORD;
+  if (configured && configured.trim().length > 0) {
     return configured;
   }
 
@@ -113,12 +115,7 @@ export function escapeLikePattern(term: string): string {
  * Normalizes an Indonesian full name (stripping honorifics and academic degrees) into a URL slug.
  */
 export function slugifyFullName(fullName: string): string {
-  const withoutDegrees = fullName.split(',')[0]?.trim() ?? fullName.trim();
-  let cleaned = withoutDegrees;
-
-  while (HONORIFIC_PREFIX_PATTERN.test(cleaned)) {
-    cleaned = cleaned.replace(HONORIFIC_PREFIX_PATTERN, '').trim();
-  }
+  const cleaned = stripIndonesianNameAffixes(fullName);
 
   const slug = cleaned
     .normalize('NFD')
@@ -130,7 +127,7 @@ export function slugifyFullName(fullName: string): string {
   return slug || 'pengguna';
 }
 
-function getUniqueConstraintFieldError(error: unknown): { field: string; message: string } | null {
+function getUniqueConstraintName(error: unknown): string | null {
   const candidates: unknown[] = [error];
   if (typeof error === 'object' && error !== null && 'cause' in error) {
     candidates.push(error.cause);
@@ -138,27 +135,36 @@ function getUniqueConstraintFieldError(error: unknown): { field: string; message
 
   for (const candidate of candidates) {
     if (typeof candidate !== 'object' || candidate === null) continue;
-    const record = candidate as { code?: unknown; constraint_name?: unknown; constraint?: unknown };
-    if (record.code !== '23505') continue;
+    const code = 'code' in candidate ? candidate.code : undefined;
+    if (code !== '23505') continue;
 
-    const constraint =
-      typeof record.constraint_name === 'string'
-        ? record.constraint_name
-        : typeof record.constraint === 'string'
-          ? record.constraint
-          : '';
-
-    if (constraint === 'users_username_active_idx') {
-      return { field: 'username', message: 'Username sudah digunakan oleh pengguna lain.' };
+    if ('constraint_name' in candidate && typeof candidate.constraint_name === 'string') {
+      return candidate.constraint_name;
     }
-    if (constraint === 'users_email_active_idx') {
-      return { field: 'email', message: 'Email dinas sudah digunakan oleh pengguna lain.' };
+    if ('constraint' in candidate && typeof candidate.constraint === 'string') {
+      return candidate.constraint;
     }
-    if (constraint === 'user_profiles_nip_active_idx') {
-      return { field: 'nip', message: 'NIP sudah terdaftar pada pegawai lain.' };
-    }
+    return '';
   }
 
+  return null;
+}
+
+export function isSlugUniqueConflict(error: unknown): boolean {
+  return getUniqueConstraintName(error) === 'user_profiles_slug_active_idx';
+}
+
+function getUniqueConstraintFieldError(error: unknown): { field: string; message: string } | null {
+  const constraint = getUniqueConstraintName(error);
+  if (constraint === 'users_username_active_idx') {
+    return { field: 'username', message: 'Username sudah digunakan oleh pengguna lain.' };
+  }
+  if (constraint === 'users_email_active_idx') {
+    return { field: 'email', message: 'Email dinas sudah digunakan oleh pengguna lain.' };
+  }
+  if (constraint === 'user_profiles_nip_active_idx') {
+    return { field: 'nip', message: 'NIP sudah terdaftar pada pegawai lain.' };
+  }
   return null;
 }
 
@@ -287,6 +293,29 @@ export async function listUsers(query: UserListQuery): Promise<UserListResult> {
 }
 
 /**
+ * Resolves the active user ID matching a profile slug for route-level action verification.
+ */
+export async function getUserIdBySlug(slug: string): Promise<string | null> {
+  const normalizedSlug = slug.trim().toLowerCase();
+  if (!normalizedSlug) return null;
+
+  const [row] = await db
+    .select({ id: users.id })
+    .from(users)
+    .innerJoin(userProfiles, eq(userProfiles.userId, users.id))
+    .where(
+      and(
+        sql`lower(${userProfiles.slug}) = ${normalizedSlug}`,
+        isNull(users.deletedAt),
+        isNull(userProfiles.deletedAt)
+      )
+    )
+    .limit(1);
+
+  return row?.id ?? null;
+}
+
+/**
  * Fetches full profile metadata and active sessions for a non-deleted user by slug.
  */
 export async function getUserDetailBySlug(slug: string): Promise<UserDetail | null> {
@@ -376,55 +405,68 @@ export async function createUser(input: CreateUserInput): Promise<UserMutationRe
     };
   }
 
-  try {
-    const passwordHash = await hashPassword(defaultPassword);
-    const createdSlug = await db.transaction(async (tx) => {
-      const slug = await generateUniqueSlug(tx, input.fullName);
+  const passwordHash = await hashPassword(defaultPassword);
+  const baseSlug = slugifyFullName(input.fullName);
 
-      const [newUser] = await tx
-        .insert(users)
-        .values({
-          username: input.username,
-          email: input.email,
-          passwordHash,
-          role: input.role,
-          isActive: true,
-        })
-        .returning({ id: users.id });
+  for (let attempt = 1; attempt <= MAX_SLUG_RETRY_ATTEMPTS; attempt += 1) {
+    try {
+      const createdSlug = await db.transaction(async (tx) => {
+        const slug =
+          attempt === 1
+            ? await generateUniqueSlug(tx, input.fullName)
+            : `${baseSlug}-${crypto.randomBytes(3).toString('hex')}`;
 
-      await tx.insert(userProfiles).values({
-        userId: newUser.id,
-        fullName: input.fullName,
-        slug,
-        gender: input.gender,
-        nip: input.nip,
-        employeeType: input.employeeType,
-        department: input.department,
-        position: input.position,
-        phone: input.phone,
+        const [newUser] = await tx
+          .insert(users)
+          .values({
+            username: input.username,
+            email: input.email,
+            passwordHash,
+            role: input.role,
+            isActive: true,
+          })
+          .returning({ id: users.id });
+
+        await tx.insert(userProfiles).values({
+          userId: newUser.id,
+          fullName: input.fullName,
+          slug,
+          gender: input.gender,
+          nip: input.nip,
+          employeeType: input.employeeType,
+          department: input.department,
+          position: input.position,
+          phone: input.phone,
+        });
+
+        return slug;
       });
 
-      return slug;
-    });
-
-    return {
-      ok: true,
-      slug: createdSlug,
-      message: `Pengguna ${input.fullName} berhasil ditambahkan dengan kata sandi bawaan sistem.`,
-    };
-  } catch (err) {
-    const conflict = getUniqueConstraintFieldError(err);
-    if (conflict) {
       return {
-        ok: false,
-        status: 400,
-        error: conflict.message,
-        fieldErrors: { [conflict.field]: conflict.message },
+        ok: true,
+        slug: createdSlug,
+        message: `Pengguna ${input.fullName} berhasil ditambahkan dengan kata sandi bawaan sistem.`,
       };
-    }
+    } catch (err) {
+      if (isSlugUniqueConflict(err) && attempt < MAX_SLUG_RETRY_ATTEMPTS) {
+        continue;
+      }
 
-    throw err;
+      const conflict = getUniqueConstraintFieldError(err);
+      if (conflict) {
+        return {
+          ok: false,
+          status: 400,
+          error: conflict.message,
+          fieldErrors: { [conflict.field]: conflict.message },
+        };
+      }
+
+      throw err;
+    }
   }
+
+  throw new Error('Gagal menghasilkan slug unik pengguna.');
 }
 
 /**
@@ -484,7 +526,18 @@ export async function updateUserEmployment(input: EditUserInput): Promise<UserMu
 /**
  * Resets a user's password to DEFAULT_USER_PASSWORD and revokes all of their active sessions.
  */
-export async function resetUserPassword(userId: string): Promise<UserMutationResult> {
+export async function resetUserPassword(
+  userId: string,
+  actorUserId: string
+): Promise<UserMutationResult> {
+  if (userId === actorUserId) {
+    return {
+      ok: false,
+      status: 400,
+      error: 'Anda tidak dapat mereset kata sandi akun Anda sendiri dari halaman ini.',
+    };
+  }
+
   let defaultPassword: string;
   try {
     defaultPassword = resolveDefaultUserPassword();
@@ -778,7 +831,7 @@ export async function executeUserAction(
       };
     }
 
-    const result = await resetUserPassword(parsed.data.userId);
+    const result = await resetUserPassword(parsed.data.userId, actorUserId);
     return result.ok
       ? { status: 200, payload: { ok: true, intent, message: result.message } }
       : { status: result.status, payload: { ok: false, intent, error: result.error } };

@@ -26,18 +26,19 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 │   │   ├── auth/            # LoginCard form component with Zod validation & Sonner feedback
 │   │   ├── home/            # Landing page sections & bento widgets
 │   │   ├── layout/          # Navbar, Footer & dashboard sidebar/ blocks
-│   │   └── ui/              # shadcn/ui primitives (alert-dialog, button, badge, checkbox, dialog, dropdown-menu, select, sheet, sonner, etc.)
-│   ├── constants/           # App & domain constants (apel, dashboard, home, navigation, survey)
+│   │   ├── users/           # Admin user management table and Create/Edit/Reset/Toggle/Delete dialogs
+│   │   └── ui/              # shadcn/ui primitives (alert-dialog, button, badge, checkbox, dialog, dropdown-menu, select, sheet, sonner, table, etc.)
+│   ├── constants/           # App & domain constants (apel, dashboard, home, navigation, survey, users)
 │   ├── db/
 │   │   ├── migrations/      # Generated Drizzle SQL migrations
 │   │   ├── schema/          # PostgreSQL table definitions (schema.ts)
 │   │   └── index.server.ts  # Drizzle client singleton
 │   ├── hooks/               # Custom React hooks (use-count-up, use-reveal)
 │   ├── layouts/             # Persistent route shells with <Outlet /> (home-layout, auth-layout, dashboard-layout)
-│   ├── lib/                 # Shared & server helpers (apel, auth.server, cn, getInitials, clipboard, password.server, session.server, logger.server)
+│   ├── lib/                 # Shared & server helpers (apel, auth.server, cn, getInitials, stripIndonesianNameAffixes, clipboard, password.server, session.server, users.server, logger.server)
 │   ├── middleware/          # React Router server middleware (logger.server, auth.server)
-│   ├── routes/              # Route modules (home, auth/{login,logout}, dashboard, admin-apel, survey)
-│   ├── schema/              # Zod validation schemas (apel.ts, auth.ts, employee-seed.ts, survey.ts)
+│   ├── routes/              # Route modules (home, auth/{login,logout}, dashboard/admin/{overview,users,user-detail}, dashboard/employee/overview, admin-apel, survey)
+│   ├── schema/              # Zod validation schemas (apel.ts, auth.ts, employee-seed.ts, survey.ts, user-management.ts)
 │   ├── types/               # Shared TypeScript interfaces & types (apel, home, layout)
 │   ├── app.css              # Tailwind CSS v4 theme tokens & shadcn variables
 │   ├── root.tsx             # Root HTML shell (lang="id") & global middleware

@@ -44,6 +44,7 @@ import {
   DEFAULT_USER_PAGE_SIZE,
   DEPARTMENT_LABELS,
   EMPLOYEE_TYPE_LABELS,
+  UNASSIGNED_DEPARTMENT_LABEL,
   USER_PAGE_SIZE_OPTIONS,
 } from '@/constants/users';
 
@@ -274,7 +275,7 @@ export function UserTable({
                 const isSelf = user.id === currentUserId;
                 return (
                   <TableRow key={user.id}>
-                    <TableCell className="py-4 pr-2.5 pl-4">
+                    <th scope="row" className="px-4 py-4 pr-2.5 text-left align-middle font-normal">
                       <div className="flex items-center gap-3">
                         <span
                           aria-hidden="true"
@@ -294,7 +295,7 @@ export function UserTable({
                           </span>
                         </div>
                       </div>
-                    </TableCell>
+                    </th>
 
                     <TableCell className="px-2.5 py-4 text-sm font-medium text-stone-800 tabular-nums">
                       {user.nip ?? '-'}
@@ -317,7 +318,7 @@ export function UserTable({
                         </Badge>
                       ) : (
                         <span className="text-muted-foreground block text-sm leading-snug font-medium">
-                          Lintas Bagian / Sekretariat
+                          {UNASSIGNED_DEPARTMENT_LABEL}
                         </span>
                       )}
                     </TableCell>
@@ -365,6 +366,7 @@ export function UserTable({
                             Edit Pengguna
                           </DropdownMenuItem>
                           <DropdownMenuItem
+                            disabled={isSelf}
                             onSelect={() => onResetPassword(user)}
                             className="focus:bg-cream-hover rounded-lg"
                           >

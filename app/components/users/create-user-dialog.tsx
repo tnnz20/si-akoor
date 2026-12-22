@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { SubmitEvent } from 'react';
 
 import { departmentEnum, employeeTypeEnum, genderEnum, userRoleEnum } from '@/db/schema/schema';
@@ -29,11 +29,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useUserActionFeedback } from '@/components/users/use-user-action-feedback';
 
 import {
   DEPARTMENT_LABELS,
   EMPLOYEE_TYPE_LABELS,
   GENDER_LABELS,
+  UNASSIGNED_DEPARTMENT_LABEL,
   UNASSIGNED_DEPARTMENT_VALUE,
   USER_ROLE_LABELS,
 } from '@/constants/users';
@@ -76,28 +78,22 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
     () => new Set()
   );
   const [hasSubmitted, setHasSubmitted] = useState(false);
-  const prevStateRef = useRef(fetcher.state);
 
   const isSubmitting = fetcher.state !== 'idle';
+  const handleSuccess = useCallback(() => {
+    onClose();
+  }, [onClose]);
 
   useEffect(() => {
     onPendingChange(isSubmitting);
   }, [isSubmitting, onPendingChange]);
 
-  useEffect(() => {
-    const prevState = prevStateRef.current;
-    prevStateRef.current = fetcher.state;
-
-    if (prevState !== 'idle' && fetcher.state === 'idle' && fetcher.data) {
-      if (fetcher.data.intent !== 'create') return;
-      if (fetcher.data.ok) {
-        toast.success(fetcher.data.message);
-        onClose();
-      } else {
-        toast.error('Gagal menambahkan pengguna.', { description: fetcher.data.error });
-      }
-    }
-  }, [fetcher.state, fetcher.data, onClose]);
+  useUserActionFeedback({
+    fetcher,
+    intent: 'create',
+    errorTitle: 'Gagal menambahkan pengguna.',
+    onSuccess: handleSuccess,
+  });
 
   const serverErrors =
     hasSubmitted &&
@@ -351,7 +347,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={UNASSIGNED_DEPARTMENT_VALUE}>
-                  Lintas Bagian / Sekretariat
+                  {UNASSIGNED_DEPARTMENT_LABEL}
                 </SelectItem>
                 {departmentEnum.enumValues.map((department) => (
                   <SelectItem key={department} value={department}>

@@ -126,12 +126,12 @@ function isPageSize(value: number): value is UserPageSize {
 
 function parseOptionalDepartment(raw: string | null): Department | null {
   if (!raw || raw === ALL_FILTER_VALUE) return null;
-  return departmentEnum.enumValues.includes(raw as Department) ? (raw as Department) : null;
+  return departmentEnum.enumValues.find((value) => value === raw) ?? null;
 }
 
 function parseOptionalEmployeeType(raw: string | null): EmployeeType | null {
   if (!raw || raw === ALL_FILTER_VALUE) return null;
-  return employeeTypeEnum.enumValues.includes(raw as EmployeeType) ? (raw as EmployeeType) : null;
+  return employeeTypeEnum.enumValues.find((value) => value === raw) ?? null;
 }
 
 /**

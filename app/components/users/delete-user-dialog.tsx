@@ -1,8 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useCallback } from 'react';
 
 import type { UserActionData } from '@/schema/user-management';
 import { useFetcher } from 'react-router';
-import { toast } from 'sonner';
 
 import type { UserListRow } from '@/lib/users.server';
 
@@ -16,6 +15,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { useUserActionFeedback } from '@/components/users/use-user-action-feedback';
 
 import { Loader2, Trash2 } from 'lucide-react';
 
@@ -35,24 +35,18 @@ export function DeleteUserDialog({
   onDeleted,
 }: DeleteUserDialogProps) {
   const fetcher = useFetcher<UserActionData>();
-  const prevStateRef = useRef(fetcher.state);
   const isSubmitting = fetcher.state !== 'idle';
+  const handleSuccess = useCallback(() => {
+    onOpenChange(false);
+    onDeleted?.();
+  }, [onOpenChange, onDeleted]);
 
-  useEffect(() => {
-    const prevState = prevStateRef.current;
-    prevStateRef.current = fetcher.state;
-
-    if (prevState !== 'idle' && fetcher.state === 'idle' && fetcher.data) {
-      if (fetcher.data.intent !== 'delete') return;
-      if (fetcher.data.ok) {
-        toast.success(fetcher.data.message);
-        onOpenChange(false);
-        onDeleted?.();
-      } else {
-        toast.error('Gagal menghapus pengguna.', { description: fetcher.data.error });
-      }
-    }
-  }, [fetcher.state, fetcher.data, onOpenChange, onDeleted]);
+  useUserActionFeedback({
+    fetcher,
+    intent: 'delete',
+    errorTitle: 'Gagal menghapus pengguna.',
+    onSuccess: handleSuccess,
+  });
 
   function handleConfirm() {
     if (!user) return;

@@ -35,7 +35,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 import { CONTACT_INFO } from '@/constants/home';
-import { DEPARTMENT_LABELS, EMPLOYEE_TYPE_LABELS, USER_ROLE_LABELS } from '@/constants/users';
+import {
+  DEPARTMENT_LABELS,
+  EMPLOYEE_TYPE_LABELS,
+  UNASSIGNED_DEPARTMENT_LABEL,
+  USER_ROLE_LABELS,
+} from '@/constants/users';
 
 import {
   BadgeCheck,
@@ -242,7 +247,7 @@ export function ProfileDialog({
   const employeeTypeLabel = EMPLOYEE_TYPE_LABELS[currentUser.employeeType];
   const departmentLabel = currentUser.department
     ? DEPARTMENT_LABELS[currentUser.department]
-    : 'Lintas Bagian / Sekretariat';
+    : UNASSIGNED_DEPARTMENT_LABEL;
 
   function handleCopyEmail() {
     if (!currentUser.email) return;
