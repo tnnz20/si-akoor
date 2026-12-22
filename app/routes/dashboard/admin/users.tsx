@@ -23,11 +23,10 @@ import type { Route } from './+types/users';
 
 export const middleware: Route.MiddlewareFunction[] = [requireRoleMiddleware(['admin'])];
 
-export async function loader({ request, context }: Route.LoaderArgs) {
+export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const parsedQuery = parseUserListQuery(url.searchParams);
   const result = await listUsers(parsedQuery);
-  const currentUser = context.get(authUserContext);
 
   return {
     ...result,
@@ -35,7 +34,6 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       ...parsedQuery,
       page: result.page,
     },
-    currentUserId: currentUser.id,
   };
 }
 
@@ -65,7 +63,7 @@ type DialogTarget = {
 const panel = 'min-w-0 rounded-3xl border border-rule bg-paper-card p-5 shadow-sm';
 
 export default function AdminUsers({ loaderData }: Route.ComponentProps) {
-  const { items, totalFiltered, totalPages, summary, query, currentUserId } = loaderData;
+  const { items, totalFiltered, totalPages, summary, query } = loaderData;
   const [createOpen, setCreateOpen] = useState(false);
   const [dialogTarget, setDialogTarget] = useState<DialogTarget>(null);
   const openRafRef = useRef<number | undefined>(undefined);
@@ -170,7 +168,6 @@ export default function AdminUsers({ loaderData }: Route.ComponentProps) {
           totalFiltered={totalFiltered}
           totalPages={totalPages}
           query={query}
-          currentUserId={currentUserId}
           onEdit={(user) => openActionDialog('edit', user)}
           onResetPassword={(user) => openActionDialog('reset-password', user)}
           onToggleStatus={(user) => openActionDialog('toggle-status', user)}

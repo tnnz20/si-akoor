@@ -57,7 +57,7 @@ export function ToggleUserStatusDialog({
     <AlertDialog open={open} onOpenChange={(next) => !isSubmitting && onOpenChange(next)}>
       <AlertDialogContent className="border-rule bg-paper-card w-11/12 rounded-3xl p-6 shadow-2xl sm:w-full sm:max-w-md">
         <AlertDialogHeader>
-          <AlertDialogTitle className="flex items-center gap-2 text-lg font-extrabold text-stone-900">
+          <AlertDialogTitle className="flex items-center gap-2 text-lg font-extrabold text-neutral-900">
             {willActivate ? (
               <UserCheck aria-hidden="true" className="size-5 text-emerald-700" />
             ) : (
@@ -65,17 +65,17 @@ export function ToggleUserStatusDialog({
             )}
             {willActivate ? 'Aktifkan Akun Pengguna' : 'Nonaktifkan Akun Pengguna'}
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-xs text-stone-600 sm:text-sm">
+          <AlertDialogDescription className="text-muted-foreground text-xs sm:text-sm">
             {user ? (
               willActivate ? (
                 <>
-                  Akun <strong className="text-stone-900">{user.fullName}</strong> (
+                  Akun <strong className="text-neutral-900">{user.fullName}</strong> (
                   <span>@{user.username}</span>) akan diaktifkan kembali sehingga dapat masuk ke
                   portal Si Akoor.
                 </>
               ) : (
                 <>
-                  Akun <strong className="text-stone-900">{user.fullName}</strong> (
+                  Akun <strong className="text-neutral-900">{user.fullName}</strong> (
                   <span>@{user.username}</span>) akan dinonaktifkan. Seluruh sesi aktif pengguna ini
                   akan diakhiri dan akses login akan ditolak hingga diaktifkan kembali.
                 </>
@@ -86,7 +86,7 @@ export function ToggleUserStatusDialog({
         <AlertDialogFooter className="mt-4">
           <AlertDialogCancel
             disabled={isSubmitting}
-            className="border-cream-border bg-cream-surface hover:bg-cream-hover rounded-xl text-xs font-semibold text-stone-900 sm:text-sm"
+            className="border-rule bg-paper-card rounded-xl text-xs font-semibold text-neutral-900 hover:bg-neutral-100 sm:text-sm"
           >
             Batal
           </AlertDialogCancel>

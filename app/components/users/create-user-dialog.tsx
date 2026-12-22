@@ -173,7 +173,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <Label htmlFor="create-fullName" className="text-xs font-bold text-stone-800">
+            <Label htmlFor="create-fullName" className="text-xs font-bold text-neutral-800">
               Nama Lengkap <span className="text-rose-500">*</span>
             </Label>
             <Input
@@ -184,7 +184,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
               placeholder="Contoh: Dr. Ahmad Fauzi, M.Si"
               aria-invalid={Boolean(fullNameError)}
               aria-describedby={fullNameError ? 'create-fullName-error' : undefined}
-              className={`border-cream-border bg-paper mt-1.5 h-10 rounded-xl text-sm ${fullNameError ? inputErrorClass : ''}`}
+              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${fullNameError ? inputErrorClass : ''}`}
             />
             {fullNameError ? (
               <p id="create-fullName-error" className={fieldErrorClass}>
@@ -194,7 +194,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
           </div>
 
           <div>
-            <Label htmlFor="create-username" className="text-xs font-bold text-stone-800">
+            <Label htmlFor="create-username" className="text-xs font-bold text-neutral-800">
               Username <span className="text-rose-500">*</span>
             </Label>
             <Input
@@ -206,7 +206,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
               autoComplete="off"
               aria-invalid={Boolean(usernameError)}
               aria-describedby={usernameError ? 'create-username-error' : undefined}
-              className={`border-cream-border bg-paper mt-1.5 h-10 rounded-xl text-sm ${usernameError ? inputErrorClass : ''}`}
+              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${usernameError ? inputErrorClass : ''}`}
             />
             {usernameError ? (
               <p id="create-username-error" className={fieldErrorClass}>
@@ -216,7 +216,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
           </div>
 
           <div>
-            <Label htmlFor="create-nip" className="text-xs font-bold text-stone-800">
+            <Label htmlFor="create-nip" className="text-xs font-bold text-neutral-800">
               NIP (18 digit)
             </Label>
             <Input
@@ -229,7 +229,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
               placeholder="Opsional untuk Non-ASN"
               aria-invalid={Boolean(nipError)}
               aria-describedby={nipError ? 'create-nip-error' : undefined}
-              className={`border-cream-border bg-paper mt-1.5 h-10 rounded-xl text-sm tabular-nums ${nipError ? inputErrorClass : ''}`}
+              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm tabular-nums ${nipError ? inputErrorClass : ''}`}
             />
             {nipError ? (
               <p id="create-nip-error" className={fieldErrorClass}>
@@ -239,7 +239,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
           </div>
 
           <div>
-            <Label htmlFor="create-gender" className="text-xs font-bold text-stone-800">
+            <Label htmlFor="create-gender" className="text-xs font-bold text-neutral-800">
               Jenis Kelamin <span className="text-rose-500">*</span>
             </Label>
             <Select value={values.gender} onValueChange={(value) => updateField('gender', value)}>
@@ -247,7 +247,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
                 id="create-gender"
                 aria-invalid={Boolean(genderError)}
                 aria-describedby={genderError ? 'create-gender-error' : undefined}
-                className="border-cream-border bg-paper mt-1.5 h-10 rounded-xl text-sm"
+                className="border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm"
               >
                 <SelectValue placeholder="Pilih jenis kelamin" />
               </SelectTrigger>
@@ -267,7 +267,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
           </div>
 
           <div>
-            <Label htmlFor="create-employeeType" className="text-xs font-bold text-stone-800">
+            <Label htmlFor="create-employeeType" className="text-xs font-bold text-neutral-800">
               Status Kepegawaian <span className="text-rose-500">*</span>
             </Label>
             <Select
@@ -278,7 +278,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
                 id="create-employeeType"
                 aria-invalid={Boolean(employeeTypeError)}
                 aria-describedby={employeeTypeError ? 'create-employeeType-error' : undefined}
-                className="border-cream-border bg-paper mt-1.5 h-10 rounded-xl text-sm"
+                className="border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm"
               >
                 <SelectValue placeholder="Pilih status" />
               </SelectTrigger>
@@ -298,7 +298,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
           </div>
 
           <div className="sm:col-span-2">
-            <Label htmlFor="create-department" className="text-xs font-bold text-stone-800">
+            <Label htmlFor="create-department" className="text-xs font-bold text-neutral-800">
               Bagian / Unit Kerja
             </Label>
             <Select
@@ -309,7 +309,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
                 id="create-department"
                 aria-invalid={Boolean(departmentError)}
                 aria-describedby={departmentError ? 'create-department-error' : undefined}
-                className="border-cream-border bg-paper mt-1.5 h-10 rounded-xl text-sm"
+                className="border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm"
               >
                 <SelectValue placeholder="Pilih bagian" />
               </SelectTrigger>
@@ -332,7 +332,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
           </div>
 
           <div className="sm:col-span-2">
-            <Label htmlFor="create-position" className="text-xs font-bold text-stone-800">
+            <Label htmlFor="create-position" className="text-xs font-bold text-neutral-800">
               Jabatan
             </Label>
             <Input
@@ -343,7 +343,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
               placeholder="Contoh: Analis Kebijakan Ahli Muda"
               aria-invalid={Boolean(positionError)}
               aria-describedby={positionError ? 'create-position-error' : undefined}
-              className={`border-cream-border bg-paper mt-1.5 h-10 rounded-xl text-sm ${positionError ? inputErrorClass : ''}`}
+              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${positionError ? inputErrorClass : ''}`}
             />
             {positionError ? (
               <p id="create-position-error" className={fieldErrorClass}>
@@ -353,7 +353,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
           </div>
 
           <div>
-            <Label htmlFor="create-email" className="text-xs font-bold text-stone-800">
+            <Label htmlFor="create-email" className="text-xs font-bold text-neutral-800">
               Email Dinas
             </Label>
             <Input
@@ -365,7 +365,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
               placeholder="nama@tapinkab.go.id"
               aria-invalid={Boolean(emailError)}
               aria-describedby={emailError ? 'create-email-error' : undefined}
-              className={`border-cream-border bg-paper mt-1.5 h-10 rounded-xl text-sm ${emailError ? inputErrorClass : ''}`}
+              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${emailError ? inputErrorClass : ''}`}
             />
             {emailError ? (
               <p id="create-email-error" className={fieldErrorClass}>
@@ -375,7 +375,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
           </div>
 
           <div>
-            <Label htmlFor="create-phone" className="text-xs font-bold text-stone-800">
+            <Label htmlFor="create-phone" className="text-xs font-bold text-neutral-800">
               Nomor Telepon
             </Label>
             <Input
@@ -387,7 +387,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
               placeholder="0812xxxxxxxx"
               aria-invalid={Boolean(phoneError)}
               aria-describedby={phoneError ? 'create-phone-error' : undefined}
-              className={`border-cream-border bg-paper mt-1.5 h-10 rounded-xl text-sm ${phoneError ? inputErrorClass : ''}`}
+              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${phoneError ? inputErrorClass : ''}`}
             />
             {phoneError ? (
               <p id="create-phone-error" className={fieldErrorClass}>
@@ -398,13 +398,13 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
         </div>
       </div>
 
-      <DialogFooter className="border-cream-border bg-paper/70 shrink-0 gap-2 border-t px-6 py-3.5 sm:space-x-0">
+      <DialogFooter className="border-rule bg-paper/70 shrink-0 gap-2 border-t px-6 py-3.5 sm:space-x-0">
         <Button
           type="button"
           variant="outline"
           disabled={isSubmitting}
           onClick={onClose}
-          className="border-cream-border bg-cream-surface hover:bg-cream-hover rounded-xl text-xs font-semibold"
+          className="border-rule bg-paper-card rounded-xl text-xs font-semibold hover:bg-neutral-100"
         >
           Batal
         </Button>
@@ -447,7 +447,7 @@ export function CreateUserDialog({
             <UserPlus aria-hidden="true" className="size-4 text-amber-600" />
             Tambah Pengguna Baru
           </DialogTitle>
-          <DialogDescription className="text-xs text-stone-600">
+          <DialogDescription className="text-muted-foreground text-xs">
             Akun baru otomatis menggunakan kata sandi bawaan dari konfigurasi server.
           </DialogDescription>
         </DialogHeader>

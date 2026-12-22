@@ -21,7 +21,7 @@ import {
   toggleUserStatusSchema,
   userIdActionSchema,
 } from '@/schema/user-management';
-import { and, asc, count, desc, eq, gt, isNull, or, sql } from 'drizzle-orm';
+import { type SQL, and, asc, count, desc, eq, gt, isNull, or, sql } from 'drizzle-orm';
 import crypto from 'node:crypto';
 
 import { hashPassword } from '@/lib/password.server';
@@ -189,14 +189,13 @@ async function generateUniqueSlug(tx: DbTransaction, fullName: string): Promise<
   return `${baseSlug}-${Date.now()}`;
 }
 
-async function countActiveAdminsLocked(tx: DbTransaction): Promise<number> {
-  const activeAdmins = await tx
-    .select({ id: users.id })
-    .from(users)
-    .where(and(eq(users.role, 'admin'), eq(users.isActive, true), isNull(users.deletedAt)))
-    .for('update');
-
-  return activeAdmins.length;
+function activeEmployeeWhere(...conditions: (SQL | undefined)[]) {
+  return and(
+    eq(users.role, 'employee'),
+    isNull(users.deletedAt),
+    isNull(userProfiles.deletedAt),
+    ...conditions
+  );
 }
 
 /**
@@ -204,12 +203,8 @@ async function countActiveAdminsLocked(tx: DbTransaction): Promise<number> {
  * and search over fullName and NIP only.
  */
 export async function listUsers(query: UserListQuery): Promise<UserListResult> {
-  const baseActive = and(
-    eq(users.role, 'employee'),
-    isNull(users.deletedAt),
-    isNull(userProfiles.deletedAt)
-  );
-  const filterConditions = [baseActive];
+  const baseActive = activeEmployeeWhere();
+  const filterConditions: (SQL | undefined)[] = [baseActive];
 
   if (query.q.length > 0) {
     const pattern = `%${escapeLikePattern(query.q)}%`;
@@ -298,7 +293,7 @@ export async function listUsers(query: UserListQuery): Promise<UserListResult> {
 }
 
 /**
- * Resolves the active user ID matching a profile slug for route-level action verification.
+ * Resolves the active employee user ID matching a profile slug for route-level action verification.
  */
 export async function getUserIdBySlug(slug: string): Promise<string | null> {
   const normalizedSlug = slug.trim().toLowerCase();
@@ -308,20 +303,14 @@ export async function getUserIdBySlug(slug: string): Promise<string | null> {
     .select({ id: users.id })
     .from(users)
     .innerJoin(userProfiles, eq(userProfiles.userId, users.id))
-    .where(
-      and(
-        sql`lower(${userProfiles.slug}) = ${normalizedSlug}`,
-        isNull(users.deletedAt),
-        isNull(userProfiles.deletedAt)
-      )
-    )
+    .where(activeEmployeeWhere(sql`lower(${userProfiles.slug}) = ${normalizedSlug}`))
     .limit(1);
 
   return row?.id ?? null;
 }
 
 /**
- * Fetches full profile metadata and active sessions for a non-deleted user by slug.
+ * Fetches full profile metadata and active sessions for a non-deleted employee user by slug.
  */
 export async function getUserDetailBySlug(slug: string): Promise<UserDetail | null> {
   const normalizedSlug = slug.trim().toLowerCase();
@@ -349,13 +338,7 @@ export async function getUserDetailBySlug(slug: string): Promise<UserDetail | nu
     })
     .from(users)
     .innerJoin(userProfiles, eq(userProfiles.userId, users.id))
-    .where(
-      and(
-        sql`lower(${userProfiles.slug}) = ${normalizedSlug}`,
-        isNull(users.deletedAt),
-        isNull(userProfiles.deletedAt)
-      )
-    )
+    .where(activeEmployeeWhere(sql`lower(${userProfiles.slug}) = ${normalizedSlug}`))
     .limit(1);
 
   if (!row) return null;
@@ -475,7 +458,8 @@ export async function createUser(input: CreateUserInput): Promise<UserMutationRe
 }
 
 /**
- * Updates only the 4 admin-editable employment fields (NIP, employeeType, department, position).
+ * Updates only the 4 admin-editable employment fields (NIP, employeeType, department, position)
+ * for a non-deleted employee account.
  */
 export async function updateUserEmployment(input: EditUserInput): Promise<UserMutationResult> {
   try {
@@ -484,9 +468,7 @@ export async function updateUserEmployment(input: EditUserInput): Promise<UserMu
         .select({ id: users.id, fullName: userProfiles.fullName })
         .from(users)
         .innerJoin(userProfiles, eq(userProfiles.userId, users.id))
-        .where(
-          and(eq(users.id, input.userId), isNull(users.deletedAt), isNull(userProfiles.deletedAt))
-        )
+        .where(activeEmployeeWhere(eq(users.id, input.userId)))
         .limit(1);
 
       if (!existing) return null;
@@ -529,7 +511,7 @@ export async function updateUserEmployment(input: EditUserInput): Promise<UserMu
 }
 
 /**
- * Resets a user's password to DEFAULT_USER_PASSWORD and revokes all of their active sessions.
+ * Resets a non-deleted employee's password to DEFAULT_USER_PASSWORD and revokes all active sessions.
  */
 export async function resetUserPassword(
   userId: string,
@@ -565,7 +547,7 @@ export async function resetUserPassword(
       .select({ id: users.id, fullName: userProfiles.fullName })
       .from(users)
       .innerJoin(userProfiles, eq(userProfiles.userId, users.id))
-      .where(and(eq(users.id, userId), isNull(users.deletedAt), isNull(userProfiles.deletedAt)))
+      .where(activeEmployeeWhere(eq(users.id, userId)))
       .limit(1);
 
     if (!existing) return null;
@@ -573,7 +555,7 @@ export async function resetUserPassword(
     await tx
       .update(users)
       .set({ passwordHash, updatedAt: now })
-      .where(and(eq(users.id, userId), isNull(users.deletedAt)));
+      .where(and(eq(users.id, userId), eq(users.role, 'employee'), isNull(users.deletedAt)));
 
     await revokeAllUserSessions(userId, now, tx);
     return existing;
@@ -590,7 +572,7 @@ export async function resetUserPassword(
 }
 
 /**
- * Toggles a user's active status with self-lockout and last-admin protections.
+ * Toggles a non-deleted employee's active status with self-lockout protection.
  * Revokes all active sessions when deactivating an account.
  */
 export async function setUserActiveStatus(
@@ -607,64 +589,48 @@ export async function setUserActiveStatus(
   }
 
   const now = Date.now();
-  const outcome = await db.transaction(async (tx) => {
+  const target = await db.transaction(async (tx) => {
     const [existing] = await tx
       .select({
         id: users.id,
-        role: users.role,
-        isActive: users.isActive,
         fullName: userProfiles.fullName,
       })
       .from(users)
       .innerJoin(userProfiles, eq(userProfiles.userId, users.id))
-      .where(and(eq(users.id, userId), isNull(users.deletedAt), isNull(userProfiles.deletedAt)))
+      .where(activeEmployeeWhere(eq(users.id, userId)))
       .limit(1);
 
     if (!existing) {
-      return { kind: 'not_found' as const };
-    }
-
-    if (!isActive && existing.role === 'admin' && existing.isActive) {
-      const adminCount = await countActiveAdminsLocked(tx);
-      if (adminCount <= 1) {
-        return { kind: 'last_admin' as const };
-      }
+      return null;
     }
 
     await tx
       .update(users)
       .set({ isActive, updatedAt: now })
-      .where(and(eq(users.id, userId), isNull(users.deletedAt)));
+      .where(and(eq(users.id, userId), eq(users.role, 'employee'), isNull(users.deletedAt)));
 
     if (!isActive) {
       await revokeAllUserSessions(userId, now, tx);
     }
 
-    return { kind: 'ok' as const, fullName: existing.fullName };
+    return existing;
   });
 
-  if (outcome.kind === 'not_found') {
+  if (!target) {
     return { ok: false, status: 404, error: 'Pengguna tidak ditemukan atau telah dihapus.' };
-  }
-  if (outcome.kind === 'last_admin') {
-    return {
-      ok: false,
-      status: 400,
-      error: 'Tidak dapat menonaktifkan satu-satunya administrator aktif.',
-    };
   }
 
   return {
     ok: true,
     message: isActive
-      ? `Akun ${outcome.fullName} berhasil diaktifkan kembali.`
-      : `Akun ${outcome.fullName} telah dinonaktifkan dan seluruh sesi aktif diakhiri.`,
+      ? `Akun ${target.fullName} berhasil diaktifkan kembali.`
+      : `Akun ${target.fullName} telah dinonaktifkan dan seluruh sesi aktif diakhiri.`,
   };
 }
 
 /**
- * Soft-deletes a user and their profile while revoking all active sessions.
- * Prevents self-deletion and deleting the last active administrator.
+ * Soft-deletes a non-deleted employee and their profile while revoking all active sessions.
+ * Keeps a self-deletion guard as defense-in-depth.
  */
 export async function softDeleteUser(
   userId: string,
@@ -679,34 +645,25 @@ export async function softDeleteUser(
   }
 
   const now = Date.now();
-  const outcome = await db.transaction(async (tx) => {
+  const target = await db.transaction(async (tx) => {
     const [existing] = await tx
       .select({
         id: users.id,
-        role: users.role,
-        isActive: users.isActive,
         fullName: userProfiles.fullName,
       })
       .from(users)
       .innerJoin(userProfiles, eq(userProfiles.userId, users.id))
-      .where(and(eq(users.id, userId), isNull(users.deletedAt), isNull(userProfiles.deletedAt)))
+      .where(activeEmployeeWhere(eq(users.id, userId)))
       .limit(1);
 
     if (!existing) {
-      return { kind: 'not_found' as const };
-    }
-
-    if (existing.role === 'admin' && existing.isActive) {
-      const adminCount = await countActiveAdminsLocked(tx);
-      if (adminCount <= 1) {
-        return { kind: 'last_admin' as const };
-      }
+      return null;
     }
 
     await tx
       .update(users)
       .set({ isActive: false, deletedAt: now, updatedAt: now })
-      .where(and(eq(users.id, userId), isNull(users.deletedAt)));
+      .where(and(eq(users.id, userId), eq(users.role, 'employee'), isNull(users.deletedAt)));
 
     await tx
       .update(userProfiles)
@@ -715,23 +672,16 @@ export async function softDeleteUser(
 
     await revokeAllUserSessions(userId, now, tx);
 
-    return { kind: 'ok' as const, fullName: existing.fullName };
+    return existing;
   });
 
-  if (outcome.kind === 'not_found') {
+  if (!target) {
     return { ok: false, status: 404, error: 'Pengguna tidak ditemukan atau telah dihapus.' };
-  }
-  if (outcome.kind === 'last_admin') {
-    return {
-      ok: false,
-      status: 400,
-      error: 'Tidak dapat menghapus satu-satunya administrator aktif.',
-    };
   }
 
   return {
     ok: true,
-    message: `Pengguna ${outcome.fullName} berhasil dihapus.`,
+    message: `Pengguna ${target.fullName} berhasil dihapus.`,
   };
 }
 

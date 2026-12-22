@@ -72,7 +72,7 @@ const DEPARTMENT_BADGE_CLASS: Record<Department, string> = {
 const EMPLOYEE_TYPE_BADGE_CLASS: Record<EmployeeType, string> = {
   pns: 'border-transparent bg-emerald-100 text-emerald-900',
   pppk: 'border-transparent bg-sky-100 text-sky-900',
-  non_asn: 'border-transparent bg-cream-sand text-stone-800',
+  non_asn: 'border-transparent bg-neutral-100 text-neutral-800',
 };
 
 interface UserTableProps {
@@ -80,7 +80,6 @@ interface UserTableProps {
   totalFiltered: number;
   totalPages: number;
   query: UserListQuery;
-  currentUserId: string;
   onEdit: (user: UserListRow) => void;
   onResetPassword: (user: UserListRow) => void;
   onToggleStatus: (user: UserListRow) => void;
@@ -92,7 +91,6 @@ export function UserTable({
   totalFiltered,
   totalPages,
   query,
-  currentUserId,
   onEdit,
   onResetPassword,
   onToggleStatus,
@@ -265,150 +263,141 @@ export function UserTable({
           <TableBody>
             {items.length === 0 ? (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={6} className="py-12 text-center text-sm text-stone-600">
+                <TableCell colSpan={6} className="text-muted-foreground py-12 text-center text-sm">
                   {hasActiveFilters
                     ? 'Tidak ada pengguna yang cocok dengan pencarian atau filter saat ini.'
                     : 'Belum ada data pengguna. Klik "Tambah Pengguna" untuk menambahkan akun baru.'}
                 </TableCell>
               </TableRow>
             ) : (
-              items.map((user) => {
-                const isSelf = user.id === currentUserId;
-                return (
-                  <TableRow key={user.id}>
-                    <th scope="row" className="px-4 py-4 pr-2.5 text-left align-middle font-normal">
-                      <div className="flex items-center gap-3">
-                        <span
-                          aria-hidden="true"
-                          className="grid size-10 shrink-0 place-items-center rounded-xl bg-neutral-900 text-xs font-extrabold text-white"
+              items.map((user) => (
+                <TableRow key={user.id}>
+                  <th scope="row" className="py-4 pr-2.5 pl-4 text-left align-middle font-normal">
+                    <div className="flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="grid size-10 shrink-0 place-items-center rounded-xl bg-neutral-900 text-xs font-extrabold text-white"
+                      >
+                        {getInitials(user.fullName)}
+                      </span>
+                      <div className="min-w-0">
+                        <Link
+                          to={`/dashboard/users/${user.slug}`}
+                          className="block max-w-44 truncate text-sm font-bold text-neutral-900 hover:underline 2xl:max-w-56"
                         >
-                          {getInitials(user.fullName)}
+                          {user.fullName}
+                        </Link>
+                        <span className="text-muted-foreground block truncate text-xs">
+                          @{user.username}
                         </span>
-                        <div className="min-w-0">
-                          <Link
-                            to={`/dashboard/users/${user.slug}`}
-                            className="block max-w-44 truncate text-sm font-bold text-neutral-900 hover:underline 2xl:max-w-56"
-                          >
-                            {user.fullName}
-                          </Link>
-                          <span className="text-muted-foreground block truncate text-xs">
-                            @{user.username}
-                          </span>
-                        </div>
                       </div>
-                    </th>
+                    </div>
+                  </th>
 
-                    <TableCell className="px-2.5 py-4 text-sm font-medium text-stone-800 tabular-nums">
-                      {user.nip ?? '-'}
-                    </TableCell>
+                  <TableCell className="px-2.5 py-4 text-sm font-medium text-neutral-800 tabular-nums">
+                    {user.nip ?? '-'}
+                  </TableCell>
 
-                    <TableCell className="px-2.5 py-4">
+                  <TableCell className="px-2.5 py-4">
+                    <Badge
+                      className={`px-2.5 py-1 text-xs ${EMPLOYEE_TYPE_BADGE_CLASS[user.employeeType]}`}
+                    >
+                      {EMPLOYEE_TYPE_LABELS[user.employeeType]}
+                    </Badge>
+                  </TableCell>
+
+                  <TableCell className="px-2.5 py-4 whitespace-normal">
+                    {user.department ? (
                       <Badge
-                        className={`px-2.5 py-1 text-xs ${EMPLOYEE_TYPE_BADGE_CLASS[user.employeeType]}`}
+                        className={`px-2.5 py-1 text-left text-xs leading-snug ${DEPARTMENT_BADGE_CLASS[user.department]}`}
                       >
-                        {EMPLOYEE_TYPE_LABELS[user.employeeType]}
+                        {DEPARTMENT_LABELS[user.department]}
                       </Badge>
-                    </TableCell>
+                    ) : (
+                      <span className="text-muted-foreground block text-sm leading-snug font-medium">
+                        {UNASSIGNED_DEPARTMENT_LABEL}
+                      </span>
+                    )}
+                  </TableCell>
 
-                    <TableCell className="px-2.5 py-4 whitespace-normal">
-                      {user.department ? (
-                        <Badge
-                          className={`px-2.5 py-1 text-left text-xs leading-snug ${DEPARTMENT_BADGE_CLASS[user.department]}`}
+                  <TableCell className="px-2.5 py-4">
+                    <Badge
+                      className={
+                        user.isActive
+                          ? 'border-transparent bg-emerald-100 px-2.5 py-1 text-xs text-emerald-900'
+                          : 'border-transparent bg-rose-100 px-2.5 py-1 text-xs text-rose-800'
+                      }
+                    >
+                      {user.isActive ? 'Aktif' : 'Nonaktif'}
+                    </Badge>
+                  </TableCell>
+
+                  <TableCell className="py-4 pr-4 pl-2.5 text-right">
+                    <DropdownMenu modal={false}>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          aria-label={`Aksi untuk ${user.fullName}`}
+                          className="border-rule bg-paper-card size-9 rounded-lg text-neutral-800 hover:bg-neutral-100"
                         >
-                          {DEPARTMENT_LABELS[user.department]}
-                        </Badge>
-                      ) : (
-                        <span className="text-muted-foreground block text-sm leading-snug font-medium">
-                          {UNASSIGNED_DEPARTMENT_LABEL}
-                        </span>
-                      )}
-                    </TableCell>
-
-                    <TableCell className="px-2.5 py-4">
-                      <Badge
-                        className={
-                          user.isActive
-                            ? 'border-transparent bg-emerald-100 px-2.5 py-1 text-xs text-emerald-900'
-                            : 'border-transparent bg-rose-100 px-2.5 py-1 text-xs text-rose-800'
-                        }
+                          <MoreHorizontal aria-hidden="true" className="size-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="end"
+                        className="border-rule bg-paper-card w-48 rounded-xl p-1 shadow-lg"
                       >
-                        {user.isActive ? 'Aktif' : 'Nonaktif'}
-                      </Badge>
-                    </TableCell>
-
-                    <TableCell className="py-4 pr-4 pl-2.5 text-right">
-                      <DropdownMenu modal={false}>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="icon"
-                            aria-label={`Aksi untuk ${user.fullName}`}
-                            className="border-rule bg-paper-card size-9 rounded-lg text-neutral-800 hover:bg-neutral-100"
-                          >
-                            <MoreHorizontal aria-hidden="true" className="size-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                          align="end"
-                          className="border-rule bg-paper-card w-48 rounded-xl p-1 shadow-lg"
+                        <DropdownMenuItem asChild className="rounded-lg focus:bg-neutral-100">
+                          <Link to={`/dashboard/users/${user.slug}`}>
+                            <Eye aria-hidden="true" className="size-3.5 text-neutral-600" />
+                            Lihat Detail
+                          </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={() => onEdit(user)}
+                          className="rounded-lg focus:bg-neutral-100"
                         >
-                          <DropdownMenuItem asChild className="focus:bg-cream-hover rounded-lg">
-                            <Link to={`/dashboard/users/${user.slug}`}>
-                              <Eye aria-hidden="true" className="size-3.5 text-stone-600" />
-                              Lihat Detail
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onSelect={() => onEdit(user)}
-                            className="focus:bg-cream-hover rounded-lg"
-                          >
-                            <Pencil aria-hidden="true" className="size-3.5 text-stone-600" />
-                            Edit Pengguna
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            disabled={isSelf}
-                            onSelect={() => onResetPassword(user)}
-                            className="focus:bg-cream-hover rounded-lg"
-                          >
-                            <KeyRound aria-hidden="true" className="size-3.5 text-amber-600" />
-                            Reset Password
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            disabled={isSelf && user.isActive}
-                            onSelect={() => onToggleStatus(user)}
-                            className="focus:bg-cream-hover rounded-lg"
-                          >
-                            {user.isActive ? (
-                              <>
-                                <UserX aria-hidden="true" className="size-3.5 text-amber-600" />
-                                Nonaktifkan Akun
-                              </>
-                            ) : (
-                              <>
-                                <UserCheck
-                                  aria-hidden="true"
-                                  className="size-3.5 text-emerald-700"
-                                />
-                                Aktifkan Akun
-                              </>
-                            )}
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator className="bg-cream-border" />
-                          <DropdownMenuItem
-                            disabled={isSelf}
-                            onSelect={() => onDelete(user)}
-                            className="rounded-lg font-semibold text-rose-700 focus:bg-rose-50 focus:text-rose-700"
-                          >
-                            <Trash2 aria-hidden="true" className="size-3.5" />
-                            Hapus Pengguna
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                );
-              })
+                          <Pencil aria-hidden="true" className="size-3.5 text-neutral-600" />
+                          Edit Pengguna
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={() => onResetPassword(user)}
+                          className="rounded-lg focus:bg-neutral-100"
+                        >
+                          <KeyRound aria-hidden="true" className="size-3.5 text-amber-600" />
+                          Reset Password
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={() => onToggleStatus(user)}
+                          className="rounded-lg focus:bg-neutral-100"
+                        >
+                          {user.isActive ? (
+                            <>
+                              <UserX aria-hidden="true" className="size-3.5 text-amber-600" />
+                              Nonaktifkan Akun
+                            </>
+                          ) : (
+                            <>
+                              <UserCheck aria-hidden="true" className="size-3.5 text-emerald-700" />
+                              Aktifkan Akun
+                            </>
+                          )}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator className="bg-rule" />
+                        <DropdownMenuItem
+                          onSelect={() => onDelete(user)}
+                          className="rounded-lg font-semibold text-rose-700 focus:bg-rose-50 focus:text-rose-700"
+                        >
+                          <Trash2 aria-hidden="true" className="size-3.5" />
+                          Hapus Pengguna
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))
             )}
           </TableBody>
         </Table>
@@ -420,9 +409,9 @@ export function UserTable({
             'Menampilkan 0 pengguna'
           ) : (
             <>
-              Menampilkan <strong className="text-stone-900">{startIndex}</strong>–
-              <strong className="text-stone-900">{endIndex}</strong> dari{' '}
-              <strong className="text-stone-900">{totalFiltered}</strong> pengguna
+              Menampilkan <strong className="text-neutral-900">{startIndex}</strong>–
+              <strong className="text-neutral-900">{endIndex}</strong> dari{' '}
+              <strong className="text-neutral-900">{totalFiltered}</strong> pengguna
             </>
           )}
         </p>

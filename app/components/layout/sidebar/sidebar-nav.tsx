@@ -71,7 +71,7 @@ export function SidebarNavContent({
   return (
     <div className="flex-1 space-y-6 overflow-y-auto p-4">
       <nav aria-label="Menu Utama" className="space-y-1">
-        <p className="text-2xs mb-2 px-3 font-bold tracking-wider text-stone-500 uppercase">
+        <p className="text-2xs text-ink-muted mb-2 px-3 font-bold tracking-wider uppercase">
           Menu Utama
         </p>
         {visibleItems.map(({ href, label, icon: Icon, badge, end }) => (
@@ -96,7 +96,7 @@ export function SidebarNavContent({
         <div role="group" aria-labelledby="dashboard-unit-filter" className="space-y-1">
           <p
             id="dashboard-unit-filter"
-            className="text-2xs mb-2 px-3 font-bold tracking-wider text-stone-500 uppercase"
+            className="text-2xs text-ink-muted mb-2 px-3 font-bold tracking-wider uppercase"
           >
             Filter Unit Kerja
           </p>

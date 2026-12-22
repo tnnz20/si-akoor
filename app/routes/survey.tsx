@@ -32,7 +32,7 @@ export const meta: Route.MetaFunction = () => [
 const SENTIMENT_TONE: Record<number, string> = {
   1: 'border-rose-200 bg-rose-50 text-rose-900',
   2: 'border-amber-200 bg-amber-50 text-amber-900',
-  3: 'border-cream-border bg-cream-sand/70 text-stone-800',
+  3: 'border-rule bg-neutral-100 text-neutral-800',
   4: 'border-emerald-200 bg-emerald-50 text-emerald-900',
   5: 'border-emerald-300 bg-emerald-100/80 text-emerald-950',
 };
@@ -117,10 +117,10 @@ export default function Survey() {
   }
 
   return (
-    <div className="min-w-0 space-y-6 text-stone-900">
+    <div className="min-w-0 space-y-6 text-neutral-900">
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge className="bg-cream-sand border-transparent text-stone-700">
+          <Badge className="border-transparent bg-neutral-100 text-neutral-700">
             Data Demo · Simulasi
           </Badge>
           <Badge className="border-transparent bg-emerald-100 text-emerald-900">
@@ -130,7 +130,7 @@ export default function Survey() {
         <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
           {DASHBOARD_LINKS.survey.label}
         </h1>
-        <p className="text-xs text-stone-600 sm:text-sm">
+        <p className="text-xs text-neutral-600 sm:text-sm">
           Berikan penilaian atas pelaksanaan apel pagi dan koordinasi Sekretariat DPRD Kab. Tapin.
           Ini hanya simulasi. Jawaban tidak dikirim atau disimpan.
         </p>
@@ -150,11 +150,11 @@ export default function Survey() {
                 aria-describedby={ratingError ? 'survey-rating-error' : undefined}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <legend className="text-sm font-bold text-stone-900">
+                  <legend className="text-sm font-bold text-neutral-900">
                     Seberapa puas Anda dengan layanan hari ini?{' '}
                     <span className="text-destructive">*</span>
                   </legend>
-                  <span className="text-xs font-semibold text-stone-500 tabular-nums">
+                  <span className="text-ink-muted text-xs font-semibold tabular-nums">
                     {rating > 0 ? `${rating} / 5 bintang` : 'Wajib dipilih'}
                   </span>
                 </div>
@@ -177,7 +177,7 @@ export default function Survey() {
                             ? 'border-amber-400 bg-amber-50/90 shadow-xs'
                             : isLit
                               ? '-translate-y-0.5 border-amber-300/80 bg-amber-50/50'
-                              : 'border-cream-border bg-paper hover:bg-cream-hover/60 hover:-translate-y-0.5 hover:border-amber-300'
+                              : 'border-rule bg-paper hover:-translate-y-0.5 hover:border-amber-300 hover:bg-neutral-100/70'
                         }`}
                       >
                         <input
@@ -199,15 +199,15 @@ export default function Survey() {
                           className={`peer-focus-visible:outline-ring text-2xl leading-none transition-transform duration-150 peer-focus-visible:rounded peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 sm:text-3xl ${
                             isLit
                               ? 'scale-110 text-amber-500'
-                              : 'text-stone-400 group-hover:text-amber-500'
+                              : 'text-neutral-400 group-hover:text-amber-500'
                           }`}
                         >
                           {isLit ? '★' : '☆'}
                         </span>
-                        <span className="mt-1.5 text-xs font-extrabold text-stone-800 tabular-nums">
+                        <span className="mt-1.5 text-xs font-extrabold text-neutral-800 tabular-nums">
                           {value}
                         </span>
-                        <span className="text-2xs mt-0.5 hidden truncate font-medium text-stone-600 sm:block">
+                        <span className="text-2xs mt-0.5 hidden truncate font-medium text-neutral-600 sm:block">
                           {label}
                         </span>
                         <span className="sr-only">
@@ -222,7 +222,7 @@ export default function Survey() {
                   className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs transition-colors ${
                     displayedOption
                       ? SENTIMENT_TONE[Number(displayedOption.value)]
-                      : 'border-cream-border bg-paper text-stone-600'
+                      : 'border-rule bg-paper text-neutral-600'
                   }`}
                 >
                   <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -254,11 +254,11 @@ export default function Survey() {
                 ) : null}
               </fieldset>
 
-              <div className="border-cream-border space-y-2.5 border-t pt-5">
+              <div className="border-rule space-y-2.5 border-t pt-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p id="survey-aspects-label" className="text-sm font-bold text-stone-900">
+                  <p id="survey-aspects-label" className="text-sm font-bold text-neutral-900">
                     Aspek yang paling berkesan{' '}
-                    <span className="font-normal text-stone-500">(opsional)</span>
+                    <span className="text-ink-muted font-normal">(opsional)</span>
                   </p>
                   {aspects.length > 0 ? (
                     <span className="text-xs font-semibold text-emerald-800 tabular-nums">
@@ -283,7 +283,7 @@ export default function Survey() {
                         className={`focus-visible:outline-ring inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
                           active
                             ? 'border-emerald-700 bg-emerald-700 text-white'
-                            : 'border-cream-border bg-paper hover:bg-cream-hover text-stone-700'
+                            : 'border-rule bg-paper text-neutral-700 hover:bg-neutral-100'
                         }`}
                       >
                         {active ? <Check aria-hidden="true" className="size-3.5" /> : null}
@@ -294,15 +294,15 @@ export default function Survey() {
                 </div>
               </div>
 
-              <div className="border-cream-border space-y-2.5 border-t pt-5">
+              <div className="border-rule space-y-2.5 border-t pt-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5">
                     <MessageSquareText aria-hidden="true" className="size-4 text-emerald-700" />
-                    <label htmlFor="survey-comment" className="text-sm font-bold text-stone-900">
+                    <label htmlFor="survey-comment" className="text-sm font-bold text-neutral-900">
                       Komentar atau saran (opsional)
                     </label>
                   </span>
-                  <span className="text-xs font-medium text-stone-500 tabular-nums">
+                  <span className="text-ink-muted text-xs font-medium tabular-nums">
                     {comment.length}/{MAX_COMMENT_LENGTH}
                   </span>
                 </div>
@@ -322,7 +322,7 @@ export default function Survey() {
                     setComment(event.currentTarget.value);
                     if (commentError) setCommentError('');
                   }}
-                  className="border-cream-border bg-paper focus-visible:outline-ring w-full rounded-xl border p-3.5 text-sm text-stone-900 placeholder:text-stone-500 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 aria-invalid:border-rose-500 aria-invalid:focus-visible:outline-rose-500"
+                  className="border-rule bg-paper focus-visible:outline-ring w-full rounded-xl border p-3.5 text-sm text-neutral-900 placeholder:text-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 aria-invalid:border-rose-500 aria-invalid:focus-visible:outline-rose-500"
                 />
                 {commentError ? (
                   <p
@@ -337,7 +337,7 @@ export default function Survey() {
 
                 {comment.length === 0 ? (
                   <div className="space-y-1.5">
-                    <p className="text-xs font-medium text-stone-500">Atau pilih contoh cepat:</p>
+                    <p className="text-ink-muted text-xs font-medium">Atau pilih contoh cepat:</p>
                     <div className="flex flex-wrap gap-1.5">
                       {SURVEY_QUICK_NOTES.map((note) => (
                         <button
@@ -345,7 +345,7 @@ export default function Survey() {
                           type="button"
                           disabled={sending}
                           onClick={() => setComment(note)}
-                          className="border-cream-border bg-cream-surface hover:bg-cream-hover focus-visible:outline-ring cursor-pointer rounded-lg border px-2.5 py-1 text-left text-xs text-stone-700 transition-colors focus-visible:outline-2"
+                          className="border-rule bg-paper-card focus-visible:outline-ring cursor-pointer rounded-lg border px-2.5 py-1 text-left text-xs text-neutral-700 transition-colors hover:bg-neutral-100 focus-visible:outline-2"
                         >
                           &ldquo;{note}&rdquo;
                         </button>
@@ -355,20 +355,20 @@ export default function Survey() {
                 ) : null}
               </div>
 
-              <div className="border-cream-border flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+              <div className="border-rule flex flex-wrap items-center justify-between gap-3 border-t pt-4">
                 {hasDraft ? (
                   <Button
                     type="button"
                     variant="outline"
                     disabled={sending}
                     onClick={resetForm}
-                    className="border-cream-border rounded-xl whitespace-nowrap"
+                    className="border-rule bg-paper-card rounded-xl whitespace-nowrap hover:bg-neutral-100"
                   >
                     <RotateCcw aria-hidden="true" className="size-4" />
                     Reset
                   </Button>
                 ) : (
-                  <span className="text-xs text-stone-500">
+                  <span className="text-ink-muted text-xs">
                     Pilih minimal rating bintang untuk mengirim.
                   </span>
                 )}
@@ -409,10 +409,10 @@ export default function Survey() {
                   <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-900">
                     Simulasi Selesai
                   </span>
-                  <h2 className="mt-1.5 text-lg font-extrabold tracking-tight text-stone-900">
+                  <h2 className="mt-1.5 text-lg font-extrabold tracking-tight text-neutral-900">
                     Terima kasih telah mengisi survei demo!
                   </h2>
-                  <p className="mt-1 text-xs text-stone-600 sm:text-sm">
+                  <p className="mt-1 text-xs text-neutral-600 sm:text-sm">
                     Masukan Anda telah ditampilkan pada ringkasan di bawah. Jawaban tidak dikirim
                     atau disimpan ke server.
                   </p>
@@ -421,8 +421,8 @@ export default function Survey() {
 
               <div className="border-rule bg-paper space-y-3 rounded-2xl border p-4 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-stone-600">Penilaian Anda</span>
-                  <span className="inline-flex items-center gap-1.5 font-bold text-stone-900">
+                  <span className="font-semibold text-neutral-600">Penilaian Anda</span>
+                  <span className="inline-flex items-center gap-1.5 font-bold text-neutral-900">
                     <span aria-hidden="true" className="text-base tracking-widest text-amber-500">
                       {'★'.repeat(rating)}
                       {'☆'.repeat(5 - rating)}
@@ -432,8 +432,8 @@ export default function Survey() {
                 </div>
 
                 {aspects.length > 0 ? (
-                  <div className="border-cream-border border-t pt-3">
-                    <p className="mb-2 font-semibold text-stone-600">Aspek Dipilih</p>
+                  <div className="border-rule border-t pt-3">
+                    <p className="mb-2 font-semibold text-neutral-600">Aspek Dipilih</p>
                     <div className="flex flex-wrap gap-1.5">
                       {aspects.map((aspect) => (
                         <Badge
@@ -448,9 +448,9 @@ export default function Survey() {
                 ) : null}
 
                 {comment.trim() ? (
-                  <div className="border-cream-border border-t pt-3">
-                    <p className="mb-1 font-semibold text-stone-600">Komentar / Saran</p>
-                    <p className="leading-relaxed whitespace-pre-wrap text-stone-800">
+                  <div className="border-rule border-t pt-3">
+                    <p className="mb-1 font-semibold text-neutral-600">Komentar / Saran</p>
+                    <p className="leading-relaxed whitespace-pre-wrap text-neutral-800">
                       {comment.trim()}
                     </p>
                   </div>

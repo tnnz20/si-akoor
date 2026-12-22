@@ -60,15 +60,15 @@ export function DeleteUserDialog({
     <AlertDialog open={open} onOpenChange={(next) => !isSubmitting && onOpenChange(next)}>
       <AlertDialogContent className="border-rule bg-paper-card w-11/12 rounded-3xl p-6 shadow-2xl sm:w-full sm:max-w-md">
         <AlertDialogHeader>
-          <AlertDialogTitle className="flex items-center gap-2 text-lg font-extrabold text-stone-900">
+          <AlertDialogTitle className="flex items-center gap-2 text-lg font-extrabold text-neutral-900">
             <Trash2 aria-hidden="true" className="size-5 text-rose-600" />
             Hapus Pengguna
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-xs text-stone-600 sm:text-sm">
+          <AlertDialogDescription className="text-muted-foreground text-xs sm:text-sm">
             {user ? (
               <>
                 Apakah Anda yakin ingin menghapus akun{' '}
-                <strong className="text-stone-900">{user.fullName}</strong> (
+                <strong className="text-neutral-900">{user.fullName}</strong> (
                 <span>@{user.username}</span>)? Akun akan dinonaktifkan secara permanen dari daftar
                 aktif dan seluruh sesi login pengguna ini akan diakhiri.
               </>
@@ -78,7 +78,7 @@ export function DeleteUserDialog({
         <AlertDialogFooter className="mt-4">
           <AlertDialogCancel
             disabled={isSubmitting}
-            className="border-cream-border bg-cream-surface hover:bg-cream-hover rounded-xl text-xs font-semibold text-stone-900 sm:text-sm"
+            className="border-rule bg-paper-card rounded-xl text-xs font-semibold text-neutral-900 hover:bg-neutral-100 sm:text-sm"
           >
             Batal
           </AlertDialogCancel>

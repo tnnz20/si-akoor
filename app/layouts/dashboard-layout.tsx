@@ -214,10 +214,10 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
             </Sheet>
 
             <div className="min-w-0">
-              <p className="text-xs-tight truncate font-medium text-stone-500">
+              <p className="text-xs-tight text-ink-muted truncate font-medium">
                 Portal Pegawai / {page.label}
               </p>
-              <p className="truncate text-sm font-extrabold text-stone-900 sm:text-base">
+              <p className="truncate text-sm font-extrabold text-neutral-900 sm:text-base">
                 {page.label}
               </p>
             </div>

@@ -161,21 +161,21 @@ function EditUserForm({ user, actionUrl, onClose, onPendingChange }: EditUserFor
   return (
     <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5">
-        <div className="border-cream-border bg-cream-sand/60 flex items-center gap-3 rounded-xl border p-3">
+        <div className="border-rule bg-paper flex items-center gap-3 rounded-xl border p-3">
           <span
             aria-hidden="true"
-            className="grid size-9 shrink-0 place-items-center rounded-xl bg-stone-900 text-xs font-extrabold text-white"
+            className="grid size-9 shrink-0 place-items-center rounded-xl bg-neutral-900 text-xs font-extrabold text-white"
           >
             {getInitials(user.fullName)}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-xs font-bold text-stone-900">{user.fullName}</p>
-            <p className="text-xs-tight truncate text-stone-600">@{user.username}</p>
+            <p className="truncate text-xs font-bold text-neutral-900">{user.fullName}</p>
+            <p className="text-xs-tight text-muted-foreground truncate">@{user.username}</p>
           </div>
         </div>
 
         <div>
-          <Label htmlFor="edit-nip" className="text-xs font-bold text-stone-800">
+          <Label htmlFor="edit-nip" className="text-xs font-bold text-neutral-800">
             NIP (18 digit)
           </Label>
           <Input
@@ -191,7 +191,7 @@ function EditUserForm({ user, actionUrl, onClose, onPendingChange }: EditUserFor
             placeholder="Kosongkan jika Non-ASN tanpa NIP"
             aria-invalid={Boolean(nipError)}
             aria-describedby={nipError ? 'edit-nip-error' : undefined}
-            className={`border-cream-border bg-paper mt-1.5 h-10 rounded-xl text-sm tabular-nums ${nipError ? inputErrorClass : ''}`}
+            className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm tabular-nums ${nipError ? inputErrorClass : ''}`}
           />
           {nipError ? (
             <p id="edit-nip-error" className={fieldErrorClass}>
@@ -201,7 +201,7 @@ function EditUserForm({ user, actionUrl, onClose, onPendingChange }: EditUserFor
         </div>
 
         <div>
-          <Label htmlFor="edit-employeeType" className="text-xs font-bold text-stone-800">
+          <Label htmlFor="edit-employeeType" className="text-xs font-bold text-neutral-800">
             Status Kepegawaian <span className="text-rose-500">*</span>
           </Label>
           <Select
@@ -215,7 +215,7 @@ function EditUserForm({ user, actionUrl, onClose, onPendingChange }: EditUserFor
               id="edit-employeeType"
               aria-invalid={Boolean(employeeTypeError)}
               aria-describedby={employeeTypeError ? 'edit-employeeType-error' : undefined}
-              className="border-cream-border bg-paper mt-1.5 h-10 rounded-xl text-sm"
+              className="border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm"
             >
               <SelectValue placeholder="Pilih status kepegawaian" />
             </SelectTrigger>
@@ -235,7 +235,7 @@ function EditUserForm({ user, actionUrl, onClose, onPendingChange }: EditUserFor
         </div>
 
         <div>
-          <Label htmlFor="edit-department" className="text-xs font-bold text-stone-800">
+          <Label htmlFor="edit-department" className="text-xs font-bold text-neutral-800">
             Bagian / Unit Kerja
           </Label>
           <Select
@@ -249,7 +249,7 @@ function EditUserForm({ user, actionUrl, onClose, onPendingChange }: EditUserFor
               id="edit-department"
               aria-invalid={Boolean(departmentError)}
               aria-describedby={departmentError ? 'edit-department-error' : undefined}
-              className="border-cream-border bg-paper mt-1.5 h-10 rounded-xl text-sm"
+              className="border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm"
             >
               <SelectValue placeholder="Pilih bagian" />
             </SelectTrigger>
@@ -272,7 +272,7 @@ function EditUserForm({ user, actionUrl, onClose, onPendingChange }: EditUserFor
         </div>
 
         <div>
-          <Label htmlFor="edit-position" className="text-xs font-bold text-stone-800">
+          <Label htmlFor="edit-position" className="text-xs font-bold text-neutral-800">
             Jabatan
           </Label>
           <Input
@@ -286,7 +286,7 @@ function EditUserForm({ user, actionUrl, onClose, onPendingChange }: EditUserFor
             placeholder="Contoh: Kepala Bagian Umum & Keuangan"
             aria-invalid={Boolean(positionError)}
             aria-describedby={positionError ? 'edit-position-error' : undefined}
-            className={`border-cream-border bg-paper mt-1.5 h-10 rounded-xl text-sm ${positionError ? inputErrorClass : ''}`}
+            className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${positionError ? inputErrorClass : ''}`}
           />
           {positionError ? (
             <p id="edit-position-error" className={fieldErrorClass}>
@@ -296,13 +296,13 @@ function EditUserForm({ user, actionUrl, onClose, onPendingChange }: EditUserFor
         </div>
       </div>
 
-      <DialogFooter className="border-cream-border bg-paper/70 shrink-0 gap-2 border-t px-6 py-3.5 sm:space-x-0">
+      <DialogFooter className="border-rule bg-paper/70 shrink-0 gap-2 border-t px-6 py-3.5 sm:space-x-0">
         <Button
           type="button"
           variant="outline"
           disabled={isSubmitting}
           onClick={onClose}
-          className="border-cream-border bg-cream-surface hover:bg-cream-hover rounded-xl text-xs font-semibold"
+          className="border-rule bg-paper-card rounded-xl text-xs font-semibold hover:bg-neutral-100"
         >
           Batal
         </Button>
@@ -341,7 +341,7 @@ export function EditUserDialog({ user, open, onOpenChange, actionUrl }: EditUser
             <Pencil aria-hidden="true" className="size-4 text-amber-600" />
             Edit Data Kepegawaian
           </DialogTitle>
-          <DialogDescription className="text-xs text-stone-600">
+          <DialogDescription className="text-muted-foreground text-xs">
             Administrator hanya dapat mengubah NIP, status kepegawaian, bagian, dan jabatan.
           </DialogDescription>
         </DialogHeader>

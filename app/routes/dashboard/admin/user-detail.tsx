@@ -50,15 +50,14 @@ import type { Route } from './+types/user-detail';
 
 export const middleware: Route.MiddlewareFunction[] = [requireRoleMiddleware(['admin'])];
 
-export async function loader({ params, context }: Route.LoaderArgs) {
+export async function loader({ params }: Route.LoaderArgs) {
   const user = await getUserDetailBySlug(params.slug);
-  const currentUser = context.get(authUserContext);
 
   if (!user) {
-    return data({ user: null, currentUserId: currentUser.id }, { status: 404 });
+    return data({ user: null }, { status: 404 });
   }
 
-  return { user, currentUserId: currentUser.id };
+  return { user };
 }
 
 function isSuccessfulDeleteAction(result: unknown): boolean {
@@ -157,7 +156,7 @@ function formatTimestamp(epochMs: number | null): string {
 const panel = 'min-w-0 rounded-3xl border border-rule bg-paper-card p-5 shadow-sm';
 
 export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
-  const { user, currentUserId } = loaderData;
+  const { user } = loaderData;
   const navigate = useNavigate();
   const [activeDialog, setActiveDialog] = useState<
     'edit' | 'reset-password' | 'toggle-status' | 'delete' | null
@@ -169,17 +168,17 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
 
   if (!user) {
     return (
-      <div className="min-w-0 space-y-5 text-stone-900">
+      <div className="min-w-0 space-y-5 text-neutral-900">
         <Link
           to={DASHBOARD_LINKS.users.href}
-          className="hover:bg-cream-sand inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-stone-700 transition-colors"
+          className="border-rule bg-paper-card inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold text-neutral-800 transition-colors hover:bg-neutral-100"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
           Kembali ke Daftar Pengguna
         </Link>
 
         <section className={`${panel} py-12 text-center`}>
-          <h1 className="text-lg font-extrabold text-stone-900">Pengguna Tidak Ditemukan</h1>
+          <h1 className="text-lg font-extrabold text-neutral-900">Pengguna Tidak Ditemukan</h1>
           <p className="text-muted-foreground mx-auto mt-2 max-w-md text-xs sm:text-sm">
             Data pengguna dengan tautan tersebut tidak tersedia atau telah dihapus dari sistem.
           </p>
@@ -188,7 +187,6 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
     );
   }
 
-  const isSelf = user.id === currentUserId;
   const departmentLabel = user.department
     ? DEPARTMENT_LABELS[user.department]
     : UNASSIGNED_DEPARTMENT_LABEL;
@@ -272,7 +270,6 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
               type="button"
               size="sm"
               variant="outline"
-              disabled={isSelf}
               onClick={() => setActiveDialog('reset-password')}
               className="rounded-xl border-white/20 bg-white/10 text-xs font-semibold text-white hover:bg-white/20 hover:text-white"
             >
@@ -283,7 +280,6 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
               type="button"
               size="sm"
               variant="outline"
-              disabled={isSelf && user.isActive}
               onClick={() => setActiveDialog('toggle-status')}
               className="rounded-xl border-white/20 bg-white/10 text-xs font-semibold text-white hover:bg-white/20 hover:text-white"
             >
@@ -303,7 +299,6 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
               type="button"
               size="sm"
               variant="destructive"
-              disabled={isSelf}
               onClick={() => setActiveDialog('delete')}
               className="rounded-xl bg-rose-600 text-xs font-semibold text-white hover:bg-rose-700"
             >

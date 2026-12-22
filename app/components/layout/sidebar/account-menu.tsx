@@ -407,18 +407,18 @@ interface LogoutConfirmDialogProps {
 export function LogoutConfirmDialog({ open, onOpenChange }: LogoutConfirmDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="border-cream-border bg-cream-surface w-11/12 rounded-2xl p-6 shadow-2xl sm:w-full sm:max-w-md">
+      <AlertDialogContent className="border-rule bg-paper-card w-11/12 rounded-3xl p-6 shadow-2xl sm:w-full sm:max-w-md">
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-lg font-extrabold text-stone-900">
+          <AlertDialogTitle className="text-lg font-extrabold text-neutral-900">
             Konfirmasi Keluar dari Akun
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-xs text-stone-600 sm:text-sm">
+          <AlertDialogDescription className="text-muted-foreground text-xs sm:text-sm">
             Apakah Anda yakin ingin mengakhiri sesi aktif ini? Anda perlu masuk kembali untuk
             mengakses dashboard Si Akoor.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="mt-4">
-          <AlertDialogCancel className="border-cream-border bg-cream-surface hover:bg-cream-hover rounded-xl text-xs font-semibold text-stone-900 sm:text-sm">
+          <AlertDialogCancel className="border-rule bg-paper-card rounded-xl text-xs font-semibold text-neutral-900 hover:bg-neutral-100 sm:text-sm">
             Batal
           </AlertDialogCancel>
           <Form method="post" action="/auth/logout">
