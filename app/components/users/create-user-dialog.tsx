@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { SubmitEvent } from 'react';
 
-import { departmentEnum, employeeTypeEnum, genderEnum, userRoleEnum } from '@/db/schema/schema';
+import { departmentEnum, employeeTypeEnum, genderEnum } from '@/db/schema/schema';
 import {
   type UserActionData,
   type UserFieldErrors,
@@ -37,7 +37,6 @@ import {
   GENDER_LABELS,
   UNASSIGNED_DEPARTMENT_LABEL,
   UNASSIGNED_DEPARTMENT_VALUE,
-  USER_ROLE_LABELS,
 } from '@/constants/users';
 
 import { Loader2, UserPlus } from 'lucide-react';
@@ -52,7 +51,6 @@ const INITIAL_VALUES = {
   fullName: '',
   username: '',
   gender: 'male',
-  role: 'employee',
   employeeType: 'pns',
   nip: '',
   email: '',
@@ -150,7 +148,6 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
     formData.set('fullName', parsed.data.fullName);
     formData.set('username', parsed.data.username);
     formData.set('gender', parsed.data.gender);
-    formData.set('role', parsed.data.role);
     formData.set('employeeType', parsed.data.employeeType);
     formData.set('nip', parsed.data.nip ?? '');
     formData.set('email', parsed.data.email ?? '');
@@ -165,7 +162,6 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
   const usernameError = getFieldError('username');
   const nipError = getFieldError('nip');
   const genderError = getFieldError('gender');
-  const roleError = getFieldError('role');
   const employeeTypeError = getFieldError('employeeType');
   const departmentError = getFieldError('department');
   const positionError = getFieldError('position');
@@ -271,34 +267,6 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
           </div>
 
           <div>
-            <Label htmlFor="create-role" className="text-xs font-bold text-stone-800">
-              Peran Akun <span className="text-rose-500">*</span>
-            </Label>
-            <Select value={values.role} onValueChange={(value) => updateField('role', value)}>
-              <SelectTrigger
-                id="create-role"
-                aria-invalid={Boolean(roleError)}
-                aria-describedby={roleError ? 'create-role-error' : undefined}
-                className="border-cream-border bg-paper mt-1.5 h-10 rounded-xl text-sm"
-              >
-                <SelectValue placeholder="Pilih peran" />
-              </SelectTrigger>
-              <SelectContent>
-                {userRoleEnum.enumValues.map((role) => (
-                  <SelectItem key={role} value={role}>
-                    {USER_ROLE_LABELS[role]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {roleError ? (
-              <p id="create-role-error" className={fieldErrorClass}>
-                {roleError}
-              </p>
-            ) : null}
-          </div>
-
-          <div>
             <Label htmlFor="create-employeeType" className="text-xs font-bold text-stone-800">
               Status Kepegawaian <span className="text-rose-500">*</span>
             </Label>
@@ -329,7 +297,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
             ) : null}
           </div>
 
-          <div>
+          <div className="sm:col-span-2">
             <Label htmlFor="create-department" className="text-xs font-bold text-stone-800">
               Bagian / Unit Kerja
             </Label>

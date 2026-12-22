@@ -4,7 +4,6 @@ import {
   departmentEnum,
   employeeTypeEnum,
   genderEnum,
-  userRoleEnum,
 } from '@/db/schema/schema';
 import { z } from 'zod';
 
@@ -72,7 +71,6 @@ export const createUserSchema = z.object({
     .max(50, 'Username tidak boleh melebihi 50 karakter.')
     .regex(USERNAME_PATTERN, 'Username hanya boleh berisi huruf kecil, angka, titik, _, atau -.'),
   gender: z.enum(genderEnum.enumValues, { message: 'Pilih jenis kelamin yang valid.' }),
-  role: z.enum(userRoleEnum.enumValues, { message: 'Pilih peran akun yang valid.' }),
   employeeType: z.enum(employeeTypeEnum.enumValues, {
     message: 'Pilih status kepegawaian yang valid.',
   }),

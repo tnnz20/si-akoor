@@ -427,7 +427,7 @@ export async function createUser(input: CreateUserInput): Promise<UserMutationRe
             username: input.username,
             email: input.email,
             passwordHash,
-            role: input.role,
+            role: 'employee',
             isActive: true,
           })
           .returning({ id: users.id });
@@ -767,7 +767,6 @@ export async function executeUserAction(
       fullName: formData.get('fullName') ?? '',
       username: formData.get('username') ?? '',
       gender: formData.get('gender') ?? '',
-      role: formData.get('role') ?? '',
       employeeType: formData.get('employeeType') ?? '',
       nip: formData.get('nip') ?? '',
       email: formData.get('email') ?? '',

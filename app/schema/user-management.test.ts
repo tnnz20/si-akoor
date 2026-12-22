@@ -17,7 +17,7 @@ test('createUserSchema validates ASN fields, normalizes casing, and converts bla
     fullName: '  Dr. Ahmad Fauzi, M.Si  ',
     username: '  Ahmad.Fauzi  ',
     gender: 'male',
-    role: 'employee',
+    role: 'admin',
     employeeType: 'non_asn',
     nip: '   ',
     email: '  Ahmad.Fauzi@TapinKab.go.id ',
@@ -30,6 +30,7 @@ test('createUserSchema validates ASN fields, normalizes casing, and converts bla
   if (valid.success) {
     assert.equal(valid.data.fullName, 'Dr. Ahmad Fauzi, M.Si');
     assert.equal(valid.data.username, 'ahmad.fauzi');
+    assert.equal('role' in valid.data, false);
     assert.equal(valid.data.nip, null);
     assert.equal(valid.data.email, 'ahmad.fauzi@tapinkab.go.id');
     assert.equal(valid.data.department, null);
@@ -41,7 +42,6 @@ test('createUserSchema validates ASN fields, normalizes casing, and converts bla
     fullName: 'A',
     username: 'Invalid User!',
     gender: 'other',
-    role: 'superadmin',
     employeeType: 'intern',
     nip: '123456',
     email: 'not-an-email',
@@ -56,7 +56,6 @@ test('createUserSchema validates ASN fields, normalizes casing, and converts bla
     assert.ok(errors.fullName);
     assert.ok(errors.username);
     assert.ok(errors.gender);
-    assert.ok(errors.role);
     assert.ok(errors.employeeType);
     assert.equal(errors.nip, 'NIP harus terdiri dari 18 digit angka.');
     assert.ok(errors.email);
