@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-import type { Department, EmployeeType } from '@/db/schema/schema';
 import { Form } from 'react-router';
 import { toast } from 'sonner';
 
@@ -36,6 +35,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 import { CONTACT_INFO } from '@/constants/home';
+import { DEPARTMENT_LABELS, EMPLOYEE_TYPE_LABELS, USER_ROLE_LABELS } from '@/constants/users';
 
 import {
   BadgeCheck,
@@ -53,23 +53,11 @@ import {
 const INSTITUTION_NAME = 'Sekretariat DPRD Kabupaten Tapin';
 const INSTITUTION_ADDRESS = `${CONTACT_INFO.address}, Kalsel 71111`;
 
-const DEPARTMENT_LABELS: Record<Department, string> = {
-  general_affairs: 'Bagian Umum & Keuangan',
-  parliamentary_legal: 'Bagian Persidangan & Hukum',
-  budget_oversight: 'Bagian Penganggaran & Pengawasan',
-};
-
-const EMPLOYEE_TYPE_LABELS: Record<EmployeeType, string> = {
-  pns: 'PNS',
-  pppk: 'PPPK',
-  non_asn: 'Non-ASN',
-};
-
 const triggerClasses =
   'border-cream-border bg-cream-surface hover:bg-cream-hover focus-visible:outline-ring flex w-full cursor-pointer items-center gap-2.5 rounded-2xl border px-2.5 py-2.5 text-left text-xs font-semibold shadow-2xs transition-colors focus-visible:outline-2';
 
 function getRoleLabel(user: AuthUserPayload): string {
-  return user.role === 'admin' ? 'Administrator' : 'Pegawai';
+  return USER_ROLE_LABELS[user.role];
 }
 
 function getSubtitle(user: AuthUserPayload): string {

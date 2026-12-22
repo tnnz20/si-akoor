@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 import { Link, useOutletContext } from 'react-router';
 
+import { requireRoleMiddleware } from '@/middleware/auth.server';
+
 import type { DashboardOutletContext } from '@/layouts/dashboard-layout';
 
 import { Badge } from '@/components/ui/badge';
@@ -9,7 +11,13 @@ import { Badge } from '@/components/ui/badge';
 import { DASHBOARD_DIRECTIVES, DASHBOARD_TRENDS, getDashboardScope } from '@/constants/dashboard';
 import { DASHBOARD_LINKS } from '@/constants/navigation';
 
-import type { Route } from './+types/dashboard';
+import type { Route } from './+types/overview';
+
+export const middleware: Route.MiddlewareFunction[] = [requireRoleMiddleware(['admin'])];
+
+export async function loader() {
+  return null;
+}
 
 export const meta: Route.MetaFunction = () => [
   { title: `${DASHBOARD_LINKS.overview.label} — Si Akoor` },
@@ -90,7 +98,7 @@ function AttendanceTrend() {
   );
 }
 
-export default function Dashboard() {
+export default function AdminOverview() {
   const { unit } = useOutletContext<DashboardOutletContext>();
   const { label: scope, attendance, kpis } = getDashboardScope(unit);
   return (

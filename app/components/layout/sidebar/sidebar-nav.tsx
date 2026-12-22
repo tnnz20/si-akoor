@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { DASHBOARD_UNITS, type DashboardUnit } from '@/constants/dashboard';
 import { DASHBOARD_LINKS } from '@/constants/navigation';
 
-import { LayoutGrid, MapPin, Radio } from 'lucide-react';
+import { LayoutGrid, MapPin, Radio, Users } from 'lucide-react';
 
 export const SIDEBAR_MONOGRAM_CLASS =
   'grid size-9 shrink-0 place-items-center rounded-xl bg-stone-900 text-xs font-extrabold text-white';
@@ -14,18 +14,21 @@ export const SIDEBAR_MONOGRAM_CLASS =
 const navItemClass =
   'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring';
 
-const { overview, survey, apel } = DASHBOARD_LINKS;
+const { overview, employeeOverview, survey, apel, users } = DASHBOARD_LINKS;
 
 const DASHBOARD_NAV_ITEMS: {
   href: string;
   label: string;
   icon: typeof MapPin;
   badge?: string;
-  adminOnly?: boolean;
+  roles?: readonly UserRole[];
+  end?: boolean;
 }[] = [
-  { ...overview, icon: LayoutGrid },
-  { ...apel, icon: MapPin, badge: '25m', adminOnly: true },
-  { ...survey, icon: Radio },
+  { ...overview, icon: LayoutGrid, roles: ['admin'], end: true },
+  { ...employeeOverview, icon: LayoutGrid, roles: ['employee'], end: true },
+  { ...apel, icon: MapPin, badge: '25m', roles: ['admin'], end: true },
+  { ...users, icon: Users, roles: ['admin'], end: false },
+  { ...survey, icon: Radio, end: true },
 ];
 
 export function SidebarBrandContent() {
@@ -61,7 +64,9 @@ export function SidebarNavContent({
   onUnitChange,
   onNavigate,
 }: SidebarNavContentProps) {
-  const visibleItems = DASHBOARD_NAV_ITEMS.filter((item) => !item.adminOnly || role === 'admin');
+  const visibleItems = DASHBOARD_NAV_ITEMS.filter(
+    (item) => !item.roles || item.roles.includes(role)
+  );
 
   return (
     <div className="flex-1 space-y-6 overflow-y-auto p-4">
@@ -69,9 +74,9 @@ export function SidebarNavContent({
         <p className="text-2xs mb-2 px-3 font-bold tracking-wider text-stone-500 uppercase">
           Menu Utama
         </p>
-        {visibleItems.map(({ href, label, icon: Icon, badge }) => (
+        {visibleItems.map(({ href, label, icon: Icon, badge, end }) => (
           <NavLink
-            end
+            end={end}
             key={href}
             to={href}
             onClick={onNavigate}

@@ -22,7 +22,7 @@ import {
 import { Toaster } from '@/components/ui/sonner';
 
 import type { DashboardUnit } from '@/constants/dashboard';
-import { DASHBOARD_LINKS } from '@/constants/navigation';
+import { DASHBOARD_LINKS, getDefaultDashboardPath } from '@/constants/navigation';
 
 import { Menu } from 'lucide-react';
 
@@ -38,7 +38,8 @@ export async function loader({ context }: Route.LoaderArgs) {
   return { currentUser: context.get(authUserContext) };
 }
 
-const { overview, survey, apel } = DASHBOARD_LINKS;
+const { overview, employeeOverview, survey, apel, users } = DASHBOARD_LINKS;
+const USER_DETAIL_PAGE = { label: 'Detail Pengguna', href: users.href } as const;
 
 export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
   const { currentUser } = loaderData;
@@ -84,7 +85,23 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
 
   const isApel = useMatch(apel.href) !== null;
   const isSurvey = useMatch(survey.href) !== null;
-  const page = isApel ? apel : isSurvey ? survey : overview;
+  const isUsers = useMatch(users.href) !== null;
+  const isUserDetail = useMatch(`${users.href}/:slug`) !== null;
+  const isEmployeeOverview = useMatch(employeeOverview.href) !== null;
+  const isAdminOverview = useMatch({ path: overview.href, end: true }) !== null;
+  const defaultOverview = currentUser.role === 'admin' ? overview : employeeOverview;
+  const page = isApel
+    ? apel
+    : isUserDetail
+      ? USER_DETAIL_PAGE
+      : isUsers
+        ? users
+        : isSurvey
+          ? survey
+          : isEmployeeOverview
+            ? employeeOverview
+            : defaultOverview;
+  const showUnitFilter = currentUser.role === 'admin' && isAdminOverview;
 
   useEffect(() => {
     const rafId = requestAnimationFrame(() => setDrawerOpen(false));
@@ -122,14 +139,14 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
         <aside className="border-cream-border bg-cream-surface hidden min-w-0 flex-col text-stone-900 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:border-r">
           <NavLink
             end
-            to={overview.href}
+            to={getDefaultDashboardPath(currentUser.role)}
             className="focus-visible:outline-ring border-cream-border flex h-16 shrink-0 items-center gap-3 border-b px-5 focus-visible:outline-2 focus-visible:-outline-offset-2"
           >
             <SidebarBrandContent />
           </NavLink>
           <SidebarNavContent
             role={currentUser.role}
-            showUnitFilter={page === overview}
+            showUnitFilter={showUnitFilter}
             unit={unit}
             onUnitChange={setUnit}
           />
@@ -168,7 +185,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
                 <SheetHeader className="border-cream-border flex h-16 shrink-0 flex-row items-center gap-3 space-y-0 border-b px-5 pr-12 text-left">
                   <NavLink
                     end
-                    to={overview.href}
+                    to={getDefaultDashboardPath(currentUser.role)}
                     onClick={closeDrawerFromAction}
                     className="flex items-center gap-3"
                   >
@@ -181,7 +198,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
                 </SheetHeader>
                 <SidebarNavContent
                   role={currentUser.role}
-                  showUnitFilter={page === overview}
+                  showUnitFilter={showUnitFilter}
                   unit={unit}
                   onUnitChange={setUnit}
                   onNavigate={closeDrawerFromAction}

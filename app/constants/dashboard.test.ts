@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import * as dashboard from './dashboard';
-import { DASHBOARD_LINKS } from './navigation';
+import { DASHBOARD_LINKS, getDefaultDashboardPath } from './navigation';
 
 test('unit scope filters attendance rows and uses reference totals for KPIs', () => {
   assert.equal(typeof dashboard.getDashboardScope, 'function');
@@ -19,9 +19,18 @@ test('unit scope filters attendance rows and uses reference totals for KPIs', ()
   assert.equal(dashboard.getDashboardScope('ALL').kpis[0].value, '92.0%');
 });
 
-test('dashboard navigation exposes only active primary routes without Riwayat Apel', () => {
+test('dashboard navigation exposes active routes and role-aware default paths', () => {
   assert.deepEqual(
-    Object.values(DASHBOARD_LINKS).map(({ label }) => label),
-    ['Ringkasan', 'Survei Kepuasan', 'Kelola Apel']
+    Object.values(DASHBOARD_LINKS).map(({ label, href }) => ({ label, href })),
+    [
+      { label: 'Ringkasan', href: '/dashboard' },
+      { label: 'Ringkasan', href: '/dashboard/overview' },
+      { label: 'Survei Kepuasan', href: '/dashboard/survey' },
+      { label: 'Kelola Apel', href: '/dashboard/admin/apel' },
+      { label: 'Kelola Pengguna', href: '/dashboard/users' },
+    ]
   );
+
+  assert.equal(getDefaultDashboardPath('admin'), '/dashboard');
+  assert.equal(getDefaultDashboardPath('employee'), '/dashboard/overview');
 });

@@ -6,6 +6,8 @@ import { createUserSession, getAuthUser, sanitizeRedirectTo } from '@/lib/sessio
 
 import { LoginCard } from '@/components/auth/login-card';
 
+import { getDefaultDashboardPath } from '@/constants/navigation';
+
 import type { Route } from './+types/login';
 
 export const meta: Route.MetaFunction = () => [
@@ -25,11 +27,13 @@ type LoginActionData = {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
-  const redirectTo = sanitizeRedirectTo(url.searchParams.get('redirectTo'));
+  const rawRedirectTo = url.searchParams.get('redirectTo');
+  const redirectTo = rawRedirectTo ? sanitizeRedirectTo(rawRedirectTo, '') : '';
   const authResult = await getAuthUser(request);
 
   if (authResult) {
-    throw redirect(redirectTo, authResult.headers ? { headers: authResult.headers } : undefined);
+    const target = redirectTo || getDefaultDashboardPath(authResult.user.role);
+    throw redirect(target, authResult.headers ? { headers: authResult.headers } : undefined);
   }
 
   return { redirectTo };
@@ -56,7 +60,7 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   const { identifier, password, rememberMe, redirectTo: rawRedirectTo } = validation.data;
-  const redirectTo = sanitizeRedirectTo(rawRedirectTo);
+  const safeRedirectTo = rawRedirectTo ? sanitizeRedirectTo(rawRedirectTo, '') : '';
   const authResult = await authenticateUser(identifier, password);
 
   if (!authResult.success) {
@@ -70,8 +74,9 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   const { headers } = await createUserSession(request, authResult.user, { remember: rememberMe });
+  const target = safeRedirectTo || getDefaultDashboardPath(authResult.user.role);
 
-  return redirect(redirectTo, { headers });
+  return redirect(target, { headers });
 }
 
 export default function LoginRoute({ loaderData, actionData }: Route.ComponentProps) {
