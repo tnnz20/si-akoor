@@ -8,6 +8,7 @@ import {
   DEFAULT_ACCESS_TOKEN_TTL_SECONDS,
   DEFAULT_REFRESH_TOKEN_REMEMBER_TTL_SECONDS,
   DEFAULT_REFRESH_TOKEN_TTL_SECONDS,
+  MAX_JWT_TTL_SECONDS,
   getAccessTokenTtlSeconds,
   getRefreshTokenTtlSeconds,
   signAccessToken,
@@ -40,7 +41,7 @@ test('signAccessToken and verifyAccessToken roundtrip preserves claims including
   assert.deepEqual(verified, SAMPLE_USER);
 });
 
-test('signRefreshToken and verifyRefreshToken preserve userId, sessionId, remember, and unique jti', async () => {
+test('signRefreshToken and verifyRefreshToken preserve userId, sessionId, and unique jti without remember claim', async () => {
   const sessionTokenA = await signRefreshToken(SAMPLE_USER.id, SAMPLE_SESSION_ID, false);
   const sessionTokenB = await signRefreshToken(SAMPLE_USER.id, SAMPLE_SESSION_ID, false);
   const rememberToken = await signRefreshToken(SAMPLE_USER.id, SAMPLE_SESSION_ID, true);
@@ -49,13 +50,15 @@ test('signRefreshToken and verifyRefreshToken preserve userId, sessionId, rememb
   assert.deepEqual(await verifyRefreshToken(sessionTokenA), {
     userId: SAMPLE_USER.id,
     sessionId: SAMPLE_SESSION_ID,
-    remember: false,
   });
   assert.deepEqual(await verifyRefreshToken(rememberToken), {
     userId: SAMPLE_USER.id,
     sessionId: SAMPLE_SESSION_ID,
-    remember: true,
   });
+
+  const payloadSegment = rememberToken.split('.')[1];
+  const decodedPayload = JSON.parse(Buffer.from(payloadSegment, 'base64url').toString('utf8'));
+  assert.equal('remember' in decodedPayload, false);
 });
 
 test('verifyAccessToken and verifyRefreshToken reject token-type confusion, missing sid, and invalid signatures', async () => {
@@ -144,6 +147,17 @@ test('JWT TTL helpers read env defaults, custom seconds, and reject invalid valu
     for (const bad of ['0', '-5', '15m', 'abc']) {
       process.env.JWT_ACCESS_TTL_SECONDS = bad;
       assert.throws(() => getAccessTokenTtlSeconds(), /JWT_ACCESS_TTL_SECONDS/);
+    }
+
+    process.env.JWT_REFRESH_REMEMBER_TTL_SECONDS = String(MAX_JWT_TTL_SECONDS);
+    assert.equal(getRefreshTokenTtlSeconds(true), MAX_JWT_TTL_SECONDS);
+
+    for (const overflow of [String(MAX_JWT_TTL_SECONDS + 1), String(Number.MAX_SAFE_INTEGER)]) {
+      process.env.JWT_REFRESH_REMEMBER_TTL_SECONDS = overflow;
+      assert.throws(
+        () => getRefreshTokenTtlSeconds(true),
+        /JWT_REFRESH_REMEMBER_TTL_SECONDS must be between 1 and 31536000/
+      );
     }
   } finally {
     if (prevAccess === undefined) delete process.env.JWT_ACCESS_TTL_SECONDS;

@@ -7,6 +7,7 @@ import {
   buildLoginRedirectTarget,
   clearAuthCookies,
   createAuthCookies,
+  createSingleFlight,
   extractClientMetadata,
   hashRefreshToken,
   parseCookies,
@@ -25,7 +26,7 @@ test('hashRefreshToken returns deterministic 64-char SHA-256 hex digests', () =>
   assert.match(digestB, /^[0-9a-f]{64}$/);
 });
 
-test('extractClientMetadata prefers CF-Connecting-IP, then X-Forwarded-For, then X-Real-IP, and caps User-Agent', () => {
+test('extractClientMetadata ignores CF-Connecting-IP, prefers X-Forwarded-For then X-Real-IP, and caps User-Agent', () => {
   const longUa = 'A'.repeat(700);
   const cfReq = new Request('http://localhost:5173/auth/login', {
     headers: {
@@ -36,8 +37,15 @@ test('extractClientMetadata prefers CF-Connecting-IP, then X-Forwarded-For, then
     },
   });
   const cfMeta = extractClientMetadata(cfReq);
-  assert.equal(cfMeta.ipAddress, '198.51.100.5');
+  assert.equal(cfMeta.ipAddress, '203.0.113.10');
   assert.equal(cfMeta.userAgent?.length, 512);
+
+  const cfOnlyReq = new Request('http://localhost:5173/auth/login', {
+    headers: {
+      'CF-Connecting-IP': '198.51.100.5',
+    },
+  });
+  assert.equal(extractClientMetadata(cfOnlyReq).ipAddress, null);
 
   const xffReq = new Request('http://localhost:5173/auth/login', {
     headers: {
@@ -54,6 +62,68 @@ test('extractClientMetadata prefers CF-Connecting-IP, then X-Forwarded-For, then
 
   const emptyReq = new Request('http://localhost:5173/auth/login');
   assert.deepEqual(extractClientMetadata(emptyReq), { userAgent: null, ipAddress: null });
+});
+
+test('createSingleFlight coalesces concurrent same-key calls, isolates keys, and cleans up after settle', async () => {
+  const coalesce = createSingleFlight<string>();
+  const counts = new Map<string, number>();
+
+  let resolveA!: (value: string) => void;
+  const gateA = new Promise<string>((resolve) => {
+    resolveA = resolve;
+  });
+
+  const runKey = (key: string, fn: () => Promise<string>) => {
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+    return fn();
+  };
+
+  // Same key concurrently: fn invoked once, both callers get the same result.
+  const firstA = coalesce('key-a', () => runKey('key-a', () => gateA));
+  const secondA = coalesce('key-a', () => runKey('key-a', () => Promise.resolve('should-not-run')));
+
+  // Different key runs independently in parallel without waiting for key-a.
+  const parallelB = await coalesce('key-b', () => runKey('key-b', () => Promise.resolve('val-b')));
+  assert.equal(parallelB, 'val-b');
+
+  resolveA('val-a-1');
+  assert.deepEqual(await Promise.all([firstA, secondA]), ['val-a-1', 'val-a-1']);
+  assert.equal(counts.get('key-a'), 1);
+  assert.equal(counts.get('key-b'), 1);
+
+  // Sequential call after completion runs fresh (map entry cleaned up on resolve).
+  const thirdA = await coalesce('key-a', () => runKey('key-a', () => Promise.resolve('val-a-2')));
+  assert.equal(thirdA, 'val-a-2');
+  assert.equal(counts.get('key-a'), 2);
+
+  // Rejected async error cleans up the key for retry.
+  await assert.rejects(
+    () =>
+      coalesce('key-err', () =>
+        runKey('key-err', () => Promise.reject(new Error('transient db failure')))
+      ),
+    /transient db failure/
+  );
+  const retryAsync = await coalesce('key-err', () =>
+    runKey('key-err', () => Promise.resolve('recovered-async'))
+  );
+  assert.equal(retryAsync, 'recovered-async');
+  assert.equal(counts.get('key-err'), 2);
+
+  // Synchronous throw inside fn is caught and cleans up the key for retry.
+  await assert.rejects(
+    () =>
+      coalesce('key-sync', () => {
+        counts.set('key-sync', (counts.get('key-sync') ?? 0) + 1);
+        throw new Error('sync boom');
+      }),
+    /sync boom/
+  );
+  const retrySync = await coalesce('key-sync', () =>
+    runKey('key-sync', () => Promise.resolve('recovered-sync'))
+  );
+  assert.equal(retrySync, 'recovered-sync');
+  assert.equal(counts.get('key-sync'), 2);
 });
 
 test('serializeCookie sets security flags and handles session vs persistent cookies', () => {

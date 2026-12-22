@@ -25,6 +25,7 @@ const POSITIVE_INT_PATTERN = /^\d+$/;
 export const DEFAULT_ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 export const DEFAULT_REFRESH_TOKEN_TTL_SECONDS = 24 * 60 * 60;
 export const DEFAULT_REFRESH_TOKEN_REMEMBER_TTL_SECONDS = 30 * 24 * 60 * 60;
+export const MAX_JWT_TTL_SECONDS = 365 * 24 * 60 * 60;
 
 export interface AuthUserIdentity {
   id: string;
@@ -55,6 +56,12 @@ function parsePositiveIntEnv(envVarName: string, defaultValue: number): number {
   const parsed = Number(raw);
   if (!Number.isSafeInteger(parsed) || parsed <= 0) {
     throw new Error(`${envVarName} must be a positive safe integer (seconds), got "${raw}".`);
+  }
+
+  if (parsed > MAX_JWT_TTL_SECONDS) {
+    throw new Error(
+      `${envVarName} must be between 1 and ${MAX_JWT_TTL_SECONDS} seconds (1 year), got "${raw}".`
+    );
   }
 
   return parsed;
@@ -142,7 +149,7 @@ export async function signRefreshToken(
   sessionId: string,
   remember = false
 ): Promise<string> {
-  return new SignJWT({ tokenType: 'refresh', sid: sessionId, remember })
+  return new SignJWT({ tokenType: 'refresh', sid: sessionId })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(userId)
     .setJti(crypto.randomUUID())
@@ -207,7 +214,7 @@ export async function verifyAccessToken(token: string): Promise<AuthUserPayload 
  */
 export async function verifyRefreshToken(
   token: string
-): Promise<{ userId: string; sessionId: string; remember: boolean } | null> {
+): Promise<{ userId: string; sessionId: string } | null> {
   const secretKey = getJwtSecretKey();
 
   try {
@@ -224,7 +231,6 @@ export async function verifyRefreshToken(
     return {
       userId: payload.sub,
       sessionId: payload.sid,
-      remember: payload.remember === true,
     };
   } catch {
     return null;

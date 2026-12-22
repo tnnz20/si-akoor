@@ -1,6 +1,6 @@
 import { db } from '@/db/index.server';
 import { sessions, userProfiles, users } from '@/db/schema/schema';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, gt, isNull } from 'drizzle-orm';
 import crypto from 'node:crypto';
 
 import {
@@ -47,16 +47,47 @@ function hashesEqual(a: string, b: string): boolean {
   return crypto.timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
 }
 
+/**
+ * Coalesces concurrent async calls sharing the same key onto one in-flight promise.
+ * Deletes the entry once settled so subsequent calls always execute fresh.
+ */
+export function createSingleFlight<T>(): (key: string, fn: () => Promise<T>) => Promise<T> {
+  const inFlight = new Map<string, Promise<T>>();
+
+  return (key: string, fn: () => Promise<T>): Promise<T> => {
+    const existing = inFlight.get(key);
+    if (existing) {
+      return existing;
+    }
+
+    const promise = Promise.resolve()
+      .then(fn)
+      .finally(() => {
+        if (inFlight.get(key) === promise) {
+          inFlight.delete(key);
+        }
+      });
+
+    inFlight.set(key, promise);
+    return promise;
+  };
+}
+
+/**
+ * Extracts best-effort client metadata for session audit records.
+ * Reads X-Forwarded-For (first hop) then X-Real-IP; intentionally ignores
+ * CF-Connecting-IP because non-Cloudflare proxies typically do not strip it.
+ * Do not use ipAddress for authentication or rate limiting without trusted edge sanitization.
+ */
 export function extractClientMetadata(request: Request): {
   userAgent: string | null;
   ipAddress: string | null;
 } {
   const userAgent =
     request.headers.get('User-Agent')?.trim().slice(0, MAX_USER_AGENT_LENGTH) || null;
-  const cfIp = request.headers.get('CF-Connecting-IP')?.trim();
   const forwardedFor = request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim();
   const realIp = request.headers.get('X-Real-IP')?.trim();
-  const rawIp = cfIp || forwardedFor || realIp || '';
+  const rawIp = forwardedFor || realIp || '';
   const ipAddress = rawIp ? rawIp.slice(0, MAX_IP_LENGTH) : null;
 
   return { userAgent, ipAddress };
@@ -264,36 +295,19 @@ export async function revokeSessionFromRequest(request: Request): Promise<void> 
   }
 }
 
-export interface GetAuthUserResult {
+interface SessionRotationResult {
   user: AuthUserPayload;
-  headers?: Headers;
+  accessToken: string;
+  refreshToken: string;
+  remember: boolean;
 }
 
-/**
- * Resolves the authenticated user from incoming cookies.
- * Uses stateless access token fast path, and DB-backed single-use rotation with replay detection on refresh.
- */
-export async function getAuthUser(request: Request): Promise<GetAuthUserResult | null> {
-  const cookies = parseCookies(request);
-  const accessToken = cookies[ACCESS_COOKIE_NAME];
-  const refreshToken = cookies[REFRESH_COOKIE_NAME];
+const coalesceRefresh = createSingleFlight<SessionRotationResult | null>();
 
-  if (accessToken) {
-    const verified = await verifyAccessToken(accessToken);
-    if (verified) {
-      return { user: verified };
-    }
-  }
-
-  if (!refreshToken) {
-    return null;
-  }
-
-  const refreshPayload = await verifyRefreshToken(refreshToken);
-  if (!refreshPayload) {
-    return null;
-  }
-
+async function rotateSession(
+  refreshPayload: { userId: string; sessionId: string },
+  incomingHash: string
+): Promise<SessionRotationResult | null> {
   const now = Date.now();
   const [row] = await db
     .select({
@@ -335,7 +349,6 @@ export async function getAuthUser(request: Request): Promise<GetAuthUserResult |
     return null;
   }
 
-  const incomingHash = hashRefreshToken(refreshToken);
   if (!hashesEqual(incomingHash, row.refreshTokenHash)) {
     // Replay of an already-rotated refresh token: revoke the entire session immediately.
     await revokeSessionById(refreshPayload.sessionId, now);
@@ -378,7 +391,8 @@ export async function getAuthUser(request: Request): Promise<GetAuthUserResult |
       and(
         eq(sessions.id, refreshPayload.sessionId),
         eq(sessions.refreshTokenHash, incomingHash),
-        isNull(sessions.revokedAt)
+        isNull(sessions.revokedAt),
+        gt(sessions.expiresAt, now)
       )
     )
     .returning({ id: sessions.id });
@@ -389,10 +403,57 @@ export async function getAuthUser(request: Request): Promise<GetAuthUserResult |
     return null;
   }
 
+  return {
+    user: userPayload,
+    accessToken: newAccessToken,
+    refreshToken: newRefreshToken,
+    remember: row.remember,
+  };
+}
+
+export interface GetAuthUserResult {
+  user: AuthUserPayload;
+  headers?: Headers;
+}
+
+/**
+ * Resolves the authenticated user from incoming cookies.
+ * Uses stateless access token fast path, and DB-backed single-use rotation with replay detection on refresh.
+ * Simultaneous requests carrying the same verified refresh token coalesce onto one in-flight rotation.
+ */
+export async function getAuthUser(request: Request): Promise<GetAuthUserResult | null> {
+  const cookies = parseCookies(request);
+  const accessToken = cookies[ACCESS_COOKIE_NAME];
+  const refreshToken = cookies[REFRESH_COOKIE_NAME];
+
+  if (accessToken) {
+    const verified = await verifyAccessToken(accessToken);
+    if (verified) {
+      return { user: verified };
+    }
+  }
+
+  if (!refreshToken) {
+    return null;
+  }
+
+  const refreshPayload = await verifyRefreshToken(refreshToken);
+  if (!refreshPayload) {
+    return null;
+  }
+
+  const incomingHash = hashRefreshToken(refreshToken);
+  const rotated = await coalesceRefresh(`${refreshPayload.sessionId}:${incomingHash}`, () =>
+    rotateSession(refreshPayload, incomingHash)
+  );
+  if (!rotated) {
+    return null;
+  }
+
   const headers = createAuthCookies(
-    { accessToken: newAccessToken, refreshToken: newRefreshToken },
-    { remember: row.remember }
+    { accessToken: rotated.accessToken, refreshToken: rotated.refreshToken },
+    { remember: rotated.remember }
   );
 
-  return { user: userPayload, headers };
+  return { user: rotated.user, headers };
 }
