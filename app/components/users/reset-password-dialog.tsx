@@ -63,9 +63,8 @@ export function ResetPasswordDialog({
             {user ? (
               <>
                 Kata sandi akun <strong className="text-stone-900">{user.fullName}</strong> (
-                <span>@{user.username}</span>) akan dikembalikan ke kata sandi bawaan server (
-                <code className="font-mono text-xs">DEFAULT_USER_PASSWORD</code>). Seluruh sesi
-                login aktif pengguna ini akan segera diakhiri.
+                <span>@{user.username}</span>) akan dikembalikan ke kata sandi bawaan server.
+                Seluruh sesi login aktif pengguna ini akan segera diakhiri.
               </>
             ) : null}
           </AlertDialogDescription>

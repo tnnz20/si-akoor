@@ -480,8 +480,7 @@ export function CreateUserDialog({
             Tambah Pengguna Baru
           </DialogTitle>
           <DialogDescription className="text-xs text-stone-600">
-            Akun baru otomatis menggunakan kata sandi bawaan dari konfigurasi server (
-            <code className="text-xs-tight font-mono">DEFAULT_USER_PASSWORD</code>).
+            Akun baru otomatis menggunakan kata sandi bawaan dari konfigurasi server.
           </DialogDescription>
         </DialogHeader>
 
