@@ -20,11 +20,7 @@ Table.displayName = 'Table';
 
 const TableHeader = forwardRef<HTMLTableSectionElement, HTMLAttributes<HTMLTableSectionElement>>(
   ({ className, ...props }, ref) => (
-    <thead
-      ref={ref}
-      className={cn('[&_tr]:border-cream-border [&_tr]:border-b', className)}
-      {...props}
-    />
+    <thead ref={ref} className={cn('[&_tr]:border-rule [&_tr]:border-b', className)} {...props} />
   )
 );
 TableHeader.displayName = 'TableHeader';
@@ -33,7 +29,7 @@ const TableBody = forwardRef<HTMLTableSectionElement, HTMLAttributes<HTMLTableSe
   ({ className, ...props }, ref) => (
     <tbody
       ref={ref}
-      className={cn('divide-cream-border divide-y [&_tr:last-child]:border-0', className)}
+      className={cn('divide-rule divide-y [&_tr:last-child]:border-0', className)}
       {...props}
     />
   )
@@ -45,7 +41,7 @@ const TableFooter = forwardRef<HTMLTableSectionElement, HTMLAttributes<HTMLTable
     <tfoot
       ref={ref}
       className={cn(
-        'border-cream-border bg-cream-sand/60 border-t font-medium [&>tr]:last:border-b-0',
+        'border-rule border-t bg-neutral-100/70 font-medium [&>tr]:last:border-b-0',
         className
       )}
       {...props}
@@ -59,7 +55,7 @@ const TableRow = forwardRef<HTMLTableRowElement, HTMLAttributes<HTMLTableRowElem
     <tr
       ref={ref}
       className={cn(
-        'hover:bg-paper/80 data-[state=selected]:bg-cream-sand/70 transition-colors duration-150',
+        'hover:bg-paper/80 transition-colors duration-150 data-[state=selected]:bg-neutral-100',
         className
       )}
       {...props}

@@ -62,7 +62,7 @@ type DialogTarget = {
   user: UserListRow;
 } | null;
 
-const panel = 'min-w-0 rounded-2xl border border-cream-border bg-cream-surface p-5 shadow-sm';
+const panel = 'min-w-0 rounded-3xl border border-rule bg-paper-card p-5 shadow-sm';
 
 export default function AdminUsers({ loaderData }: Route.ComponentProps) {
   const { items, totalFiltered, totalPages, summary, query, currentUserId } = loaderData;
@@ -118,12 +118,12 @@ export default function AdminUsers({ loaderData }: Route.ComponentProps) {
   ];
 
   return (
-    <div className="min-w-0 space-y-5 text-stone-900">
+    <div className="min-w-0 space-y-5 text-neutral-900">
       <div className="space-y-1">
         <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
           {DASHBOARD_LINKS.users.label}
         </h1>
-        <p className="text-xs text-stone-600 sm:text-sm">
+        <p className="text-xs text-neutral-600 sm:text-sm">
           Tambah akun baru, kelola NIP dan penempatan bagian, reset kata sandi bawaan, serta atur
           status aktif pegawai.
         </p>
@@ -133,7 +133,9 @@ export default function AdminUsers({ loaderData }: Route.ComponentProps) {
         {kpiCards.map(({ label, value, detail }) => (
           <div key={label} className={panel}>
             <dt className="text-muted-foreground text-xs font-semibold">{label}</dt>
-            <dd className="mt-2.5 text-2xl font-extrabold text-stone-900 tabular-nums">{value}</dd>
+            <dd className="mt-2.5 text-2xl font-extrabold text-neutral-900 tabular-nums">
+              {value}
+            </dd>
             <dd className="text-muted-foreground mt-1 text-xs">{detail}</dd>
           </div>
         ))}
@@ -141,11 +143,11 @@ export default function AdminUsers({ loaderData }: Route.ComponentProps) {
 
       <section
         aria-labelledby="users-list-heading"
-        className="border-cream-border bg-cream-surface min-w-0 rounded-2xl border p-4 shadow-sm sm:p-6"
+        className="border-rule bg-paper-card min-w-0 rounded-3xl border p-4 shadow-sm sm:p-6"
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 id="users-list-heading" className="text-sm font-bold text-stone-900 sm:text-base">
+            <h2 id="users-list-heading" className="text-sm font-bold text-neutral-900 sm:text-base">
               Daftar Pengguna Sekretariat DPRD
             </h2>
             <p className="text-muted-foreground mt-0.5 text-xs">
@@ -156,7 +158,7 @@ export default function AdminUsers({ loaderData }: Route.ComponentProps) {
           <Button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="rounded-xl bg-emerald-700 text-xs font-semibold whitespace-nowrap text-white hover:bg-emerald-800 sm:text-sm"
+            className="rounded-xl bg-neutral-900 text-xs font-semibold whitespace-nowrap text-white hover:bg-neutral-800 sm:text-sm"
           >
             <UserPlus aria-hidden="true" className="size-4" />
             Tambah Pengguna

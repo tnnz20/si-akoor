@@ -55,7 +55,7 @@ export function ToggleUserStatusDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={(next) => !isSubmitting && onOpenChange(next)}>
-      <AlertDialogContent className="border-cream-border bg-cream-surface w-11/12 rounded-2xl p-6 shadow-2xl sm:w-full sm:max-w-md">
+      <AlertDialogContent className="border-rule bg-paper-card w-11/12 rounded-3xl p-6 shadow-2xl sm:w-full sm:max-w-md">
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2 text-lg font-extrabold text-stone-900">
             {willActivate ? (
@@ -96,8 +96,8 @@ export function ToggleUserStatusDialog({
             onClick={handleConfirm}
             className={
               willActivate
-                ? 'rounded-xl bg-emerald-700 text-xs font-bold text-white hover:bg-emerald-800 sm:text-sm'
-                : 'rounded-xl bg-amber-500 text-xs font-bold text-stone-900 hover:bg-amber-600 sm:text-sm'
+                ? 'rounded-xl bg-neutral-900 text-xs font-bold text-white hover:bg-neutral-800 sm:text-sm'
+                : 'bg-accent-amber rounded-xl text-xs font-bold text-neutral-900 hover:bg-amber-400 sm:text-sm'
             }
           >
             {isSubmitting ? (

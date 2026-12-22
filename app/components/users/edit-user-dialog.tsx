@@ -309,7 +309,7 @@ function EditUserForm({ user, actionUrl, onClose, onPendingChange }: EditUserFor
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-xl bg-emerald-700 text-xs font-semibold text-white hover:bg-emerald-800"
+          className="rounded-xl bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800"
         >
           {isSubmitting ? (
             <>
@@ -335,10 +335,10 @@ export function EditUserDialog({ user, open, onOpenChange, actionUrl }: EditUser
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="border-cream-border bg-cream-surface dialog-panel flex w-11/12 flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:w-full sm:max-w-md">
-        <DialogHeader className="border-cream-border bg-paper shrink-0 border-b px-6 py-4 text-left">
-          <DialogTitle className="flex items-center gap-2 text-base font-extrabold text-stone-900">
-            <Pencil aria-hidden="true" className="size-4 text-emerald-700" />
+      <DialogContent className="border-rule bg-paper-card dialog-panel flex w-11/12 flex-col gap-0 overflow-hidden rounded-3xl p-0 sm:w-full sm:max-w-md">
+        <DialogHeader className="border-rule bg-paper shrink-0 border-b px-6 py-4 text-left">
+          <DialogTitle className="flex items-center gap-2 text-base font-extrabold text-neutral-900">
+            <Pencil aria-hidden="true" className="size-4 text-amber-600" />
             Edit Data Kepegawaian
           </DialogTitle>
           <DialogDescription className="text-xs text-stone-600">

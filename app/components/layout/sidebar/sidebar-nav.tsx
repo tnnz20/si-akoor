@@ -9,7 +9,7 @@ import { DASHBOARD_LINKS } from '@/constants/navigation';
 import { LayoutGrid, MapPin, Radio, Users } from 'lucide-react';
 
 export const SIDEBAR_MONOGRAM_CLASS =
-  'grid size-9 shrink-0 place-items-center rounded-xl bg-stone-900 text-xs font-extrabold text-white';
+  'grid size-9 shrink-0 place-items-center rounded-xl bg-neutral-900 text-xs font-extrabold text-white';
 
 const navItemClass =
   'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring';
@@ -39,9 +39,9 @@ export function SidebarBrandContent() {
       </span>
       <span>
         <span className="block text-sm font-extrabold tracking-tight">
-          Si Akoor <span className="text-xs-tight font-bold text-emerald-800">.DPRD Tapin</span>
+          Si Akoor <span className="text-xs-tight font-bold text-amber-600">.DPRD Tapin</span>
         </span>
-        <span className="text-2xs block font-medium text-stone-500">
+        <span className="text-2xs text-ink-muted block font-medium">
           Sekretariat DPRD Kab. Tapin
         </span>
       </span>
@@ -80,12 +80,12 @@ export function SidebarNavContent({
             key={href}
             to={href}
             onClick={onNavigate}
-            className={`${navItemClass} hover:bg-cream-hover aria-[current=page]:bg-cream-sand py-2.5 aria-[current=page]:text-emerald-900`}
+            className={`${navItemClass} aria-[current=page]:bg-accent-amber/20 py-2.5 hover:bg-neutral-100 aria-[current=page]:text-neutral-900`}
           >
             <Icon aria-hidden="true" className="size-4 shrink-0" />
             {label}
             {badge ? (
-              <Badge className="ml-auto border-transparent bg-emerald-100 text-emerald-900">
+              <Badge className="bg-accent-amber/25 ml-auto border-transparent text-neutral-900">
                 {badge}
               </Badge>
             ) : null}
@@ -109,7 +109,7 @@ export function SidebarNavContent({
                 onUnitChange(key);
                 onNavigate?.();
               }}
-              className={`${navItemClass} hover:bg-cream-hover aria-pressed:bg-cream-sand cursor-pointer aria-pressed:text-emerald-900`}
+              className={`${navItemClass} aria-pressed:bg-accent-amber/20 cursor-pointer hover:bg-neutral-100 aria-pressed:text-neutral-900`}
             >
               {label}
               <span className="ml-auto tabular-nums">{total}</span>

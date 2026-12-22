@@ -25,7 +25,7 @@ export const meta: Route.MetaFunction = () => [
   { title: `${DASHBOARD_LINKS.employeeOverview.label} Pegawai — Si Akoor` },
 ];
 
-const panel = 'min-w-0 rounded-2xl border border-cream-border bg-cream-surface p-5 shadow-sm';
+const panel = 'min-w-0 rounded-3xl border border-rule bg-paper-card p-5 shadow-sm';
 
 export default function EmployeeOverview({ loaderData }: Route.ComponentProps) {
   const { currentUser } = loaderData;
@@ -34,17 +34,17 @@ export default function EmployeeOverview({ loaderData }: Route.ComponentProps) {
     : UNASSIGNED_DEPARTMENT_LABEL;
 
   return (
-    <div className="min-w-0 space-y-6 text-stone-900">
+    <div className="min-w-0 space-y-6 text-neutral-900">
       <section
         className={`${panel} flex flex-wrap items-center justify-between gap-4 sm:p-6`}
         aria-labelledby="employee-overview-heading"
       >
         <div className="min-w-0">
           <div className="mb-2 flex flex-wrap gap-2">
-            <Badge className="border-transparent bg-emerald-100 text-emerald-900">
+            <Badge className="bg-accent-amber/25 border-transparent text-neutral-900">
               Portal Pegawai
             </Badge>
-            <Badge className="bg-cream-sand border-transparent text-stone-900">
+            <Badge className="border-transparent bg-neutral-100 text-neutral-900">
               {EMPLOYEE_TYPE_LABELS[currentUser.employeeType]}
             </Badge>
           </div>
@@ -61,7 +61,7 @@ export default function EmployeeOverview({ loaderData }: Route.ComponentProps) {
 
         <Link
           to={DASHBOARD_LINKS.survey.href}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-emerald-800"
+          className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-neutral-800"
         >
           <Radio aria-hidden="true" className="size-3.5" />
           Buka Survei Kepuasan
@@ -74,10 +74,10 @@ export default function EmployeeOverview({ loaderData }: Route.ComponentProps) {
       >
         <div className={panel}>
           <dt className="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold">
-            <IdCard aria-hidden="true" className="size-3.5 text-emerald-700" />
+            <IdCard aria-hidden="true" className="size-3.5 text-amber-600" />
             NIP
           </dt>
-          <dd className="mt-3 text-sm font-extrabold text-stone-900 tabular-nums">
+          <dd className="mt-3 text-sm font-extrabold text-neutral-900 tabular-nums">
             {currentUser.nip ?? 'Belum terdaftar'}
           </dd>
           <dd className="text-muted-foreground mt-1 text-xs">
@@ -87,19 +87,19 @@ export default function EmployeeOverview({ loaderData }: Route.ComponentProps) {
 
         <div className={panel}>
           <dt className="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold">
-            <Building2 aria-hidden="true" className="size-3.5 text-emerald-700" />
+            <Building2 aria-hidden="true" className="size-3.5 text-amber-600" />
             Bagian / Unit Kerja
           </dt>
-          <dd className="mt-3 text-sm font-extrabold text-stone-900">{departmentLabel}</dd>
+          <dd className="mt-3 text-sm font-extrabold text-neutral-900">{departmentLabel}</dd>
           <dd className="text-muted-foreground mt-1 text-xs">Sekretariat DPRD Kab. Tapin</dd>
         </div>
 
         <div className={panel}>
           <dt className="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold">
-            <Briefcase aria-hidden="true" className="size-3.5 text-emerald-700" />
+            <Briefcase aria-hidden="true" className="size-3.5 text-amber-600" />
             Jabatan
           </dt>
-          <dd className="mt-3 text-sm font-extrabold text-stone-900">
+          <dd className="mt-3 text-sm font-extrabold text-neutral-900">
             {currentUser.position ?? '-'}
           </dd>
           <dd className="text-muted-foreground mt-1 text-xs">Akun @{currentUser.username}</dd>
@@ -107,10 +107,10 @@ export default function EmployeeOverview({ loaderData }: Route.ComponentProps) {
 
         <div className={panel}>
           <dt className="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold">
-            <CalendarClock aria-hidden="true" className="size-3.5 text-emerald-700" />
+            <CalendarClock aria-hidden="true" className="size-3.5 text-amber-600" />
             Jadwal Apel Rutin
           </dt>
-          <dd className="mt-3 text-sm font-extrabold text-stone-900 tabular-nums">07.30 WITA</dd>
+          <dd className="mt-3 text-sm font-extrabold text-neutral-900 tabular-nums">07.30 WITA</dd>
           <dd className="text-muted-foreground mt-1 text-xs">Halaman Kantor DPRD Kab. Tapin</dd>
         </div>
       </dl>
@@ -119,12 +119,12 @@ export default function EmployeeOverview({ loaderData }: Route.ComponentProps) {
         <div className="flex items-start gap-3">
           <span
             aria-hidden="true"
-            className="bg-cream-sand grid size-10 shrink-0 place-items-center rounded-xl text-emerald-800"
+            className="bg-accent-amber/20 grid size-10 shrink-0 place-items-center rounded-2xl text-neutral-900"
           >
             <ClipboardList className="size-5" />
           </span>
           <div className="min-w-0">
-            <h2 id="employee-history-heading" className="text-sm font-bold text-stone-900">
+            <h2 id="employee-history-heading" className="text-sm font-bold text-neutral-900">
               Riwayat Presensi Apel Pribadi
             </h2>
             <p className="text-muted-foreground mt-1 text-xs leading-relaxed">

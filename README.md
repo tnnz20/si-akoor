@@ -60,7 +60,7 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 ├── .gitattributes           # LF line-ending enforcement
 ├── AGENTS.md                # AI agent & engineering guidelines
 ├── compose.yaml             # Podman / Docker Compose configuration
-├── design.md                # Locked UI design system tokens & archetypes
+├── DESIGN.md                # Locked UI design system tokens & archetypes
 ├── Dockerfile               # Multi-stage production container (node:26.15.0-alpine)
 ├── drizzle.config.ts        # Drizzle Kit configuration
 ├── Makefile                 # Developer task automation

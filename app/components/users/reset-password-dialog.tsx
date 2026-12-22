@@ -53,7 +53,7 @@ export function ResetPasswordDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={(next) => !isSubmitting && onOpenChange(next)}>
-      <AlertDialogContent className="border-cream-border bg-cream-surface w-11/12 rounded-2xl p-6 shadow-2xl sm:w-full sm:max-w-md">
+      <AlertDialogContent className="border-rule bg-paper-card w-11/12 rounded-3xl p-6 shadow-2xl sm:w-full sm:max-w-md">
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2 text-lg font-extrabold text-stone-900">
             <KeyRound aria-hidden="true" className="size-5 text-amber-600" />
@@ -80,7 +80,7 @@ export function ResetPasswordDialog({
             type="button"
             disabled={isSubmitting}
             onClick={handleConfirm}
-            className="rounded-xl bg-amber-500 text-xs font-bold text-stone-900 hover:bg-amber-600 sm:text-sm"
+            className="bg-accent-amber rounded-xl text-xs font-bold text-neutral-900 hover:bg-amber-400 sm:text-sm"
           >
             {isSubmitting ? (
               <>

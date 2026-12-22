@@ -6,7 +6,7 @@
 - **Architecture:** Full-stack React Router v8.5 in Framework Mode with Express 5 (`server.mjs`), powered by Vite v8, React 19, and Tailwind CSS v4.
 - **Runtime:** Node.js `>=26.15.0` (Alpine container runtime: `node:26.15.0-alpine`).
 - **Database:** PostgreSQL 16 (Alpine) via discrete credentials and Drizzle ORM (`postgres` driver).
-- **Design System:** Locked visual tokens and component archetypes in [`design.md`](./design.md).
+- **Design System:** Locked visual tokens and component archetypes in [`DESIGN.md`](./DESIGN.md).
 
 ---
 
@@ -53,7 +53,7 @@
 │   └── tunnel.ts              # SSH port forwarding utility (ssh2)
 ├── .gitattributes         # LF line-ending enforcement
 ├── compose.yaml           # Container configuration for PostgreSQL
-├── design.md              # Locked UI design system tokens & archetypes
+├── DESIGN.md              # Locked UI design system tokens & archetypes
 ├── Dockerfile             # Multi-stage production container
 ├── drizzle.config.ts      # Drizzle Kit configuration (PostgreSQL dialect)
 ├── Makefile               # Developer task automation

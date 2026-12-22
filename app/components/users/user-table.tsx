@@ -162,14 +162,14 @@ export function UserTable({
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Cari nama atau NIP..."
               aria-label="Cari nama pegawai atau NIP"
-              className="border-cream-border bg-paper h-9 rounded-xl pr-8 pl-8 text-xs"
+              className="border-rule bg-paper h-9 rounded-xl pr-8 pl-8 text-xs"
             />
             {searchText ? (
               <button
                 type="button"
                 onClick={handleClearSearch}
                 aria-label="Hapus kata kunci pencarian"
-                className="text-muted-foreground absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded-sm p-0.5 transition-colors hover:text-stone-900"
+                className="text-muted-foreground absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded-sm p-0.5 transition-colors hover:text-neutral-900"
               >
                 <X aria-hidden="true" className="size-3.5" />
               </button>
@@ -179,7 +179,7 @@ export function UserTable({
             type="submit"
             variant="outline"
             size="sm"
-            className="border-cream-border bg-cream-sand hover:bg-cream-hover h-9 shrink-0 rounded-xl px-3 text-xs font-semibold text-stone-900"
+            className="border-rule bg-paper h-9 shrink-0 rounded-xl px-3 text-xs font-semibold text-neutral-900 hover:bg-neutral-100"
           >
             Cari
           </Button>
@@ -194,7 +194,7 @@ export function UserTable({
           >
             <SelectTrigger
               aria-label="Filter bagian atau unit kerja"
-              className="border-cream-border bg-paper h-9 w-full rounded-xl sm:w-52"
+              className="border-rule bg-paper h-9 w-full rounded-xl sm:w-52"
             >
               <SelectValue placeholder="Semua Bagian" />
             </SelectTrigger>
@@ -216,7 +216,7 @@ export function UserTable({
           >
             <SelectTrigger
               aria-label="Filter status kepegawaian"
-              className="border-cream-border bg-paper h-9 w-full rounded-xl sm:w-36"
+              className="border-rule bg-paper h-9 w-full rounded-xl sm:w-36"
             >
               <SelectValue placeholder="Semua Status" />
             </SelectTrigger>
@@ -236,7 +236,7 @@ export function UserTable({
               variant="ghost"
               size="sm"
               onClick={handleResetFilters}
-              className="hover:bg-cream-sand h-9 rounded-xl px-2.5 text-xs font-semibold text-stone-700"
+              className="h-9 rounded-xl px-2.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-100"
             >
               <RotateCcw aria-hidden="true" className="size-3.5" />
               Reset
@@ -249,11 +249,11 @@ export function UserTable({
         role="region"
         aria-label="Gulir tabel daftar pengguna"
         tabIndex={0}
-        className="border-cream-border focus-visible:outline-ring overflow-x-auto rounded-xl border focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="border-rule focus-visible:outline-ring overflow-x-auto rounded-2xl border focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         <Table className="min-w-176 text-sm whitespace-nowrap" aria-labelledby="users-list-heading">
-          <TableHeader className="bg-cream-sand">
-            <TableRow className="hover:bg-cream-sand">
+          <TableHeader className="bg-neutral-100/80">
+            <TableRow className="hover:bg-neutral-100/80">
               <TableHead className="h-11 pr-2.5 pl-4 text-xs">Pegawai</TableHead>
               <TableHead className="h-11 px-2.5 text-xs">NIP</TableHead>
               <TableHead className="h-11 px-2.5 text-xs">Kepegawaian</TableHead>
@@ -280,14 +280,14 @@ export function UserTable({
                       <div className="flex items-center gap-3">
                         <span
                           aria-hidden="true"
-                          className="grid size-10 shrink-0 place-items-center rounded-xl bg-stone-900 text-xs font-extrabold text-white"
+                          className="grid size-10 shrink-0 place-items-center rounded-xl bg-neutral-900 text-xs font-extrabold text-white"
                         >
                           {getInitials(user.fullName)}
                         </span>
                         <div className="min-w-0">
                           <Link
                             to={`/dashboard/users/${user.slug}`}
-                            className="block max-w-44 truncate text-sm font-bold text-stone-900 hover:text-emerald-800 hover:underline 2xl:max-w-56"
+                            className="block max-w-44 truncate text-sm font-bold text-neutral-900 hover:underline 2xl:max-w-56"
                           >
                             {user.fullName}
                           </Link>
@@ -344,14 +344,14 @@ export function UserTable({
                             variant="outline"
                             size="icon"
                             aria-label={`Aksi untuk ${user.fullName}`}
-                            className="border-cream-border bg-cream-surface hover:bg-cream-hover size-9 rounded-lg text-stone-800"
+                            className="border-rule bg-paper-card size-9 rounded-lg text-neutral-800 hover:bg-neutral-100"
                           >
                             <MoreHorizontal aria-hidden="true" className="size-4" />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                           align="end"
-                          className="border-cream-border bg-cream-surface w-48 rounded-xl p-1 shadow-lg"
+                          className="border-rule bg-paper-card w-48 rounded-xl p-1 shadow-lg"
                         >
                           <DropdownMenuItem asChild className="focus:bg-cream-hover rounded-lg">
                             <Link to={`/dashboard/users/${user.slug}`}>
@@ -436,7 +436,7 @@ export function UserTable({
             >
               <SelectTrigger
                 aria-label="Jumlah baris per halaman"
-                className="border-cream-border bg-paper h-9 w-19 rounded-lg text-sm"
+                className="border-rule bg-paper h-9 w-19 rounded-lg text-sm"
               >
                 <SelectValue />
               </SelectTrigger>
@@ -450,7 +450,7 @@ export function UserTable({
             </Select>
           </div>
 
-          <span className="font-semibold whitespace-nowrap text-stone-700 tabular-nums">
+          <span className="font-semibold whitespace-nowrap text-neutral-700 tabular-nums">
             Halaman {query.page} dari {totalPages}
           </span>
 
@@ -462,7 +462,7 @@ export function UserTable({
               disabled={query.page <= 1}
               aria-label="Halaman sebelumnya"
               onClick={() => updateParams({ page: query.page > 2 ? String(query.page - 1) : null })}
-              className="border-cream-border bg-cream-surface hover:bg-cream-hover size-9 rounded-lg"
+              className="border-rule bg-paper-card size-9 rounded-lg hover:bg-neutral-100"
             >
               <ChevronLeft aria-hidden="true" className="size-4" />
             </Button>
@@ -473,7 +473,7 @@ export function UserTable({
               disabled={query.page >= totalPages}
               aria-label="Halaman berikutnya"
               onClick={() => updateParams({ page: String(query.page + 1) })}
-              className="border-cream-border bg-cream-surface hover:bg-cream-hover size-9 rounded-lg"
+              className="border-rule bg-paper-card size-9 rounded-lg hover:bg-neutral-100"
             >
               <ChevronRight aria-hidden="true" className="size-4" />
             </Button>

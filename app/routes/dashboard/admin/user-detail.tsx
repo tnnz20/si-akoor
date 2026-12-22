@@ -154,7 +154,7 @@ function formatTimestamp(epochMs: number | null): string {
   }).format(new Date(epochMs));
 }
 
-const panel = 'min-w-0 rounded-2xl border border-cream-border bg-cream-surface p-5 shadow-sm';
+const panel = 'min-w-0 rounded-3xl border border-rule bg-paper-card p-5 shadow-sm';
 
 export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
   const { user, currentUserId } = loaderData;
@@ -205,40 +205,40 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
   }
 
   return (
-    <div className="min-w-0 space-y-6 text-stone-900">
+    <div className="min-w-0 space-y-6 text-neutral-900">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to={DASHBOARD_LINKS.users.href}
-          className="border-cream-border bg-cream-surface hover:bg-cream-hover inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold text-stone-800 transition-colors"
+          className="border-rule bg-paper-card inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold text-neutral-800 transition-colors hover:bg-neutral-100"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
           Kembali ke Daftar Pengguna
         </Link>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-stone-800 bg-stone-900 p-6 text-white shadow-sm">
+      <section className="bg-paper-dark overflow-hidden rounded-3xl border border-neutral-800 p-6 text-white shadow-sm">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4">
             <span className="relative shrink-0">
               <span
                 aria-hidden="true"
-                className="bg-accent-amber grid size-16 place-items-center rounded-2xl text-xl font-extrabold text-stone-900 shadow-sm"
+                className="bg-accent-amber grid size-16 place-items-center rounded-2xl text-xl font-extrabold text-neutral-900 shadow-sm"
               >
                 {getInitials(user.fullName)}
               </span>
               <span
                 aria-hidden="true"
-                className={`absolute -right-1 -bottom-1 size-4 rounded-full ring-2 ring-stone-900 ${
-                  user.isActive ? 'bg-emerald-400' : 'bg-rose-400'
+                className={`ring-paper-dark absolute -right-1 -bottom-1 size-4 rounded-full ring-2 ${
+                  user.isActive ? 'bg-status-green' : 'bg-rose-400'
                 }`}
               />
             </span>
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-1.5">
-                <Badge className="text-xs-tight border-transparent bg-emerald-500/20 px-2.5 py-0.5 font-semibold text-emerald-200">
+                <Badge className="text-xs-tight bg-accent-amber/20 text-accent-amber border-transparent px-2.5 py-0.5 font-semibold">
                   {USER_ROLE_LABELS[user.role]}
                 </Badge>
-                <Badge className="text-xs-tight border-transparent bg-white/10 px-2.5 py-0.5 font-medium text-stone-200">
+                <Badge className="text-xs-tight border-transparent bg-white/10 px-2.5 py-0.5 font-medium text-neutral-200">
                   {EMPLOYEE_TYPE_LABELS[user.employeeType]}
                 </Badge>
                 <Badge
@@ -252,7 +252,7 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
                 </Badge>
               </div>
               <h1 className="text-lg font-extrabold tracking-tight sm:text-xl">{user.fullName}</h1>
-              <p className="text-xs text-stone-300">
+              <p className="text-xs text-neutral-300">
                 @{user.username} · {user.position ?? departmentLabel}
               </p>
             </div>
@@ -263,7 +263,7 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
               type="button"
               size="sm"
               onClick={() => setActiveDialog('edit')}
-              className="rounded-xl bg-emerald-600 text-xs font-semibold text-white hover:bg-emerald-700"
+              className="bg-accent-amber rounded-xl text-xs font-bold text-neutral-900 hover:bg-amber-400"
             >
               <Pencil aria-hidden="true" className="size-3.5" />
               Edit Pengguna
@@ -316,7 +316,7 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className={`${panel} sm:p-6`} aria-labelledby="employment-info-heading">
-          <h2 id="employment-info-heading" className="text-sm font-bold text-stone-900">
+          <h2 id="employment-info-heading" className="text-sm font-bold text-neutral-900">
             Data Kepegawaian
           </h2>
           <p className="text-muted-foreground mt-0.5 text-xs">
@@ -324,41 +324,43 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
           </p>
 
           <dl className="mt-4 space-y-2.5 text-xs">
-            <div className="border-cream-border bg-paper flex items-start gap-3 rounded-xl border p-3">
-              <IdCard aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-700" />
+            <div className="border-rule bg-paper flex items-start gap-3 rounded-2xl border p-3.5">
+              <IdCard aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
               <div className="min-w-0">
-                <dt className="font-medium text-stone-500">NIP</dt>
-                <dd className="mt-0.5 font-bold text-stone-900 tabular-nums">{user.nip ?? '-'}</dd>
+                <dt className="text-ink-muted font-medium">NIP</dt>
+                <dd className="mt-0.5 font-bold text-neutral-900 tabular-nums">
+                  {user.nip ?? '-'}
+                </dd>
               </div>
             </div>
-            <div className="border-cream-border bg-paper flex items-start gap-3 rounded-xl border p-3">
-              <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-700" />
+            <div className="border-rule bg-paper flex items-start gap-3 rounded-2xl border p-3.5">
+              <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
               <div className="min-w-0">
-                <dt className="font-medium text-stone-500">Status Kepegawaian</dt>
-                <dd className="mt-0.5 font-bold text-stone-900">
+                <dt className="text-ink-muted font-medium">Status Kepegawaian</dt>
+                <dd className="mt-0.5 font-bold text-neutral-900">
                   {EMPLOYEE_TYPE_LABELS[user.employeeType]}
                 </dd>
               </div>
             </div>
-            <div className="border-cream-border bg-paper flex items-start gap-3 rounded-xl border p-3">
-              <Building2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-700" />
+            <div className="border-rule bg-paper flex items-start gap-3 rounded-2xl border p-3.5">
+              <Building2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
               <div className="min-w-0">
-                <dt className="font-medium text-stone-500">Bagian / Unit Kerja</dt>
-                <dd className="mt-0.5 font-bold text-stone-900">{departmentLabel}</dd>
+                <dt className="text-ink-muted font-medium">Bagian / Unit Kerja</dt>
+                <dd className="mt-0.5 font-bold text-neutral-900">{departmentLabel}</dd>
               </div>
             </div>
-            <div className="border-cream-border bg-paper flex items-start gap-3 rounded-xl border p-3">
-              <Briefcase aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-700" />
+            <div className="border-rule bg-paper flex items-start gap-3 rounded-2xl border p-3.5">
+              <Briefcase aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
               <div className="min-w-0">
-                <dt className="font-medium text-stone-500">Jabatan</dt>
-                <dd className="mt-0.5 font-bold text-stone-900">{user.position ?? '-'}</dd>
+                <dt className="text-ink-muted font-medium">Jabatan</dt>
+                <dd className="mt-0.5 font-bold text-neutral-900">{user.position ?? '-'}</dd>
               </div>
             </div>
           </dl>
         </section>
 
         <section className={`${panel} sm:p-6`} aria-labelledby="account-info-heading">
-          <h2 id="account-info-heading" className="text-sm font-bold text-stone-900">
+          <h2 id="account-info-heading" className="text-sm font-bold text-neutral-900">
             Akun & Kontak
           </h2>
           <p className="text-muted-foreground mt-0.5 text-xs">
@@ -366,18 +368,18 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
           </p>
 
           <dl className="mt-4 space-y-2.5 text-xs">
-            <div className="border-cream-border bg-paper flex items-start gap-3 rounded-xl border p-3">
-              <BadgeCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-700" />
+            <div className="border-rule bg-paper flex items-start gap-3 rounded-2xl border p-3.5">
+              <BadgeCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
               <div className="min-w-0">
-                <dt className="font-medium text-stone-500">Username</dt>
-                <dd className="mt-0.5 font-bold text-stone-900">@{user.username}</dd>
+                <dt className="text-ink-muted font-medium">Username</dt>
+                <dd className="mt-0.5 font-bold text-neutral-900">@{user.username}</dd>
               </div>
             </div>
-            <div className="border-cream-border bg-paper flex items-center gap-3 rounded-xl border p-3">
-              <Mail aria-hidden="true" className="size-4 shrink-0 text-emerald-700" />
+            <div className="border-rule bg-paper flex items-center gap-3 rounded-2xl border p-3.5">
+              <Mail aria-hidden="true" className="size-4 shrink-0 text-amber-600" />
               <div className="min-w-0 flex-1">
-                <dt className="font-medium text-stone-500">Email Dinas</dt>
-                <dd className="mt-0.5 truncate font-bold text-stone-900">
+                <dt className="text-ink-muted font-medium">Email Dinas</dt>
+                <dd className="mt-0.5 truncate font-bold text-neutral-900">
                   {user.email ?? 'Belum terdaftar'}
                 </dd>
               </div>
@@ -387,7 +389,7 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
                   size="sm"
                   variant="outline"
                   onClick={handleCopyEmail}
-                  className="border-cream-border bg-cream-surface h-8 shrink-0 rounded-lg px-2.5 text-xs font-semibold"
+                  className="border-rule bg-paper-card h-8 shrink-0 rounded-lg px-2.5 text-xs font-semibold"
                 >
                   {copiedEmail ? (
                     <>
@@ -403,20 +405,20 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
                 </Button>
               ) : null}
             </div>
-            <div className="border-cream-border bg-paper flex items-start gap-3 rounded-xl border p-3">
-              <Phone aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-700" />
+            <div className="border-rule bg-paper flex items-start gap-3 rounded-2xl border p-3.5">
+              <Phone aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
               <div className="min-w-0">
-                <dt className="font-medium text-stone-500">Nomor Telepon</dt>
-                <dd className="mt-0.5 font-bold text-stone-900 tabular-nums">
+                <dt className="text-ink-muted font-medium">Nomor Telepon</dt>
+                <dd className="mt-0.5 font-bold text-neutral-900 tabular-nums">
                   {user.phone ?? '-'}
                 </dd>
               </div>
             </div>
-            <div className="border-cream-border bg-paper flex items-start gap-3 rounded-xl border p-3">
-              <User aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-700" />
+            <div className="border-rule bg-paper flex items-start gap-3 rounded-2xl border p-3.5">
+              <User aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
               <div className="min-w-0">
-                <dt className="font-medium text-stone-500">Jenis Kelamin</dt>
-                <dd className="mt-0.5 font-bold text-stone-900">{GENDER_LABELS[user.gender]}</dd>
+                <dt className="text-ink-muted font-medium">Jenis Kelamin</dt>
+                <dd className="mt-0.5 font-bold text-neutral-900">{GENDER_LABELS[user.gender]}</dd>
               </div>
             </div>
           </dl>
@@ -426,38 +428,38 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
       <section className={`${panel} sm:p-6`} aria-labelledby="sessions-info-heading">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 id="sessions-info-heading" className="text-sm font-bold text-stone-900">
+            <h2 id="sessions-info-heading" className="text-sm font-bold text-neutral-900">
               Aktivitas & Sesi Aktif
             </h2>
             <p className="text-muted-foreground mt-0.5 text-xs">
               Riwayat login terakhir dan perangkat yang sedang aktif (maks. 10 sesi terbaru).
             </p>
           </div>
-          <Badge className="bg-cream-sand border-transparent text-stone-900 tabular-nums">
+          <Badge className="border-transparent bg-neutral-100 text-neutral-900 tabular-nums">
             {user.activeSessionCount} Sesi Aktif
           </Badge>
         </div>
 
         <dl className="mt-4 grid gap-3 text-xs sm:grid-cols-3">
-          <div className="border-cream-border bg-paper rounded-xl border p-3">
+          <div className="border-rule bg-paper rounded-2xl border p-3.5">
             <dt className="text-muted-foreground flex items-center gap-1.5 font-medium">
-              <Clock aria-hidden="true" className="size-3.5 text-emerald-700" />
+              <Clock aria-hidden="true" className="size-3.5 text-amber-600" />
               Login Terakhir
             </dt>
-            <dd className="mt-1 font-bold text-stone-900">{formatTimestamp(user.lastLoginAt)}</dd>
+            <dd className="mt-1 font-bold text-neutral-900">{formatTimestamp(user.lastLoginAt)}</dd>
           </div>
-          <div className="border-cream-border bg-paper rounded-xl border p-3">
+          <div className="border-rule bg-paper rounded-2xl border p-3.5">
             <dt className="text-muted-foreground font-medium">Dibuat Pada</dt>
-            <dd className="mt-1 font-bold text-stone-900">{formatTimestamp(user.createdAt)}</dd>
+            <dd className="mt-1 font-bold text-neutral-900">{formatTimestamp(user.createdAt)}</dd>
           </div>
-          <div className="border-cream-border bg-paper rounded-xl border p-3">
+          <div className="border-rule bg-paper rounded-2xl border p-3.5">
             <dt className="text-muted-foreground font-medium">Diperbarui Pada</dt>
-            <dd className="mt-1 font-bold text-stone-900">{formatTimestamp(user.updatedAt)}</dd>
+            <dd className="mt-1 font-bold text-neutral-900">{formatTimestamp(user.updatedAt)}</dd>
           </div>
         </dl>
 
         {user.activeSessions.length === 0 ? (
-          <p className="text-muted-foreground border-cream-border bg-paper mt-4 rounded-xl border px-4 py-6 text-center text-xs">
+          <p className="text-muted-foreground border-rule bg-paper mt-4 rounded-2xl border px-4 py-6 text-center text-xs">
             Tidak ada sesi perangkat aktif saat ini.
           </p>
         ) : (
@@ -465,17 +467,17 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
             {user.activeSessions.map((session) => (
               <li
                 key={session.id}
-                className="border-cream-border bg-paper flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs"
+                className="border-rule bg-paper flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <span
                     aria-hidden="true"
-                    className="bg-cream-sand grid size-8 shrink-0 place-items-center rounded-lg text-emerald-800"
+                    className="bg-accent-amber/20 grid size-8 shrink-0 place-items-center rounded-lg text-neutral-900"
                   >
                     <MonitorSmartphone className="size-4" />
                   </span>
                   <div className="min-w-0">
-                    <p className="max-w-md truncate font-semibold text-stone-900">
+                    <p className="max-w-md truncate font-semibold text-neutral-900">
                       {session.userAgent ?? 'Perangkat tidak diketahui'}
                     </p>
                     <p className="text-muted-foreground text-xs-tight tabular-nums">
@@ -485,7 +487,7 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
                     </p>
                   </div>
                 </div>
-                <Badge className="bg-cream-sand border-transparent text-stone-800">
+                <Badge className="border-transparent bg-neutral-100 text-neutral-800">
                   {session.remember ? 'Sesi Persisten' : 'Sesi Sementara'}
                 </Badge>
               </li>

@@ -58,7 +58,7 @@ export function DeleteUserDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={(next) => !isSubmitting && onOpenChange(next)}>
-      <AlertDialogContent className="border-cream-border bg-cream-surface w-11/12 rounded-2xl p-6 shadow-2xl sm:w-full sm:max-w-md">
+      <AlertDialogContent className="border-rule bg-paper-card w-11/12 rounded-3xl p-6 shadow-2xl sm:w-full sm:max-w-md">
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2 text-lg font-extrabold text-stone-900">
             <Trash2 aria-hidden="true" className="size-5 text-rose-600" />
