@@ -45,7 +45,6 @@ import {
   DEPARTMENT_LABELS,
   EMPLOYEE_TYPE_LABELS,
   USER_PAGE_SIZE_OPTIONS,
-  USER_ROLE_LABELS,
 } from '@/constants/users';
 
 import {
@@ -250,21 +249,21 @@ export function UserTable({
         tabIndex={0}
         className="border-cream-border focus-visible:outline-ring overflow-x-auto rounded-xl border focus-visible:outline-2 focus-visible:outline-offset-2"
       >
-        <Table className="min-w-200 whitespace-nowrap" aria-labelledby="users-list-heading">
+        <Table className="min-w-200 text-sm whitespace-nowrap" aria-labelledby="users-list-heading">
           <TableHeader className="bg-cream-sand">
             <TableRow className="hover:bg-cream-sand">
-              <TableHead>Pegawai</TableHead>
-              <TableHead>NIP</TableHead>
-              <TableHead>Status Kepegawaian</TableHead>
-              <TableHead>Bagian</TableHead>
-              <TableHead>Peran & Status</TableHead>
-              <TableHead className="text-right">Aksi</TableHead>
+              <TableHead className="h-11 text-xs">Pegawai</TableHead>
+              <TableHead className="h-11 text-xs">NIP</TableHead>
+              <TableHead className="h-11 text-xs">Status Kepegawaian</TableHead>
+              <TableHead className="h-11 text-xs">Bagian</TableHead>
+              <TableHead className="h-11 text-xs">Status</TableHead>
+              <TableHead className="h-11 text-right text-xs">Aksi</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {items.length === 0 ? (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={6} className="py-12 text-center text-stone-600">
+                <TableCell colSpan={6} className="py-12 text-center text-sm text-stone-600">
                   {hasActiveFilters
                     ? 'Tidak ada pengguna yang cocok dengan pencarian atau filter saat ini.'
                     : 'Belum ada data pengguna. Klik "Tambah Pengguna" untuk menambahkan akun baru.'}
@@ -275,18 +274,18 @@ export function UserTable({
                 const isSelf = user.id === currentUserId;
                 return (
                   <TableRow key={user.id}>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
+                    <TableCell className="py-4">
+                      <div className="flex items-center gap-3.5">
                         <span
                           aria-hidden="true"
-                          className="grid size-9 shrink-0 place-items-center rounded-xl bg-stone-900 text-xs font-extrabold text-white"
+                          className="grid size-10 shrink-0 place-items-center rounded-xl bg-stone-900 text-xs font-extrabold text-white"
                         >
                           {getInitials(user.fullName)}
                         </span>
                         <div className="min-w-0">
                           <Link
                             to={`/dashboard/users/${user.slug}`}
-                            className="block max-w-56 truncate font-bold text-stone-900 hover:text-emerald-800 hover:underline"
+                            className="block max-w-64 truncate text-sm font-bold text-stone-900 hover:text-emerald-800 hover:underline"
                           >
                             {user.fullName}
                           </Link>
@@ -297,52 +296,45 @@ export function UserTable({
                       </div>
                     </TableCell>
 
-                    <TableCell className="font-medium text-stone-800 tabular-nums">
+                    <TableCell className="py-4 text-sm font-medium text-stone-800 tabular-nums">
                       {user.nip ?? '-'}
                     </TableCell>
 
-                    <TableCell>
-                      <Badge className={EMPLOYEE_TYPE_BADGE_CLASS[user.employeeType]}>
+                    <TableCell className="py-4">
+                      <Badge
+                        className={`px-2.5 py-1 text-xs ${EMPLOYEE_TYPE_BADGE_CLASS[user.employeeType]}`}
+                      >
                         {EMPLOYEE_TYPE_LABELS[user.employeeType]}
                       </Badge>
                     </TableCell>
 
-                    <TableCell>
+                    <TableCell className="py-4">
                       {user.department ? (
-                        <Badge className={DEPARTMENT_BADGE_CLASS[user.department]}>
+                        <Badge
+                          className={`px-2.5 py-1 text-xs ${DEPARTMENT_BADGE_CLASS[user.department]}`}
+                        >
                           {DEPARTMENT_LABELS[user.department]}
                         </Badge>
                       ) : (
-                        <span className="text-muted-foreground block font-medium">
+                        <span className="text-muted-foreground block text-sm font-medium">
                           Lintas Bagian / Sekretariat
                         </span>
                       )}
                     </TableCell>
 
-                    <TableCell>
-                      <div className="flex items-center gap-1.5">
-                        <Badge
-                          className={
-                            user.role === 'admin'
-                              ? 'border-transparent bg-stone-900 text-white'
-                              : 'bg-cream-sand border-transparent text-stone-800'
-                          }
-                        >
-                          {USER_ROLE_LABELS[user.role]}
-                        </Badge>
-                        <Badge
-                          className={
-                            user.isActive
-                              ? 'border-transparent bg-emerald-100 text-emerald-900'
-                              : 'border-transparent bg-rose-100 text-rose-800'
-                          }
-                        >
-                          {user.isActive ? 'Aktif' : 'Nonaktif'}
-                        </Badge>
-                      </div>
+                    <TableCell className="py-4">
+                      <Badge
+                        className={
+                          user.isActive
+                            ? 'border-transparent bg-emerald-100 px-2.5 py-1 text-xs text-emerald-900'
+                            : 'border-transparent bg-rose-100 px-2.5 py-1 text-xs text-rose-800'
+                        }
+                      >
+                        {user.isActive ? 'Aktif' : 'Nonaktif'}
+                      </Badge>
                     </TableCell>
 
-                    <TableCell className="text-right">
+                    <TableCell className="py-4 text-right">
                       <DropdownMenu modal={false}>
                         <DropdownMenuTrigger asChild>
                           <Button
@@ -350,7 +342,7 @@ export function UserTable({
                             variant="outline"
                             size="icon"
                             aria-label={`Aksi untuk ${user.fullName}`}
-                            className="border-cream-border bg-cream-surface hover:bg-cream-hover size-8 rounded-lg text-stone-800"
+                            className="border-cream-border bg-cream-surface hover:bg-cream-hover size-9 rounded-lg text-stone-800"
                           >
                             <MoreHorizontal aria-hidden="true" className="size-4" />
                           </Button>
@@ -419,7 +411,7 @@ export function UserTable({
         </Table>
       </div>
 
-      <div className="flex flex-col gap-3 pt-1 text-xs sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 pt-1 text-sm sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted-foreground tabular-nums">
           {totalFiltered === 0 ? (
             'Menampilkan 0 pengguna'
@@ -441,7 +433,7 @@ export function UserTable({
             >
               <SelectTrigger
                 aria-label="Jumlah baris per halaman"
-                className="border-cream-border bg-paper h-8 w-18 rounded-lg"
+                className="border-cream-border bg-paper h-9 w-19 rounded-lg text-sm"
               >
                 <SelectValue />
               </SelectTrigger>
@@ -467,7 +459,7 @@ export function UserTable({
               disabled={query.page <= 1}
               aria-label="Halaman sebelumnya"
               onClick={() => updateParams({ page: query.page > 2 ? String(query.page - 1) : null })}
-              className="border-cream-border bg-cream-surface hover:bg-cream-hover size-8 rounded-lg"
+              className="border-cream-border bg-cream-surface hover:bg-cream-hover size-9 rounded-lg"
             >
               <ChevronLeft aria-hidden="true" className="size-4" />
             </Button>
@@ -478,7 +470,7 @@ export function UserTable({
               disabled={query.page >= totalPages}
               aria-label="Halaman berikutnya"
               onClick={() => updateParams({ page: String(query.page + 1) })}
-              className="border-cream-border bg-cream-surface hover:bg-cream-hover size-8 rounded-lg"
+              className="border-cream-border bg-cream-surface hover:bg-cream-hover size-9 rounded-lg"
             >
               <ChevronRight aria-hidden="true" className="size-4" />
             </Button>
