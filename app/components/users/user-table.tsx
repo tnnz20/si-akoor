@@ -249,15 +249,15 @@ export function UserTable({
         tabIndex={0}
         className="border-cream-border focus-visible:outline-ring overflow-x-auto rounded-xl border focus-visible:outline-2 focus-visible:outline-offset-2"
       >
-        <Table className="min-w-200 text-sm whitespace-nowrap" aria-labelledby="users-list-heading">
+        <Table className="min-w-176 text-sm whitespace-nowrap" aria-labelledby="users-list-heading">
           <TableHeader className="bg-cream-sand">
             <TableRow className="hover:bg-cream-sand">
-              <TableHead className="h-11 text-xs">Pegawai</TableHead>
-              <TableHead className="h-11 text-xs">NIP</TableHead>
-              <TableHead className="h-11 text-xs">Status Kepegawaian</TableHead>
-              <TableHead className="h-11 text-xs">Bagian</TableHead>
-              <TableHead className="h-11 text-xs">Status</TableHead>
-              <TableHead className="h-11 text-right text-xs">Aksi</TableHead>
+              <TableHead className="h-11 pr-2.5 pl-4 text-xs">Pegawai</TableHead>
+              <TableHead className="h-11 px-2.5 text-xs">NIP</TableHead>
+              <TableHead className="h-11 px-2.5 text-xs">Kepegawaian</TableHead>
+              <TableHead className="h-11 px-2.5 text-xs">Bagian</TableHead>
+              <TableHead className="h-11 px-2.5 text-xs">Status</TableHead>
+              <TableHead className="h-11 pr-4 pl-2.5 text-right text-xs">Aksi</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -274,8 +274,8 @@ export function UserTable({
                 const isSelf = user.id === currentUserId;
                 return (
                   <TableRow key={user.id}>
-                    <TableCell className="py-4">
-                      <div className="flex items-center gap-3.5">
+                    <TableCell className="py-4 pr-2.5 pl-4">
+                      <div className="flex items-center gap-3">
                         <span
                           aria-hidden="true"
                           className="grid size-10 shrink-0 place-items-center rounded-xl bg-stone-900 text-xs font-extrabold text-white"
@@ -285,7 +285,7 @@ export function UserTable({
                         <div className="min-w-0">
                           <Link
                             to={`/dashboard/users/${user.slug}`}
-                            className="block max-w-64 truncate text-sm font-bold text-stone-900 hover:text-emerald-800 hover:underline"
+                            className="block max-w-44 truncate text-sm font-bold text-stone-900 hover:text-emerald-800 hover:underline 2xl:max-w-56"
                           >
                             {user.fullName}
                           </Link>
@@ -296,11 +296,11 @@ export function UserTable({
                       </div>
                     </TableCell>
 
-                    <TableCell className="py-4 text-sm font-medium text-stone-800 tabular-nums">
+                    <TableCell className="px-2.5 py-4 text-sm font-medium text-stone-800 tabular-nums">
                       {user.nip ?? '-'}
                     </TableCell>
 
-                    <TableCell className="py-4">
+                    <TableCell className="px-2.5 py-4">
                       <Badge
                         className={`px-2.5 py-1 text-xs ${EMPLOYEE_TYPE_BADGE_CLASS[user.employeeType]}`}
                       >
@@ -308,21 +308,21 @@ export function UserTable({
                       </Badge>
                     </TableCell>
 
-                    <TableCell className="py-4">
+                    <TableCell className="px-2.5 py-4 whitespace-normal">
                       {user.department ? (
                         <Badge
-                          className={`px-2.5 py-1 text-xs ${DEPARTMENT_BADGE_CLASS[user.department]}`}
+                          className={`px-2.5 py-1 text-left text-xs leading-snug ${DEPARTMENT_BADGE_CLASS[user.department]}`}
                         >
                           {DEPARTMENT_LABELS[user.department]}
                         </Badge>
                       ) : (
-                        <span className="text-muted-foreground block text-sm font-medium">
+                        <span className="text-muted-foreground block text-sm leading-snug font-medium">
                           Lintas Bagian / Sekretariat
                         </span>
                       )}
                     </TableCell>
 
-                    <TableCell className="py-4">
+                    <TableCell className="px-2.5 py-4">
                       <Badge
                         className={
                           user.isActive
@@ -334,7 +334,7 @@ export function UserTable({
                       </Badge>
                     </TableCell>
 
-                    <TableCell className="py-4 text-right">
+                    <TableCell className="py-4 pr-4 pl-2.5 text-right">
                       <DropdownMenu modal={false}>
                         <DropdownMenuTrigger asChild>
                           <Button

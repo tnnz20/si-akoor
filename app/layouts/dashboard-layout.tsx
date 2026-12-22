@@ -223,7 +223,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
             </div>
           </header>
 
-          <main className="mx-auto max-w-6xl min-w-0 px-4 pt-6 pb-10 sm:px-6 lg:px-8">
+          <main className="mx-auto w-full max-w-7xl min-w-0 px-4 pt-6 pb-10 sm:px-6 lg:px-8">
             <Outlet context={{ unit } satisfies DashboardOutletContext} />
           </main>
         </div>
