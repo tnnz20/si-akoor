@@ -91,6 +91,7 @@ export interface ApelSessionDetail {
   audioMimeType: string | null;
   audioSize: number | null;
   hasAudio: boolean;
+  audioVersion: string | null;
   transcript: string | null;
   transcriptStatus: ApelTranscriptStatus;
   transcriptError: string | null;
@@ -99,6 +100,12 @@ export interface ApelSessionDetail {
   counts: ApelAttendanceCounts;
   employees: ApelAttendanceRowItem[];
   filteredCount: number;
+}
+
+export interface ApelSessionTarget {
+  id: string;
+  title: string;
+  apelDate: number;
 }
 
 export type ApelActionIntent =

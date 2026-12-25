@@ -1,4 +1,4 @@
-import { type SubmitEvent, useEffect, useRef, useState } from 'react';
+import { type SubmitEvent, useCallback, useEffect, useState } from 'react';
 
 import { createApelSessionSchema, extractApelFieldErrors } from '@/schema/apel';
 import { useFetcher, useNavigate } from 'react-router';
@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { getTodayWitaIsoDate } from '@/lib/apel';
 
+import { useApelActionFeedback } from '@/components/apel/use-apel-action-feedback';
 import { FIELD_ERROR_CLASS, INPUT_ERROR_CLASS } from '@/components/shared/ui-classes';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,54 +32,94 @@ interface CreateApelDialogProps {
 }
 
 export function CreateApelDialog({ open, onOpenChange }: CreateApelDialogProps) {
+  const [isPending, setIsPending] = useState(false);
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (!nextOpen && isPending) return;
+    onOpenChange(nextOpen);
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="border-rule bg-paper-card rounded-3xl sm:max-w-md">
-        {open ? <CreateApelForm onClose={() => onOpenChange(false)} /> : null}
+        {open ? (
+          <CreateApelForm onClose={() => onOpenChange(false)} onPendingChange={setIsPending} />
+        ) : null}
       </DialogContent>
     </Dialog>
   );
 }
 
-function CreateApelForm({ onClose }: { onClose: () => void }) {
+function CreateApelForm({
+  onClose,
+  onPendingChange,
+}: {
+  onClose: () => void;
+  onPendingChange: (pending: boolean) => void;
+}) {
   const fetcher = useFetcher<ApelActionData>();
   const navigate = useNavigate();
-  const prevStateRef = useRef(fetcher.state);
 
   const [title, setTitle] = useState('');
   const [apelDate, setApelDate] = useState(() => getTodayWitaIsoDate());
   const [localErrors, setLocalErrors] = useState<ApelFieldErrors>({});
+  const [clearedServerFields, setClearedServerFields] = useState<ReadonlySet<string>>(
+    () => new Set()
+  );
+  const [hasSubmitted, setHasSubmitted] = useState(false);
 
   const isPending = fetcher.state !== 'idle';
-  const serverErrors =
-    fetcher.data && !fetcher.data.ok && fetcher.data.intent === 'create-session'
-      ? (fetcher.data.fieldErrors ?? {})
-      : {};
-  const fieldErrors = { ...serverErrors, ...localErrors };
 
   useEffect(() => {
-    const prevState = prevStateRef.current;
-    prevStateRef.current = fetcher.state;
+    onPendingChange(isPending);
+  }, [isPending, onPendingChange]);
 
-    if (prevState !== 'idle' && fetcher.state === 'idle' && fetcher.data) {
-      if (fetcher.data.intent !== 'create-session') return;
-      if (fetcher.data.ok) {
-        toast.success(fetcher.data.message);
-        onClose();
-        if (fetcher.data.sessionId) {
-          void navigate(`${DASHBOARD_LINKS.apel.href}/${fetcher.data.sessionId}`);
-        }
-      } else {
-        toast.error('Gagal membuat kegiatan apel', { description: fetcher.data.error });
+  const handleSuccess = useCallback(
+    (result: Extract<ApelActionData, { ok: true }>) => {
+      onClose();
+      if (result.sessionId) {
+        void navigate(`${DASHBOARD_LINKS.apel.href}/${result.sessionId}`);
       }
-    }
-  }, [fetcher.state, fetcher.data, navigate, onClose]);
+    },
+    [navigate, onClose]
+  );
 
-  function clearError(field: string) {
+  useApelActionFeedback({
+    fetcher,
+    intent: 'create-session',
+    errorTitle: 'Gagal membuat kegiatan apel',
+    onSuccess: handleSuccess,
+  });
+
+  const serverErrors =
+    hasSubmitted &&
+    fetcher.state === 'idle' &&
+    fetcher.data &&
+    !fetcher.data.ok &&
+    fetcher.data.intent === 'create-session'
+      ? (fetcher.data.fieldErrors ?? {})
+      : {};
+
+  function getFieldError(field: 'title' | 'apelDate'): string | undefined {
+    if (localErrors[field]) return localErrors[field];
+    if (!clearedServerFields.has(field) && serverErrors[field]) return serverErrors[field];
+    return undefined;
+  }
+
+  const titleError = getFieldError('title');
+  const apelDateError = getFieldError('apelDate');
+
+  function clearError(field: 'title' | 'apelDate') {
     setLocalErrors((prev) => {
       if (!prev[field]) return prev;
       const next = { ...prev };
       delete next[field];
+      return next;
+    });
+    setClearedServerFields((prev) => {
+      if (prev.has(field)) return prev;
+      const next = new Set(prev);
+      next.add(field);
       return next;
     });
   }
@@ -93,6 +134,8 @@ function CreateApelForm({ onClose }: { onClose: () => void }) {
     }
 
     setLocalErrors({});
+    setClearedServerFields(new Set());
+    setHasSubmitted(true);
     const formData = new FormData();
     formData.set('intent', 'create-session');
     formData.set('title', parsed.data.title);
@@ -132,15 +175,15 @@ function CreateApelForm({ onClose }: { onClose: () => void }) {
               clearError('title');
             }}
             placeholder="Contoh: Apel Pagi Senin, Apel KORPRI"
-            aria-invalid={fieldErrors.title ? 'true' : undefined}
-            aria-describedby={fieldErrors.title ? 'create-apel-title-error' : undefined}
+            aria-invalid={titleError ? 'true' : undefined}
+            aria-describedby={titleError ? 'create-apel-title-error' : undefined}
             className={`border-rule bg-paper mt-1.5 rounded-xl text-sm ${
-              fieldErrors.title ? INPUT_ERROR_CLASS : ''
+              titleError ? INPUT_ERROR_CLASS : ''
             }`}
           />
-          {fieldErrors.title ? (
+          {titleError ? (
             <p id="create-apel-title-error" role="alert" className={FIELD_ERROR_CLASS}>
-              {fieldErrors.title}
+              {titleError}
             </p>
           ) : null}
         </div>
@@ -158,15 +201,15 @@ function CreateApelForm({ onClose }: { onClose: () => void }) {
               setApelDate(event.target.value);
               clearError('apelDate');
             }}
-            aria-invalid={fieldErrors.apelDate ? 'true' : undefined}
-            aria-describedby={fieldErrors.apelDate ? 'create-apel-date-error' : undefined}
+            aria-invalid={apelDateError ? 'true' : undefined}
+            aria-describedby={apelDateError ? 'create-apel-date-error' : undefined}
             className={`border-rule bg-paper mt-1.5 rounded-xl text-sm ${
-              fieldErrors.apelDate ? INPUT_ERROR_CLASS : ''
+              apelDateError ? INPUT_ERROR_CLASS : ''
             }`}
           />
-          {fieldErrors.apelDate ? (
+          {apelDateError ? (
             <p id="create-apel-date-error" role="alert" className={FIELD_ERROR_CLASS}>
-              {fieldErrors.apelDate}
+              {apelDateError}
             </p>
           ) : null}
         </div>

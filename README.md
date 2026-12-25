@@ -126,13 +126,17 @@ make db-migrate ssh=true
 ### 5. Seed Database
 
 ```bash
-# Seed admin + bundled sample employees (scripts/data/employees.csv) + sample surveys locally:
+# Seed admin + bundled sample employees (scripts/data/employees.csv) + sample surveys + sample apel sessions locally:
 make db-seed
 # or: npm run db:seed
 
 # Seed sample surveys only (idempotent; skipped on --ssh / production unless --allow-sample-seed):
 make db-seed-surveys
 # or: npm run db:seed:surveys
+
+# Seed sample apel sessions only (idempotent; skipped on --ssh / production unless --allow-sample-seed):
+make db-seed-apel
+# or: npm run db:seed:apel
 
 # Seed employees only from bundled CSV or a custom CSV file (validated via app/schema/employee-seed.ts):
 make db-seed-employees
@@ -145,7 +149,7 @@ make db-seed-admin
 make db-seed-admin force=true
 
 # Remote DB over SSH tunnel (requires explicit ADMIN_PASSWORD / DEFAULT_USER_PASSWORD in env;
-# .env.example leaves passwords blank, and bundled sample employees & sample surveys are skipped unless --allow-sample-seed is passed):
+# .env.example leaves passwords blank, and bundled sample employees, sample surveys & sample apel sessions are skipped unless --allow-sample-seed is passed):
 make db-seed ssh=true
 make db-seed-admin ssh=true
 make db-seed-employees ssh=true file=path/to/employees.csv
@@ -184,7 +188,7 @@ make start
 | `make db-generate`                                    | `npm run db:generate`                                    | Generate Drizzle SQL migration files                                                |
 | `make db-migrate [ssh=true]`                          | `npm run db:migrate [-- --ssh]`                          | Apply Drizzle migrations locally or over SSH                                        |
 | `make db-push`                                        | `npm run db:push`                                        | Push schema changes directly without migration files                                |
-| `make db-seed [ssh=true] [file=<path>]`               | `npm run db:seed [-- --ssh --file <path>]`               | Run database seeders (skips bundled sample CSV & surveys on remote/prod)            |
+| `make db-seed [ssh=true] [file=<path>]`               | `npm run db:seed [-- --ssh --file <path>]`               | Run database seeders (skips bundled sample CSV, surveys & apel on remote/prod)      |
 | `make db-seed-admin [ssh=true] [force=true]`          | `npm run db:seed:admin [-- --ssh --force-update]`        | Seed admin account only (`force=true` resets existing from `.env`)                  |
 | `make db-seed-employees [ssh=true] [file=<p>]`        | `npm run db:seed:employees [-- --ssh --file <path>]`     | Seed employees from CSV (defaults to `scripts/data/employees.csv`)                  |
 | `make db-seed-surveys [ssh=true] [allow_sample=true]` | `npm run db:seed:surveys [-- --ssh --allow-sample-seed]` | Seed idempotent local sample surveys (skipped on remote/prod unless opted in)       |

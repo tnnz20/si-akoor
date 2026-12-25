@@ -138,13 +138,6 @@ export function createApelAudioClientFileSchema(maxBytes = MAX_APEL_AUDIO_BYTES_
     );
 }
 
-export const apelAudioClientFileSchema = createApelAudioClientFileSchema();
-
-export type CreateApelSessionInput = z.infer<typeof createApelSessionSchema>;
-export type EditApelSessionInput = z.infer<typeof editApelSessionSchema>;
-export type UpdateAttendanceInput = z.output<typeof updateAttendanceSchema>;
-export type BulkAttendanceInput = z.output<typeof bulkAttendanceSchema>;
-
 export function parseApelListQuery(
   searchParams: URLSearchParams,
   allowStatusFilter: boolean

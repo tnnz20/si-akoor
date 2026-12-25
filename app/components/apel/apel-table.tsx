@@ -97,7 +97,7 @@ export function ApelTable({
       if (!value) next.delete(key);
       else next.set(key, value);
     }
-    if (resetPage) next.delete('page');
+    if (resetPage || next.get('page') === '1') next.delete('page');
     if (next.get('period') === 'all') next.delete('period');
     if (next.get('limit') === String(DEFAULT_PAGE_SIZE)) next.delete('limit');
     setSearchParams(next);
@@ -133,6 +133,7 @@ export function ApelTable({
             />
             <Input
               type="text"
+              enterKeyHint="search"
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
               placeholder="Cari judul apel..."
@@ -265,7 +266,7 @@ export function ApelTable({
                   key={item.id}
                   className="border-rule hover:bg-paper/80 transition-colors duration-150"
                 >
-                  <TableCell className="py-3.5 pl-4">
+                  <th scope="row" className="p-2 py-3.5 pl-4 text-left align-middle font-normal">
                     <div className="flex items-center gap-3">
                       <span
                         aria-hidden="true"
@@ -285,7 +286,7 @@ export function ApelTable({
                         </span>
                       </div>
                     </div>
-                  </TableCell>
+                  </th>
                   <TableCell className="py-3.5">
                     {item.hasAudio ? (
                       <div className="flex items-center gap-2">
@@ -322,7 +323,7 @@ export function ApelTable({
                   ) : null}
                   <TableCell className="py-3.5 pr-4 text-right whitespace-nowrap">
                     {isAdmin ? (
-                      <DropdownMenu>
+                      <DropdownMenu modal={false}>
                         <DropdownMenuTrigger asChild>
                           <Button
                             type="button"
@@ -430,7 +431,9 @@ export function ApelTable({
               variant="outline"
               size="icon"
               disabled={query.page <= 1}
-              onClick={() => updateParams({ page: String(query.page - 1) })}
+              onClick={() =>
+                updateParams({ page: query.page - 1 <= 1 ? null : String(query.page - 1) })
+              }
               aria-label="Halaman sebelumnya"
               className="border-rule bg-paper-card size-8 rounded-lg"
             >

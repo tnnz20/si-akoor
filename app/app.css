@@ -34,11 +34,6 @@
   --color-accent-indigo: oklch(0.55 0.22 275);
   --color-status-green: oklch(0.7 0.17 155);
 
-  --color-cream-surface: oklch(0.996 0.005 85);
-  --color-cream-sand: oklch(0.946 0.015 80);
-  --color-cream-border: oklch(0.905 0.018 78);
-  --color-cream-hover: oklch(0.928 0.019 79);
-
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-hand: 'Caveat', cursive;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;

@@ -1,4 +1,11 @@
-import { type ChangeEvent, type SubmitEvent, useEffect, useRef, useState } from 'react';
+import {
+  type ChangeEvent,
+  type SubmitEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import {
   createApelAudioClientFileSchema,
@@ -10,6 +17,7 @@ import { toast } from 'sonner';
 
 import { formatFileSize } from '@/lib/apel';
 
+import { useApelActionFeedback } from '@/components/apel/use-apel-action-feedback';
 import {
   DASHBOARD_PANEL_CLASS,
   FIELD_ERROR_CLASS,
@@ -72,18 +80,16 @@ export function ApelAudioTranscriptSection({
   const revalidator = useRevalidator();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const uploadStateRef = useRef(uploadFetcher.state);
-  const deleteStateRef = useRef(deleteAudioFetcher.state);
-  const retryStateRef = useRef(retryFetcher.state);
-  const transcriptStateRef = useRef(transcriptFetcher.state);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [audioError, setAudioError] = useState<string | null>(null);
+  const [audioServerErrorDismissed, setAudioServerErrorDismissed] = useState(false);
   const [removeDialogOpen, setRemoveDialogOpen] = useState(false);
 
   const [transcriptText, setTranscriptText] = useState(session.transcript ?? '');
   const [prevSessionTranscript, setPrevSessionTranscript] = useState(session.transcript);
   const [transcriptError, setTranscriptError] = useState<string | null>(null);
+  const [transcriptServerErrorDismissed, setTranscriptServerErrorDismissed] = useState(false);
   const [prevUploadData, setPrevUploadData] = useState(uploadFetcher.data);
   const [prevDeleteData, setPrevDeleteData] = useState(deleteAudioFetcher.data);
   const [prevTranscriptData, setPrevTranscriptData] = useState(transcriptFetcher.data);
@@ -94,6 +100,7 @@ export function ApelAudioTranscriptSection({
   }
   if (uploadFetcher.data !== prevUploadData) {
     setPrevUploadData(uploadFetcher.data);
+    setAudioServerErrorDismissed(false);
     if (uploadFetcher.data?.intent === 'upload-audio' && uploadFetcher.data.ok) {
       setSelectedFile(null);
       setAudioError(null);
@@ -107,12 +114,14 @@ export function ApelAudioTranscriptSection({
   }
   if (transcriptFetcher.data !== prevTranscriptData) {
     setPrevTranscriptData(transcriptFetcher.data);
+    setTranscriptServerErrorDismissed(false);
     if (transcriptFetcher.data?.intent === 'save-transcript' && transcriptFetcher.data.ok) {
       setTranscriptError(null);
     }
   }
 
   const uploadServerError =
+    !audioServerErrorDismissed &&
     uploadFetcher.state === 'idle' &&
     uploadFetcher.data &&
     !uploadFetcher.data.ok &&
@@ -122,6 +131,7 @@ export function ApelAudioTranscriptSection({
   const displayedAudioError = audioError ?? uploadServerError;
 
   const transcriptServerError =
+    !transcriptServerErrorDismissed &&
     transcriptFetcher.state === 'idle' &&
     transcriptFetcher.data &&
     !transcriptFetcher.data.ok &&
@@ -141,58 +151,31 @@ export function ApelAudioTranscriptSection({
     return () => clearInterval(timer);
   }, [session.transcriptStatus, revalidator]);
 
-  useEffect(() => {
-    const prev = uploadStateRef.current;
-    uploadStateRef.current = uploadFetcher.state;
-    if (prev !== 'idle' && uploadFetcher.state === 'idle' && uploadFetcher.data) {
-      if (uploadFetcher.data.intent !== 'upload-audio') return;
-      if (uploadFetcher.data.ok) {
-        toast.success(uploadFetcher.data.message);
-        if (fileInputRef.current) fileInputRef.current.value = '';
-      } else {
-        toast.error('Gagal mengunggah audio', { description: uploadFetcher.data.error });
-      }
-    }
-  }, [uploadFetcher.state, uploadFetcher.data]);
+  const handleUploadSuccess = useCallback(() => {
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  }, []);
 
-  useEffect(() => {
-    const prev = deleteStateRef.current;
-    deleteStateRef.current = deleteAudioFetcher.state;
-    if (prev !== 'idle' && deleteAudioFetcher.state === 'idle' && deleteAudioFetcher.data) {
-      if (deleteAudioFetcher.data.intent !== 'delete-audio') return;
-      if (deleteAudioFetcher.data.ok) {
-        toast.success(deleteAudioFetcher.data.message);
-      } else {
-        toast.error('Gagal menghapus audio', { description: deleteAudioFetcher.data.error });
-      }
-    }
-  }, [deleteAudioFetcher.state, deleteAudioFetcher.data]);
-
-  useEffect(() => {
-    const prev = retryStateRef.current;
-    retryStateRef.current = retryFetcher.state;
-    if (prev !== 'idle' && retryFetcher.state === 'idle' && retryFetcher.data) {
-      if (retryFetcher.data.intent !== 'transcribe-audio') return;
-      if (retryFetcher.data.ok) {
-        toast.success(retryFetcher.data.message);
-      } else {
-        toast.error('Gagal memulai transkripsi', { description: retryFetcher.data.error });
-      }
-    }
-  }, [retryFetcher.state, retryFetcher.data]);
-
-  useEffect(() => {
-    const prev = transcriptStateRef.current;
-    transcriptStateRef.current = transcriptFetcher.state;
-    if (prev !== 'idle' && transcriptFetcher.state === 'idle' && transcriptFetcher.data) {
-      if (transcriptFetcher.data.intent !== 'save-transcript') return;
-      if (transcriptFetcher.data.ok) {
-        toast.success(transcriptFetcher.data.message);
-      } else {
-        toast.error('Gagal menyimpan transkrip', { description: transcriptFetcher.data.error });
-      }
-    }
-  }, [transcriptFetcher.state, transcriptFetcher.data]);
+  useApelActionFeedback({
+    fetcher: uploadFetcher,
+    intent: 'upload-audio',
+    errorTitle: 'Gagal mengunggah audio',
+    onSuccess: handleUploadSuccess,
+  });
+  useApelActionFeedback({
+    fetcher: deleteAudioFetcher,
+    intent: 'delete-audio',
+    errorTitle: 'Gagal menghapus audio',
+  });
+  useApelActionFeedback({
+    fetcher: retryFetcher,
+    intent: 'transcribe-audio',
+    errorTitle: 'Gagal memulai transkripsi',
+  });
+  useApelActionFeedback({
+    fetcher: transcriptFetcher,
+    intent: 'save-transcript',
+    errorTitle: 'Gagal menyimpan transkrip',
+  });
 
   const isUploading = uploadFetcher.state !== 'idle';
   const isDeletingAudio = deleteAudioFetcher.state !== 'idle';
@@ -202,6 +185,7 @@ export function ApelAudioTranscriptSection({
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0] ?? null;
     setSelectedFile(file);
+    setAudioServerErrorDismissed(true);
     if (!file) {
       setAudioError(null);
       return;
@@ -222,6 +206,7 @@ export function ApelAudioTranscriptSection({
       return;
     }
 
+    setAudioServerErrorDismissed(false);
     const formData = new FormData();
     formData.set('intent', 'upload-audio');
     formData.set('audio', parsed.data);
@@ -258,6 +243,7 @@ export function ApelAudioTranscriptSection({
     }
 
     setTranscriptError(null);
+    setTranscriptServerErrorDismissed(false);
     const formData = new FormData();
     formData.set('intent', 'save-transcript');
     formData.set('sessionId', session.id);
@@ -266,7 +252,9 @@ export function ApelAudioTranscriptSection({
   }
 
   const maxMb = Math.round(maxAudioBytes / (1024 * 1024));
-  const audioSrc = `${DASHBOARD_LINKS.apel.href}/${session.id}/audio?v=${session.updatedAt}`;
+  const audioSrc = session.audioVersion
+    ? `${DASHBOARD_LINKS.apel.href}/${session.id}/audio?v=${session.audioVersion}`
+    : `${DASHBOARD_LINKS.apel.href}/${session.id}/audio`;
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -444,6 +432,7 @@ export function ApelAudioTranscriptSection({
                 onChange={(event) => {
                   setTranscriptText(event.target.value);
                   if (transcriptError) setTranscriptError(null);
+                  setTranscriptServerErrorDismissed(true);
                 }}
                 placeholder={
                   session.transcriptStatus === 'processing'
@@ -519,7 +508,13 @@ export function ApelAudioTranscriptSection({
         )}
       </section>
 
-      <AlertDialog open={removeDialogOpen} onOpenChange={setRemoveDialogOpen}>
+      <AlertDialog
+        open={removeDialogOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && isDeletingAudio) return;
+          setRemoveDialogOpen(nextOpen);
+        }}
+      >
         <AlertDialogContent className="border-rule bg-paper-card rounded-3xl">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-base font-extrabold text-neutral-900">

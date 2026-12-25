@@ -1,24 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import {
-  createApelSessionSchema,
-  deleteApelSessionSchema,
-  editApelSessionSchema,
-  extractApelFieldErrors,
-  parseApelListQuery,
-  toggleApelStatusSchema,
-} from '@/schema/apel';
+import { parseApelListQuery } from '@/schema/apel';
 import { data, useFetcher } from 'react-router';
-import { toast } from 'sonner';
 
-import { parseWitaIsoDateToEpochMs } from '@/lib/apel';
-import {
-  createApelSession,
-  deleteApelSession,
-  listApelSessions,
-  updateApelSession,
-  updateApelSessionStatus,
-} from '@/lib/apel.server';
+import { executeApelSessionAction, listApelSessions } from '@/lib/apel.server';
 
 import { authUserContext } from '@/middleware/auth.server';
 
@@ -26,6 +11,7 @@ import { ApelTable } from '@/components/apel/apel-table';
 import { CreateApelDialog } from '@/components/apel/create-apel-dialog';
 import { DeleteApelDialog } from '@/components/apel/delete-apel-dialog';
 import { EditApelDialog } from '@/components/apel/edit-apel-dialog';
+import { useApelActionFeedback } from '@/components/apel/use-apel-action-feedback';
 import { DASHBOARD_PANEL_CLASS } from '@/components/shared/ui-classes';
 import { Button } from '@/components/ui/button';
 
@@ -73,149 +59,18 @@ export async function action({ request, context }: Route.ActionArgs) {
     );
   }
 
-  if (intent === 'create-session') {
-    const parsed = createApelSessionSchema.safeParse({
-      title: String(formData.get('title') ?? ''),
-      apelDate: String(formData.get('apelDate') ?? ''),
+  if (
+    intent === 'create-session' ||
+    intent === 'edit-session' ||
+    intent === 'toggle-status' ||
+    intent === 'delete-session'
+  ) {
+    const { status, payload } = await executeApelSessionAction({
+      intent,
+      formData,
+      actorUserId: currentUser.id,
     });
-    if (!parsed.success) {
-      return data<ApelActionData>(
-        {
-          ok: false,
-          intent: 'create-session',
-          error: 'Mohon periksa kembali judul dan tanggal apel.',
-          fieldErrors: extractApelFieldErrors(parsed.error),
-        },
-        { status: 400 }
-      );
-    }
-
-    const apelDateMs = parseWitaIsoDateToEpochMs(parsed.data.apelDate);
-    if (apelDateMs === null) {
-      return data<ApelActionData>(
-        {
-          ok: false,
-          intent: 'create-session',
-          error: 'Format tanggal apel tidak valid.',
-          fieldErrors: { apelDate: 'Format tanggal apel tidak valid.' },
-        },
-        { status: 400 }
-      );
-    }
-
-    const result = await createApelSession(parsed.data.title, apelDateMs, currentUser.id);
-    return data<ApelActionData>(
-      result.ok
-        ? {
-            ok: true,
-            intent: 'create-session',
-            message: result.message,
-            sessionId: result.sessionId,
-          }
-        : {
-            ok: false,
-            intent: 'create-session',
-            error: result.error,
-            fieldErrors: result.fieldErrors,
-          },
-      { status: result.ok ? 201 : result.status }
-    );
-  }
-
-  if (intent === 'edit-session') {
-    const parsed = editApelSessionSchema.safeParse({
-      sessionId: String(formData.get('sessionId') ?? ''),
-      title: String(formData.get('title') ?? ''),
-      apelDate: String(formData.get('apelDate') ?? ''),
-    });
-    if (!parsed.success) {
-      return data<ApelActionData>(
-        {
-          ok: false,
-          intent: 'edit-session',
-          error: 'Mohon periksa kembali judul dan tanggal apel.',
-          fieldErrors: extractApelFieldErrors(parsed.error),
-        },
-        { status: 400 }
-      );
-    }
-
-    const apelDateMs = parseWitaIsoDateToEpochMs(parsed.data.apelDate);
-    if (apelDateMs === null) {
-      return data<ApelActionData>(
-        {
-          ok: false,
-          intent: 'edit-session',
-          error: 'Format tanggal apel tidak valid.',
-          fieldErrors: { apelDate: 'Format tanggal apel tidak valid.' },
-        },
-        { status: 400 }
-      );
-    }
-
-    const result = await updateApelSession(parsed.data.sessionId, parsed.data.title, apelDateMs);
-    return data<ApelActionData>(
-      result.ok
-        ? { ok: true, intent: 'edit-session', message: result.message, sessionId: result.sessionId }
-        : {
-            ok: false,
-            intent: 'edit-session',
-            error: result.error,
-            fieldErrors: result.fieldErrors,
-          },
-      { status: result.ok ? 200 : result.status }
-    );
-  }
-
-  if (intent === 'toggle-status') {
-    const parsed = toggleApelStatusSchema.safeParse({
-      sessionId: String(formData.get('sessionId') ?? ''),
-      status: String(formData.get('status') ?? ''),
-    });
-    if (!parsed.success) {
-      return data<ApelActionData>(
-        { ok: false, intent: 'toggle-status', error: 'Permintaan perubahan status tidak valid.' },
-        { status: 400 }
-      );
-    }
-
-    const result = await updateApelSessionStatus(parsed.data.sessionId, parsed.data.status);
-    return data<ApelActionData>(
-      result.ok
-        ? {
-            ok: true,
-            intent: 'toggle-status',
-            message: result.message,
-            sessionId: result.sessionId,
-          }
-        : { ok: false, intent: 'toggle-status', error: result.error },
-      { status: result.ok ? 200 : result.status }
-    );
-  }
-
-  if (intent === 'delete-session') {
-    const parsed = deleteApelSessionSchema.safeParse({
-      sessionId: String(formData.get('sessionId') ?? ''),
-    });
-    if (!parsed.success) {
-      return data<ApelActionData>(
-        { ok: false, intent: 'delete-session', error: 'ID kegiatan apel tidak valid.' },
-        { status: 400 }
-      );
-    }
-
-    const result = await deleteApelSession(parsed.data.sessionId);
-    return data<ApelActionData>(
-      result.ok
-        ? {
-            ok: true,
-            intent: 'delete-session',
-            message: result.message,
-            sessionId: result.sessionId,
-          }
-        : { ok: false, intent: 'delete-session', error: result.error },
-      { status: result.ok ? 200 : result.status }
-    );
+    return data<ApelActionData>(payload, { status });
   }
 
   return data<ApelActionData>(
@@ -244,7 +99,6 @@ export default function ApelPage({ loaderData }: Route.ComponentProps) {
   const openRafRef = useRef<number | undefined>(undefined);
 
   const statusFetcher = useFetcher<ApelActionData>();
-  const statusStateRef = useRef(statusFetcher.state);
 
   useEffect(() => {
     return () => {
@@ -254,18 +108,15 @@ export default function ApelPage({ loaderData }: Route.ComponentProps) {
     };
   }, []);
 
-  useEffect(() => {
-    const prev = statusStateRef.current;
-    statusStateRef.current = statusFetcher.state;
-    if (prev !== 'idle' && statusFetcher.state === 'idle' && statusFetcher.data) {
-      if (statusFetcher.data.intent !== 'toggle-status') return;
-      if (statusFetcher.data.ok) {
-        toast.success(statusFetcher.data.message);
-      } else {
-        toast.error('Gagal mengubah status apel', { description: statusFetcher.data.error });
-      }
-    }
-  }, [statusFetcher.state, statusFetcher.data]);
+  useApelActionFeedback({
+    fetcher: statusFetcher,
+    intent: 'toggle-status',
+    errorTitle: 'Gagal mengubah status apel',
+  });
+
+  const handleCloseDialog = useCallback(() => {
+    setDialogTarget(null);
+  }, []);
 
   function openActionDialog(kind: 'edit' | 'delete', session: ApelSessionListItem) {
     if (openRafRef.current !== undefined) {
@@ -402,14 +253,14 @@ export default function ApelPage({ loaderData }: Route.ComponentProps) {
             session={dialogTarget?.kind === 'edit' ? dialogTarget.session : null}
             open={dialogTarget?.kind === 'edit'}
             onOpenChange={(open) => {
-              if (!open) setDialogTarget(null);
+              if (!open) handleCloseDialog();
             }}
           />
           <DeleteApelDialog
             session={dialogTarget?.kind === 'delete' ? dialogTarget.session : null}
             open={dialogTarget?.kind === 'delete'}
             onOpenChange={(open) => {
-              if (!open) setDialogTarget(null);
+              if (!open) handleCloseDialog();
             }}
           />
         </>

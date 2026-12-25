@@ -1,8 +1,6 @@
 import type { UserRole } from '@/db/schema/schema';
 import { NavLink } from 'react-router';
 
-import { Badge } from '@/components/ui/badge';
-
 import { DASHBOARD_UNITS, type DashboardUnit } from '@/constants/dashboard';
 import { DASHBOARD_LINKS } from '@/constants/navigation';
 
@@ -21,7 +19,6 @@ const DASHBOARD_NAV_ITEMS: {
   href: string;
   label: string;
   icon: typeof LayoutGrid;
-  badge?: string;
   roles?: readonly UserRole[];
   end?: boolean;
 }[] = [
@@ -77,7 +74,7 @@ export function SidebarNavContent({
         <p className="text-2xs text-ink-muted mb-2 px-3 font-bold tracking-wider uppercase">
           Menu Utama
         </p>
-        {visibleItems.map(({ href, label, icon: Icon, badge, end }) => (
+        {visibleItems.map(({ href, label, icon: Icon, end }) => (
           <NavLink
             end={end}
             key={`${href}-${label}`}
@@ -87,11 +84,6 @@ export function SidebarNavContent({
           >
             <Icon aria-hidden="true" className="size-4 shrink-0" />
             {label}
-            {badge ? (
-              <Badge className="bg-accent-amber/25 ml-auto border-transparent text-neutral-900">
-                {badge}
-              </Badge>
-            ) : null}
           </NavLink>
         ))}
       </nav>

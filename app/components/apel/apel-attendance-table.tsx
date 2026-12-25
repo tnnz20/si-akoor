@@ -1,12 +1,12 @@
-import { type SubmitEvent, useEffect, useRef, useState } from 'react';
+import { type SubmitEvent, useState } from 'react';
 
 import { departmentEnum } from '@/db/schema/schema';
 import { bulkAttendanceSchema, updateAttendanceSchema } from '@/schema/apel';
 import { Link, useFetcher, useSearchParams } from 'react-router';
-import { toast } from 'sonner';
 
 import { getInitials } from '@/lib/utils';
 
+import { useApelActionFeedback } from '@/components/apel/use-apel-action-feedback';
 import { DEPARTMENT_BADGE_CLASS } from '@/components/shared/department-badge';
 import {
   DASHBOARD_PANEL_CLASS,
@@ -90,14 +90,15 @@ export function ApelAttendanceTable({
   const [bulkStatus, setBulkStatus] = useState<AttendanceDisplayStatus>('present');
   const [bulkReason, setBulkReason] = useState('');
   const [bulkError, setBulkError] = useState<string | null>(null);
+  const [bulkServerErrorDismissed, setBulkServerErrorDismissed] = useState(false);
 
   const bulkFetcher = useFetcher<ApelActionData>();
-  const bulkStateRef = useRef(bulkFetcher.state);
   const isBulkPending = bulkFetcher.state !== 'idle';
   const [prevBulkData, setPrevBulkData] = useState(bulkFetcher.data);
 
   if (bulkFetcher.data !== prevBulkData) {
     setPrevBulkData(bulkFetcher.data);
+    setBulkServerErrorDismissed(false);
     if (bulkFetcher.data?.intent === 'bulk-attendance' && bulkFetcher.data.ok) {
       setSelectedIds([]);
       setBulkReason('');
@@ -106,6 +107,7 @@ export function ApelAttendanceTable({
   }
 
   const bulkServerError =
+    !bulkServerErrorDismissed &&
     bulkFetcher.state === 'idle' &&
     bulkFetcher.data &&
     !bulkFetcher.data.ok &&
@@ -114,18 +116,11 @@ export function ApelAttendanceTable({
       : null;
   const displayedBulkError = bulkError ?? bulkServerError;
 
-  useEffect(() => {
-    const prev = bulkStateRef.current;
-    bulkStateRef.current = bulkFetcher.state;
-    if (prev !== 'idle' && bulkFetcher.state === 'idle' && bulkFetcher.data) {
-      if (bulkFetcher.data.intent !== 'bulk-attendance') return;
-      if (bulkFetcher.data.ok) {
-        toast.success(bulkFetcher.data.message);
-      } else {
-        toast.error('Gagal memperbarui presensi massal', { description: bulkFetcher.data.error });
-      }
-    }
-  }, [bulkFetcher.state, bulkFetcher.data]);
+  useApelActionFeedback({
+    fetcher: bulkFetcher,
+    intent: 'bulk-attendance',
+    errorTitle: 'Gagal memperbarui presensi massal',
+  });
 
   const hasActiveFilters = Boolean(query.q) || query.department !== null || query.status !== null;
   const visibleIds = employees.map((emp) => emp.id);
@@ -180,6 +175,7 @@ export function ApelAttendanceTable({
     }
 
     setBulkError(null);
+    setBulkServerErrorDismissed(false);
     const formData = new FormData();
     formData.set('intent', 'bulk-attendance');
     for (const id of parsed.data.userIds) {
@@ -224,6 +220,7 @@ export function ApelAttendanceTable({
             />
             <Input
               type="text"
+              enterKeyHint="search"
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
               placeholder="Cari nama pegawai atau NIP..."
@@ -324,8 +321,10 @@ export function ApelAttendanceTable({
             <Select
               value={bulkStatus}
               onValueChange={(value) => {
-                setBulkStatus(value as AttendanceDisplayStatus);
+                const nextStatus = ALL_ATTENDANCE_STATUSES.find((status) => status === value);
+                if (nextStatus) setBulkStatus(nextStatus);
                 setBulkError(null);
+                setBulkServerErrorDismissed(true);
               }}
             >
               <SelectTrigger
@@ -348,28 +347,35 @@ export function ApelAttendanceTable({
             {requiresReason(bulkStatus) ? (
               <div className="min-w-52 flex-1 lg:max-w-xs">
                 <Input
+                  id="bulk-attendance-reason"
                   type="text"
                   value={bulkReason}
                   onChange={(event) => {
                     setBulkReason(event.target.value);
                     if (bulkError) setBulkError(null);
+                    setBulkServerErrorDismissed(true);
                   }}
                   maxLength={MAX_APEL_REASON_LENGTH}
                   placeholder="Keterangan wajib (mis. Surat tugas)"
                   aria-label="Keterangan presensi massal"
                   aria-invalid={displayedBulkError ? 'true' : undefined}
+                  aria-describedby={displayedBulkError ? 'bulk-attendance-reason-error' : undefined}
                   className={`border-rule bg-paper-card h-9 rounded-lg text-xs ${
                     displayedBulkError ? INPUT_ERROR_CLASS : ''
                   }`}
                 />
                 {displayedBulkError ? (
-                  <p role="alert" className={FIELD_ERROR_CLASS}>
+                  <p id="bulk-attendance-reason-error" role="alert" className={FIELD_ERROR_CLASS}>
                     {displayedBulkError}
                   </p>
                 ) : null}
               </div>
             ) : displayedBulkError ? (
-              <p role="alert" className="text-xs font-semibold text-rose-500">
+              <p
+                id="bulk-attendance-reason-error"
+                role="alert"
+                className="text-xs font-semibold text-rose-500"
+              >
                 {displayedBulkError}
               </p>
             ) : null}
@@ -400,6 +406,7 @@ export function ApelAttendanceTable({
               onClick={() => {
                 setSelectedIds([]);
                 setBulkError(null);
+                setBulkServerErrorDismissed(true);
               }}
               className="h-9 rounded-xl text-xs"
             >
@@ -501,15 +508,22 @@ function AttendanceTableRow({
   onToggleSelect,
 }: AttendanceTableRowProps) {
   const fetcher = useFetcher<ApelActionData>();
-  const prevStateRef = useRef(fetcher.state);
 
   const savedStatus: AttendanceDisplayStatus = employee.status ?? 'unset';
   const [draftStatus, setDraftStatus] = useState<AttendanceDisplayStatus>(savedStatus);
   const [draftReason, setDraftReason] = useState(employee.reason ?? '');
   const [rowError, setRowError] = useState<string | null>(null);
+  const [rowServerErrorDismissed, setRowServerErrorDismissed] = useState(false);
+  const [prevRowData, setPrevRowData] = useState(fetcher.data);
+
+  if (fetcher.data !== prevRowData) {
+    setPrevRowData(fetcher.data);
+    setRowServerErrorDismissed(false);
+  }
 
   const isPending = fetcher.state !== 'idle';
   const rowServerError =
+    !rowServerErrorDismissed &&
     fetcher.state === 'idle' &&
     fetcher.data &&
     !fetcher.data.ok &&
@@ -518,18 +532,11 @@ function AttendanceTableRow({
       : null;
   const displayedRowError = rowError ?? rowServerError;
 
-  useEffect(() => {
-    const prev = prevStateRef.current;
-    prevStateRef.current = fetcher.state;
-    if (prev !== 'idle' && fetcher.state === 'idle' && fetcher.data) {
-      if (fetcher.data.intent !== 'update-attendance') return;
-      if (fetcher.data.ok) {
-        toast.success(fetcher.data.message);
-      } else {
-        toast.error('Gagal menyimpan presensi', { description: fetcher.data.error });
-      }
-    }
-  }, [fetcher.state, fetcher.data]);
+  useApelActionFeedback({
+    fetcher,
+    intent: 'update-attendance',
+    errorTitle: 'Gagal menyimpan presensi',
+  });
 
   function submitUpdate(nextStatus: AttendanceDisplayStatus, nextReason: string) {
     const parsed = updateAttendanceSchema.safeParse({
@@ -543,6 +550,7 @@ function AttendanceTableRow({
     }
 
     setRowError(null);
+    setRowServerErrorDismissed(false);
     const formData = new FormData();
     formData.set('intent', 'update-attendance');
     formData.set('userId', parsed.data.userId);
@@ -555,6 +563,7 @@ function AttendanceTableRow({
     const nextStatus = ALL_ATTENDANCE_STATUSES.find((status) => status === nextValue) ?? 'unset';
     setDraftStatus(nextStatus);
     setRowError(null);
+    setRowServerErrorDismissed(true);
 
     if (!requiresReason(nextStatus)) {
       setDraftReason('');
@@ -586,7 +595,10 @@ function AttendanceTableRow({
           />
         </TableCell>
       ) : null}
-      <TableCell className={`py-3.5 ${isAdmin ? '' : 'pl-4'}`}>
+      <th
+        scope="row"
+        className={`p-2 py-3.5 text-left align-middle font-normal ${isAdmin ? '' : 'pl-4'}`}
+      >
         <div className="flex items-center gap-2.5">
           <span
             aria-hidden="true"
@@ -602,7 +614,7 @@ function AttendanceTableRow({
             </p>
           </div>
         </div>
-      </TableCell>
+      </th>
       <TableCell className="py-3.5 font-medium whitespace-nowrap text-neutral-700 tabular-nums">
         {employee.nip ?? '-'}
       </TableCell>
@@ -644,17 +656,22 @@ function AttendanceTableRow({
             <form onSubmit={handleReasonSubmit} noValidate className="space-y-1">
               <div className="flex items-center gap-1.5">
                 <Input
+                  id={`attendance-reason-${employee.id}`}
                   type="text"
                   value={draftReason}
                   disabled={isPending}
                   onChange={(event) => {
                     setDraftReason(event.target.value);
                     if (rowError) setRowError(null);
+                    setRowServerErrorDismissed(true);
                   }}
                   maxLength={MAX_APEL_REASON_LENGTH}
                   placeholder="Isi keterangan..."
                   aria-label={`Keterangan untuk ${employee.fullName}`}
                   aria-invalid={displayedRowError ? 'true' : undefined}
+                  aria-describedby={
+                    displayedRowError ? `attendance-reason-error-${employee.id}` : undefined
+                  }
                   className={`border-rule bg-paper h-8 min-w-44 rounded-lg text-xs ${
                     displayedRowError ? INPUT_ERROR_CLASS : ''
                   }`}
@@ -675,7 +692,11 @@ function AttendanceTableRow({
                 ) : null}
               </div>
               {displayedRowError ? (
-                <p role="alert" className={FIELD_ERROR_CLASS}>
+                <p
+                  id={`attendance-reason-error-${employee.id}`}
+                  role="alert"
+                  className={FIELD_ERROR_CLASS}
+                >
                   {displayedRowError}
                 </p>
               ) : null}

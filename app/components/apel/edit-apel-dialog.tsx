@@ -1,4 +1,4 @@
-import { type SubmitEvent, useEffect, useRef, useState } from 'react';
+import { type SubmitEvent, useCallback, useEffect, useState } from 'react';
 
 import { editApelSessionSchema, extractApelFieldErrors } from '@/schema/apel';
 import { useFetcher } from 'react-router';
@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { formatEpochMsToWitaIsoDate } from '@/lib/apel';
 
+import { useApelActionFeedback } from '@/components/apel/use-apel-action-feedback';
 import { FIELD_ERROR_CLASS, INPUT_ERROR_CLASS } from '@/components/shared/ui-classes';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,26 +20,27 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-import type { ApelActionData, ApelFieldErrors } from '@/types/apel';
+import type { ApelActionData, ApelFieldErrors, ApelSessionTarget } from '@/types/apel';
 
 import { Loader2, Pencil } from 'lucide-react';
 
-export interface EditableApelSession {
-  id: string;
-  title: string;
-  apelDate: number;
-}
-
 interface EditApelDialogProps {
-  session: EditableApelSession | null;
+  session: ApelSessionTarget | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   actionUrl?: string;
 }
 
 export function EditApelDialog({ session, open, onOpenChange, actionUrl }: EditApelDialogProps) {
+  const [isPending, setIsPending] = useState(false);
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (!nextOpen && isPending) return;
+    onOpenChange(nextOpen);
+  }
+
   return (
-    <Dialog open={open && session !== null} onOpenChange={onOpenChange}>
+    <Dialog open={open && session !== null} onOpenChange={handleOpenChange}>
       <DialogContent className="border-rule bg-paper-card rounded-3xl sm:max-w-md">
         {open && session ? (
           <EditApelForm
@@ -46,6 +48,7 @@ export function EditApelDialog({ session, open, onOpenChange, actionUrl }: EditA
             session={session}
             actionUrl={actionUrl}
             onClose={() => onOpenChange(false)}
+            onPendingChange={setIsPending}
           />
         ) : null}
       </DialogContent>
@@ -57,45 +60,69 @@ function EditApelForm({
   session,
   actionUrl,
   onClose,
+  onPendingChange,
 }: {
-  session: EditableApelSession;
+  session: ApelSessionTarget;
   actionUrl?: string;
   onClose: () => void;
+  onPendingChange: (pending: boolean) => void;
 }) {
   const fetcher = useFetcher<ApelActionData>();
-  const prevStateRef = useRef(fetcher.state);
 
   const [title, setTitle] = useState(session.title);
   const [apelDate, setApelDate] = useState(() => formatEpochMsToWitaIsoDate(session.apelDate));
   const [localErrors, setLocalErrors] = useState<ApelFieldErrors>({});
+  const [clearedServerFields, setClearedServerFields] = useState<ReadonlySet<string>>(
+    () => new Set()
+  );
+  const [hasSubmitted, setHasSubmitted] = useState(false);
 
   const isPending = fetcher.state !== 'idle';
-  const serverErrors =
-    fetcher.data && !fetcher.data.ok && fetcher.data.intent === 'edit-session'
-      ? (fetcher.data.fieldErrors ?? {})
-      : {};
-  const fieldErrors = { ...serverErrors, ...localErrors };
 
   useEffect(() => {
-    const prevState = prevStateRef.current;
-    prevStateRef.current = fetcher.state;
+    onPendingChange(isPending);
+  }, [isPending, onPendingChange]);
 
-    if (prevState !== 'idle' && fetcher.state === 'idle' && fetcher.data) {
-      if (fetcher.data.intent !== 'edit-session') return;
-      if (fetcher.data.ok) {
-        toast.success(fetcher.data.message);
-        onClose();
-      } else {
-        toast.error('Gagal memperbarui kegiatan apel', { description: fetcher.data.error });
-      }
-    }
-  }, [fetcher.state, fetcher.data, onClose]);
+  const handleSuccess = useCallback(() => {
+    onClose();
+  }, [onClose]);
 
-  function clearError(field: string) {
+  useApelActionFeedback({
+    fetcher,
+    intent: 'edit-session',
+    errorTitle: 'Gagal memperbarui kegiatan apel',
+    onSuccess: handleSuccess,
+  });
+
+  const serverErrors =
+    hasSubmitted &&
+    fetcher.state === 'idle' &&
+    fetcher.data &&
+    !fetcher.data.ok &&
+    fetcher.data.intent === 'edit-session'
+      ? (fetcher.data.fieldErrors ?? {})
+      : {};
+
+  function getFieldError(field: 'title' | 'apelDate'): string | undefined {
+    if (localErrors[field]) return localErrors[field];
+    if (!clearedServerFields.has(field) && serverErrors[field]) return serverErrors[field];
+    return undefined;
+  }
+
+  const titleError = getFieldError('title');
+  const apelDateError = getFieldError('apelDate');
+
+  function clearError(field: 'title' | 'apelDate') {
     setLocalErrors((prev) => {
       if (!prev[field]) return prev;
       const next = { ...prev };
       delete next[field];
+      return next;
+    });
+    setClearedServerFields((prev) => {
+      if (prev.has(field)) return prev;
+      const next = new Set(prev);
+      next.add(field);
       return next;
     });
   }
@@ -114,6 +141,8 @@ function EditApelForm({
     }
 
     setLocalErrors({});
+    setClearedServerFields(new Set());
+    setHasSubmitted(true);
     const formData = new FormData();
     formData.set('intent', 'edit-session');
     formData.set('sessionId', parsed.data.sessionId);
@@ -155,15 +184,15 @@ function EditApelForm({
               setTitle(event.target.value);
               clearError('title');
             }}
-            aria-invalid={fieldErrors.title ? 'true' : undefined}
-            aria-describedby={fieldErrors.title ? 'edit-apel-title-error' : undefined}
+            aria-invalid={titleError ? 'true' : undefined}
+            aria-describedby={titleError ? 'edit-apel-title-error' : undefined}
             className={`border-rule bg-paper mt-1.5 rounded-xl text-sm ${
-              fieldErrors.title ? INPUT_ERROR_CLASS : ''
+              titleError ? INPUT_ERROR_CLASS : ''
             }`}
           />
-          {fieldErrors.title ? (
+          {titleError ? (
             <p id="edit-apel-title-error" role="alert" className={FIELD_ERROR_CLASS}>
-              {fieldErrors.title}
+              {titleError}
             </p>
           ) : null}
         </div>
@@ -181,15 +210,15 @@ function EditApelForm({
               setApelDate(event.target.value);
               clearError('apelDate');
             }}
-            aria-invalid={fieldErrors.apelDate ? 'true' : undefined}
-            aria-describedby={fieldErrors.apelDate ? 'edit-apel-date-error' : undefined}
+            aria-invalid={apelDateError ? 'true' : undefined}
+            aria-describedby={apelDateError ? 'edit-apel-date-error' : undefined}
             className={`border-rule bg-paper mt-1.5 rounded-xl text-sm ${
-              fieldErrors.apelDate ? INPUT_ERROR_CLASS : ''
+              apelDateError ? INPUT_ERROR_CLASS : ''
             }`}
           />
-          {fieldErrors.apelDate ? (
+          {apelDateError ? (
             <p id="edit-apel-date-error" role="alert" className={FIELD_ERROR_CLASS}>
-              {fieldErrors.apelDate}
+              {apelDateError}
             </p>
           ) : null}
         </div>

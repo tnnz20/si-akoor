@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useCallback } from 'react';
 
 import { useFetcher } from 'react-router';
-import { toast } from 'sonner';
 
 import { formatApelDate } from '@/lib/apel';
 
+import { useApelActionFeedback } from '@/components/apel/use-apel-action-feedback';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -16,18 +16,12 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 
-import type { ApelActionData } from '@/types/apel';
+import type { ApelActionData, ApelSessionTarget } from '@/types/apel';
 
 import { Loader2, Trash2 } from 'lucide-react';
 
-export interface DeletableApelSession {
-  id: string;
-  title: string;
-  apelDate: number;
-}
-
 interface DeleteApelDialogProps {
-  session: DeletableApelSession | null;
+  session: ApelSessionTarget | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   actionUrl?: string;
@@ -42,24 +36,24 @@ export function DeleteApelDialog({
   onDeleted,
 }: DeleteApelDialogProps) {
   const fetcher = useFetcher<ApelActionData>();
-  const prevStateRef = useRef(fetcher.state);
   const isPending = fetcher.state !== 'idle';
 
-  useEffect(() => {
-    const prevState = prevStateRef.current;
-    prevStateRef.current = fetcher.state;
+  const handleSuccess = useCallback(() => {
+    onOpenChange(false);
+    onDeleted?.();
+  }, [onDeleted, onOpenChange]);
 
-    if (prevState !== 'idle' && fetcher.state === 'idle' && fetcher.data) {
-      if (fetcher.data.intent !== 'delete-session') return;
-      if (fetcher.data.ok) {
-        toast.success(fetcher.data.message);
-        onOpenChange(false);
-        onDeleted?.();
-      } else {
-        toast.error('Gagal menghapus kegiatan apel', { description: fetcher.data.error });
-      }
-    }
-  }, [fetcher.state, fetcher.data, onDeleted, onOpenChange]);
+  useApelActionFeedback({
+    fetcher,
+    intent: 'delete-session',
+    errorTitle: 'Gagal menghapus kegiatan apel',
+    onSuccess: handleSuccess,
+  });
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (!nextOpen && isPending) return;
+    onOpenChange(nextOpen);
+  }
 
   function handleConfirm() {
     if (!session) return;
@@ -73,7 +67,7 @@ export function DeleteApelDialog({
   }
 
   return (
-    <AlertDialog open={open && session !== null} onOpenChange={onOpenChange}>
+    <AlertDialog open={open && session !== null} onOpenChange={handleOpenChange}>
       <AlertDialogContent className="border-rule bg-paper-card rounded-3xl">
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2 text-base font-extrabold text-neutral-900">

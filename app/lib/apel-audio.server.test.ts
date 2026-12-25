@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { validateAndDetectAudioFile } from './apel-audio.server';
+import { buildContentDispositionHeader, validateAndDetectAudioFile } from './apel-audio.server';
 import {
   decodeAudioToMono16kFloat32,
   mixChannelsToMono,
@@ -84,4 +84,28 @@ test('decodeAudioToMono16kFloat32 decodes in-memory WAV to 16 kHz Float32Array',
   const pcm = await decodeAudioToMono16kFloat32(wavBuffer, 'audio/wav');
   assert.ok(pcm instanceof Float32Array);
   assert.ok(pcm.length >= 150 && pcm.length <= 170, `Unexpected length: ${pcm.length}`);
+});
+
+test('buildContentDispositionHeader handles ASCII, Unicode, and header-injection characters safely', () => {
+  const ascii = buildContentDispositionHeader('apel-senin.wav', '.wav');
+  assert.equal(ascii, 'inline; filename="apel-senin.wav"; filename*=UTF-8\'\'apel-senin.wav');
+  assert.doesNotThrow(() => new Headers({ 'Content-Disposition': ascii }));
+
+  const unicodeName = 'Apel Pagi — “Senin” (Tapin).wav';
+  const unicode = buildContentDispositionHeader(unicodeName, '.wav');
+  assert.doesNotThrow(() => new Headers({ 'Content-Disposition': unicode }));
+
+  const fallbackMatch = /filename="([^"]*)"/.exec(unicode);
+  assert.ok(fallbackMatch, 'Expected quoted ASCII fallback filename');
+  assert.match(fallbackMatch[1], /^[\x20-\x7E]+$/);
+  assert.ok(!/["\\;]/.test(fallbackMatch[1]));
+  assert.ok(unicode.includes("filename*=UTF-8''"));
+  assert.ok(unicode.includes(encodeURIComponent('—')));
+  assert.ok(unicode.includes('%28Tapin%29'));
+
+  const injected = buildContentDispositionHeader('bad\r\nname;"test"\\file.mp3', '.mp3');
+  assert.doesNotThrow(() => new Headers({ 'Content-Disposition': injected }));
+  const injectedMatch = /filename="([^"]*)"/.exec(injected);
+  assert.ok(injectedMatch);
+  assert.ok(!/[\r\n"\\;]/.test(injectedMatch[1]));
 });

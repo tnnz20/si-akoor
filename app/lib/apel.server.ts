@@ -7,14 +7,23 @@ import {
   userProfiles,
   users,
 } from '@/db/schema/schema';
+import {
+  createApelSessionSchema,
+  deleteApelSessionSchema,
+  editApelSessionSchema,
+  extractApelFieldErrors,
+  toggleApelStatusSchema,
+} from '@/schema/apel';
 import { type SQL, and, asc, count, desc, eq, gte, inArray, isNull, or, sql } from 'drizzle-orm';
+import crypto from 'node:crypto';
 
-import { getApelPeriodStartMs } from '@/lib/apel';
+import { getApelPeriodStartMs, parseWitaIsoDateToEpochMs } from '@/lib/apel';
 import { deleteApelAudioFile, saveApelAudioFile } from '@/lib/apel-audio.server';
 import { enqueueApelTranscription, isWhisperEnabled } from '@/lib/apel-transcription.server';
 import { escapeLikePattern } from '@/lib/utils';
 
 import type {
+  ApelActionData,
   ApelAttendanceCounts,
   ApelAttendanceRowItem,
   ApelDetailQuery,
@@ -33,27 +42,30 @@ export type ApelMutationResult =
   | { ok: true; message: string; sessionId?: string }
   | {
       ok: false;
-      status: 400 | 403 | 404 | 413 | 500;
+      status: 400 | 403 | 404 | 500;
       error: string;
       fieldErrors?: ApelFieldErrors;
     };
 
-interface PgErrorShape {
-  code?: string;
-  constraint?: string;
-  constraint_name?: string;
-  cause?: unknown;
+function computeAudioVersion(audioKey: string | null): string | null {
+  if (!audioKey) return null;
+  return crypto.createHash('sha256').update(audioKey).digest('hex').slice(0, 12);
 }
 
 function isUniqueApelDateConflict(error: unknown): boolean {
   let current: unknown = error;
   for (let depth = 0; depth < 3 && typeof current === 'object' && current !== null; depth++) {
-    const pgErr = current as PgErrorShape;
-    const constraint = pgErr.constraint ?? pgErr.constraint_name ?? '';
-    if (pgErr.code === '23505' && constraint.includes('apel_sessions_apel_date')) {
+    const code = 'code' in current && typeof current.code === 'string' ? current.code : '';
+    const constraint =
+      'constraint' in current && typeof current.constraint === 'string'
+        ? current.constraint
+        : 'constraint_name' in current && typeof current.constraint_name === 'string'
+          ? current.constraint_name
+          : '';
+    if (code === '23505' && constraint.includes('apel_sessions_apel_date')) {
       return true;
     }
-    current = pgErr.cause;
+    current = 'cause' in current ? current.cause : undefined;
   }
   return false;
 }
@@ -115,17 +127,18 @@ export async function listApelSessions(
     .select({
       sessionId: apelAttendances.apelSessionId,
       present: sql<number>`count(*) filter (where ${apelAttendances.status} = 'present')::int`,
-      totalMarked: count(),
+      markedInactiveOrDeleted: sql<number>`count(*) filter (where ${users.role} <> 'employee' or ${users.isActive} = false or ${users.deletedAt} is not null)::int`,
     })
     .from(apelAttendances)
     .innerJoin(apelSessions, eq(apelSessions.id, apelAttendances.apelSessionId))
+    .innerJoin(users, eq(users.id, apelAttendances.userId))
     .where(kpiWhere)
     .groupBy(apelAttendances.apelSessionId);
 
   let rateSum = 0;
   let ratedSessions = 0;
   for (const row of visibleAttendanceTotals) {
-    const denom = Math.max(activeEmployeeCount, Number(row.totalMarked));
+    const denom = activeEmployeeCount + Number(row.markedInactiveOrDeleted ?? 0);
     if (denom > 0) {
       rateSum += (Number(row.present) / denom) * 100;
       ratedSessions++;
@@ -184,8 +197,10 @@ export async function listApelSessions(
         excused: sql<number>`count(*) filter (where ${apelAttendances.status} = 'excused')::int`,
         sick: sql<number>`count(*) filter (where ${apelAttendances.status} = 'sick')::int`,
         duty: sql<number>`count(*) filter (where ${apelAttendances.status} = 'duty')::int`,
+        markedInactiveOrDeleted: sql<number>`count(*) filter (where ${users.role} <> 'employee' or ${users.isActive} = false or ${users.deletedAt} is not null)::int`,
       })
       .from(apelAttendances)
+      .innerJoin(users, eq(users.id, apelAttendances.userId))
       .where(inArray(apelAttendances.apelSessionId, sessionIds))
       .groupBy(apelAttendances.apelSessionId);
 
@@ -195,7 +210,7 @@ export async function listApelSessions(
       const sick = Number(agg.sick ?? 0);
       const duty = Number(agg.duty ?? 0);
       const marked = present + excused + sick + duty;
-      const total = Math.max(activeEmployeeCount, marked);
+      const total = activeEmployeeCount + Number(agg.markedInactiveOrDeleted ?? 0);
       countsMap.set(agg.sessionId, {
         present,
         excused,
@@ -358,6 +373,7 @@ export async function getApelSessionDetail(
     audioMimeType: session.audioMimeType,
     audioSize: session.audioSize,
     hasAudio: session.audioKey !== null,
+    audioVersion: computeAudioVersion(session.audioKey),
     transcript: session.transcript,
     transcriptStatus: session.transcriptStatus,
     transcriptError: session.transcriptError,
@@ -835,4 +851,156 @@ export async function bulkUpsertApelAttendance(
         ? `${validIds.length} pegawai dikembalikan ke Belum diisi.`
         : `Presensi ${validIds.length} pegawai berhasil diperbarui.`,
   };
+}
+
+export type ApelSessionActionIntent =
+  'create-session' | 'edit-session' | 'toggle-status' | 'delete-session';
+
+/**
+ * Shared validation and dispatch for apel session CRUD/status actions across list and detail routes.
+ */
+export async function executeApelSessionAction(options: {
+  intent: ApelSessionActionIntent;
+  formData: FormData;
+  actorUserId: string;
+  sessionIdOverride?: string;
+}): Promise<{ status: number; payload: ApelActionData }> {
+  const { intent, formData, actorUserId, sessionIdOverride } = options;
+  const rawSessionId = sessionIdOverride ?? String(formData.get('sessionId') ?? '');
+
+  if (intent === 'create-session') {
+    const parsed = createApelSessionSchema.safeParse({
+      title: String(formData.get('title') ?? ''),
+      apelDate: String(formData.get('apelDate') ?? ''),
+    });
+    if (!parsed.success) {
+      return {
+        status: 400,
+        payload: {
+          ok: false,
+          intent,
+          error: 'Mohon periksa kembali judul dan tanggal apel.',
+          fieldErrors: extractApelFieldErrors(parsed.error),
+        },
+      };
+    }
+
+    const apelDateMs = parseWitaIsoDateToEpochMs(parsed.data.apelDate);
+    if (apelDateMs === null) {
+      return {
+        status: 400,
+        payload: {
+          ok: false,
+          intent,
+          error: 'Format tanggal apel tidak valid.',
+          fieldErrors: { apelDate: 'Format tanggal apel tidak valid.' },
+        },
+      };
+    }
+
+    const result = await createApelSession(parsed.data.title, apelDateMs, actorUserId);
+    return result.ok
+      ? {
+          status: 201,
+          payload: { ok: true, intent, message: result.message, sessionId: result.sessionId },
+        }
+      : {
+          status: result.status,
+          payload: { ok: false, intent, error: result.error, fieldErrors: result.fieldErrors },
+        };
+  }
+
+  if (intent === 'edit-session') {
+    const parsed = editApelSessionSchema.safeParse({
+      sessionId: rawSessionId,
+      title: String(formData.get('title') ?? ''),
+      apelDate: String(formData.get('apelDate') ?? ''),
+    });
+    if (!parsed.success) {
+      return {
+        status: 400,
+        payload: {
+          ok: false,
+          intent,
+          error: 'Mohon periksa kembali judul dan tanggal apel.',
+          fieldErrors: extractApelFieldErrors(parsed.error),
+        },
+      };
+    }
+
+    const apelDateMs = parseWitaIsoDateToEpochMs(parsed.data.apelDate);
+    if (apelDateMs === null) {
+      return {
+        status: 400,
+        payload: {
+          ok: false,
+          intent,
+          error: 'Format tanggal apel tidak valid.',
+          fieldErrors: { apelDate: 'Format tanggal apel tidak valid.' },
+        },
+      };
+    }
+
+    const result = await updateApelSession(parsed.data.sessionId, parsed.data.title, apelDateMs);
+    return result.ok
+      ? {
+          status: 200,
+          payload: { ok: true, intent, message: result.message, sessionId: result.sessionId },
+        }
+      : {
+          status: result.status,
+          payload: { ok: false, intent, error: result.error, fieldErrors: result.fieldErrors },
+        };
+  }
+
+  if (intent === 'toggle-status') {
+    const parsed = toggleApelStatusSchema.safeParse({
+      sessionId: rawSessionId,
+      status: String(formData.get('status') ?? ''),
+    });
+    if (!parsed.success) {
+      return {
+        status: 400,
+        payload: {
+          ok: false,
+          intent,
+          error: 'Permintaan perubahan status tidak valid.',
+        },
+      };
+    }
+
+    const result = await updateApelSessionStatus(parsed.data.sessionId, parsed.data.status);
+    return result.ok
+      ? {
+          status: 200,
+          payload: { ok: true, intent, message: result.message, sessionId: result.sessionId },
+        }
+      : {
+          status: result.status,
+          payload: { ok: false, intent, error: result.error },
+        };
+  }
+
+  const parsed = deleteApelSessionSchema.safeParse({ sessionId: rawSessionId });
+  if (!parsed.success) {
+    return {
+      status: 400,
+      payload: {
+        ok: false,
+        intent,
+        error: 'ID kegiatan apel tidak valid.',
+      },
+    };
+  }
+
+  const result = await deleteApelSession(parsed.data.sessionId);
+  return result.ok
+    ? {
+        status: 200,
+        payload: { ok: true, intent, message: result.message, sessionId: result.sessionId },
+      }
+    : {
+        status: result.status,
+        payload: { ok: false, intent, error: result.error },
+      };
 }

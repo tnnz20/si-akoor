@@ -2,29 +2,23 @@ import { useState } from 'react';
 
 import {
   bulkAttendanceSchema,
-  deleteApelSessionSchema,
-  editApelSessionSchema,
   extractApelFieldErrors,
   parseApelDetailQuery,
   saveTranscriptSchema,
-  toggleApelStatusSchema,
   updateAttendanceSchema,
 } from '@/schema/apel';
 import { Link, type ShouldRevalidateFunctionArgs, data, useNavigate } from 'react-router';
 
-import { parseWitaIsoDateToEpochMs } from '@/lib/apel';
 import { resolveApelAudioMaxBytes } from '@/lib/apel-audio.server';
 import { isWhisperEnabled } from '@/lib/apel-transcription.server';
 import {
   attachApelAudio,
   bulkUpsertApelAttendance,
-  deleteApelSession,
+  executeApelSessionAction,
   getApelSessionDetail,
   removeApelAudio,
   retryApelTranscription,
   saveApelTranscript,
-  updateApelSession,
-  updateApelSessionStatus,
   upsertApelAttendance,
 } from '@/lib/apel.server';
 
@@ -57,8 +51,8 @@ const DETAIL_INTENTS: readonly ApelActionIntent[] = [
   'bulk-attendance',
 ];
 
-function parseIntent(raw: string): ApelActionIntent {
-  return DETAIL_INTENTS.find((intent) => intent === raw) ?? 'update-attendance';
+function parseIntent(raw: string): ApelActionIntent | null {
+  return DETAIL_INTENTS.find((intent) => intent === raw) ?? null;
 }
 
 export async function loader({ request, params, context }: Route.LoaderArgs) {
@@ -153,83 +147,21 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   const formData = await request.formData();
   const intent = parseIntent(String(formData.get('intent') ?? ''));
 
-  if (intent === 'edit-session') {
-    const parsed = editApelSessionSchema.safeParse({
-      sessionId,
-      title: String(formData.get('title') ?? ''),
-      apelDate: String(formData.get('apelDate') ?? ''),
-    });
-    if (!parsed.success) {
-      return data<ApelActionData>(
-        {
-          ok: false,
-          intent,
-          error: 'Mohon periksa kembali judul dan tanggal apel.',
-          fieldErrors: extractApelFieldErrors(parsed.error),
-        },
-        { status: 400 }
-      );
-    }
-
-    const apelDateMs = parseWitaIsoDateToEpochMs(parsed.data.apelDate);
-    if (apelDateMs === null) {
-      return data<ApelActionData>(
-        {
-          ok: false,
-          intent,
-          error: 'Format tanggal apel tidak valid.',
-          fieldErrors: { apelDate: 'Format tanggal apel tidak valid.' },
-        },
-        { status: 400 }
-      );
-    }
-
-    const result = await updateApelSession(sessionId, parsed.data.title, apelDateMs);
+  if (!intent) {
     return data<ApelActionData>(
-      result.ok
-        ? { ok: true, intent, message: result.message, sessionId: result.sessionId }
-        : { ok: false, intent, error: result.error, fieldErrors: result.fieldErrors },
-      { status: result.ok ? 200 : result.status }
+      { ok: false, intent: 'update-attendance', error: 'Aksi tidak dikenali.' },
+      { status: 400 }
     );
   }
 
-  if (intent === 'toggle-status') {
-    const parsed = toggleApelStatusSchema.safeParse({
-      sessionId,
-      status: String(formData.get('status') ?? ''),
+  if (intent === 'edit-session' || intent === 'toggle-status' || intent === 'delete-session') {
+    const { status, payload } = await executeApelSessionAction({
+      intent,
+      formData,
+      actorUserId: currentUser.id,
+      sessionIdOverride: sessionId,
     });
-    if (!parsed.success) {
-      return data<ApelActionData>(
-        { ok: false, intent, error: 'Permintaan perubahan status tidak valid.' },
-        { status: 400 }
-      );
-    }
-
-    const result = await updateApelSessionStatus(sessionId, parsed.data.status);
-    return data<ApelActionData>(
-      result.ok
-        ? { ok: true, intent, message: result.message, sessionId: result.sessionId }
-        : { ok: false, intent, error: result.error },
-      { status: result.ok ? 200 : result.status }
-    );
-  }
-
-  if (intent === 'delete-session') {
-    const parsed = deleteApelSessionSchema.safeParse({ sessionId });
-    if (!parsed.success) {
-      return data<ApelActionData>(
-        { ok: false, intent, error: 'ID kegiatan apel tidak valid.' },
-        { status: 400 }
-      );
-    }
-
-    const result = await deleteApelSession(sessionId);
-    return data<ApelActionData>(
-      result.ok
-        ? { ok: true, intent, message: result.message, sessionId: result.sessionId }
-        : { ok: false, intent, error: result.error },
-      { status: result.ok ? 200 : result.status }
-    );
+    return data<ApelActionData>(payload, { status });
   }
 
   if (intent === 'upload-audio') {
@@ -329,42 +261,40 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     );
   }
 
-  if (intent === 'bulk-attendance') {
-    const parsed = bulkAttendanceSchema.safeParse({
-      userIds: formData.getAll('userIds').map((item) => String(item)),
-      status: String(formData.get('status') ?? ''),
-      reason: String(formData.get('reason') ?? ''),
-    });
-    if (!parsed.success) {
-      return data<ApelActionData>(
-        {
-          ok: false,
-          intent,
-          error: parsed.error.issues[0]?.message ?? 'Data presensi massal tidak valid.',
-          fieldErrors: extractApelFieldErrors(parsed.error),
-        },
-        { status: 400 }
-      );
-    }
-
-    const result = await bulkUpsertApelAttendance(
-      sessionId,
-      parsed.data.userIds,
-      parsed.data.status,
-      parsed.data.reason,
-      currentUser.id
-    );
+  const parsed = bulkAttendanceSchema.safeParse({
+    userIds: formData.getAll('userIds').map((item) => String(item)),
+    status: String(formData.get('status') ?? ''),
+    reason: String(formData.get('reason') ?? ''),
+  });
+  if (!parsed.success) {
     return data<ApelActionData>(
-      result.ok
-        ? { ok: true, intent, message: result.message, sessionId: result.sessionId }
-        : { ok: false, intent, error: result.error },
-      { status: result.ok ? 200 : result.status }
+      {
+        ok: false,
+        intent: 'bulk-attendance',
+        error: parsed.error.issues[0]?.message ?? 'Data presensi massal tidak valid.',
+        fieldErrors: extractApelFieldErrors(parsed.error),
+      },
+      { status: 400 }
     );
   }
 
+  const result = await bulkUpsertApelAttendance(
+    sessionId,
+    parsed.data.userIds,
+    parsed.data.status,
+    parsed.data.reason,
+    currentUser.id
+  );
   return data<ApelActionData>(
-    { ok: false, intent, error: 'Aksi tidak dikenali.' },
-    { status: 400 }
+    result.ok
+      ? {
+          ok: true,
+          intent: 'bulk-attendance',
+          message: result.message,
+          sessionId: result.sessionId,
+        }
+      : { ok: false, intent: 'bulk-attendance', error: result.error },
+    { status: result.ok ? 200 : result.status }
   );
 }
 

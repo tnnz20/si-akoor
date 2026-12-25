@@ -100,6 +100,33 @@ function toFloat32Samples(channel: ArrayLike<number>): Float32Array {
   return out;
 }
 
+type WaveFileCtor = (typeof import('wavefile'))['WaveFile'];
+
+function isWaveFileCtor(value: unknown): value is WaveFileCtor {
+  return typeof value === 'function';
+}
+
+function resolveWaveFileCtor(mod: typeof import('wavefile')): WaveFileCtor | null {
+  if (typeof mod.WaveFile === 'function') {
+    return mod.WaveFile;
+  }
+  if ('default' in mod && typeof mod.default === 'object' && mod.default !== null) {
+    if ('WaveFile' in mod.default && isWaveFileCtor(mod.default.WaveFile)) {
+      return mod.default.WaveFile;
+    }
+  }
+  return null;
+}
+
+function isArrayLikeNumber(value: unknown): value is ArrayLike<number> {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'length' in value &&
+    typeof value.length === 'number'
+  );
+}
+
 /**
  * Decodes WAV or MP3 buffers purely in JS/WASM into mono 16 kHz Float32 PCM samples for Whisper.
  */
@@ -109,13 +136,9 @@ export async function decodeAudioToMono16kFloat32(
 ): Promise<Float32Array> {
   if (mimeType === 'audio/wav') {
     const wavefileModule = await import('wavefile');
-    const WaveFileCtor =
-      typeof wavefileModule.WaveFile === 'function'
-        ? wavefileModule.WaveFile
-        : (wavefileModule as { default?: { WaveFile?: typeof wavefileModule.WaveFile } }).default
-            ?.WaveFile;
+    const WaveFileCtor = resolveWaveFileCtor(wavefileModule);
 
-    if (typeof WaveFileCtor !== 'function') {
+    if (!WaveFileCtor) {
       throw new Error('Decoder WAV (wavefile) tidak tersedia di runtime ini.');
     }
 
@@ -126,10 +149,15 @@ export async function decodeAudioToMono16kFloat32(
     const rawSamples = wav.getSamples(false, Float32Array);
     if (Array.isArray(rawSamples)) {
       if (rawSamples.length === 0) return new Float32Array(0);
-      if (typeof rawSamples[0] === 'number') {
-        return Float32Array.from(rawSamples as number[]);
+      if (rawSamples.every((item): item is number => typeof item === 'number')) {
+        return Float32Array.from(rawSamples);
       }
-      const channels = (rawSamples as ArrayLike<number>[]).map((ch) => toFloat32Samples(ch));
+      const channels: Float32Array[] = [];
+      for (const ch of rawSamples) {
+        if (isArrayLikeNumber(ch)) {
+          channels.push(toFloat32Samples(ch));
+        }
+      }
       return mixChannelsToMono(channels);
     }
     return toFloat32Samples(rawSamples);
@@ -149,7 +177,7 @@ export async function decodeAudioToMono16kFloat32(
 
 async function getWhisperPipeline(): Promise<AsrCallable> {
   if (!globalThis.__whisperPipelinePromise) {
-    globalThis.__whisperPipelinePromise = (async () => {
+    globalThis.__whisperPipelinePromise = (async (): Promise<AsrCallable> => {
       const { env, pipeline } = await import('@huggingface/transformers');
       env.cacheDir = resolveWhisperCacheDir();
       env.allowLocalModels = true;
@@ -159,7 +187,7 @@ async function getWhisperPipeline(): Promise<AsrCallable> {
       const asr = await pipeline('automatic-speech-recognition', model, {
         dtype: 'q8',
       });
-      return asr as unknown as AsrCallable;
+      return (audio, options) => asr(audio, options);
     })().catch((error) => {
       globalThis.__whisperPipelinePromise = undefined;
       throw error;
@@ -210,7 +238,13 @@ async function runTranscriptionJob(
         transcriptStatus: 'done',
         transcriptError: null,
       })
-      .where(and(eq(apelSessions.id, sessionId), eq(apelSessions.audioKey, expectedAudioKey)));
+      .where(
+        and(
+          eq(apelSessions.id, sessionId),
+          eq(apelSessions.audioKey, expectedAudioKey),
+          eq(apelSessions.transcriptStatus, 'processing')
+        )
+      );
 
     logger.info(`Whisper transcription completed for apel session ${sessionId}`);
   } catch (error) {
@@ -223,7 +257,13 @@ async function runTranscriptionJob(
         transcriptStatus: 'failed',
         transcriptError: errorMessage,
       })
-      .where(and(eq(apelSessions.id, sessionId), eq(apelSessions.audioKey, expectedAudioKey)))
+      .where(
+        and(
+          eq(apelSessions.id, sessionId),
+          eq(apelSessions.audioKey, expectedAudioKey),
+          eq(apelSessions.transcriptStatus, 'processing')
+        )
+      )
       .catch(() => undefined);
   }
 }

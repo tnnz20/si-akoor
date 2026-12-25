@@ -1,10 +1,8 @@
-import { useEffect, useRef } from 'react';
-
 import { useFetcher } from 'react-router';
-import { toast } from 'sonner';
 
 import { formatApelDate, formatApelWeekday } from '@/lib/apel';
 
+import { useApelActionFeedback } from '@/components/apel/use-apel-action-feedback';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -23,22 +21,13 @@ interface ApelDetailHeaderProps {
 
 export function ApelDetailHeader({ session, isAdmin, onEdit, onDelete }: ApelDetailHeaderProps) {
   const statusFetcher = useFetcher<ApelActionData>();
-  const prevStateRef = useRef(statusFetcher.state);
   const isToggling = statusFetcher.state !== 'idle';
 
-  useEffect(() => {
-    const prevState = prevStateRef.current;
-    prevStateRef.current = statusFetcher.state;
-
-    if (prevState !== 'idle' && statusFetcher.state === 'idle' && statusFetcher.data) {
-      if (statusFetcher.data.intent !== 'toggle-status') return;
-      if (statusFetcher.data.ok) {
-        toast.success(statusFetcher.data.message);
-      } else {
-        toast.error('Gagal mengubah status apel', { description: statusFetcher.data.error });
-      }
-    }
-  }, [statusFetcher.state, statusFetcher.data]);
+  useApelActionFeedback({
+    fetcher: statusFetcher,
+    intent: 'toggle-status',
+    errorTitle: 'Gagal mengubah status apel',
+  });
 
   function handleToggleStatus() {
     const nextStatus = session.status === 'published' ? 'draft' : 'published';

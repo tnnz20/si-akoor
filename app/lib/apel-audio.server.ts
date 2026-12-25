@@ -119,6 +119,20 @@ function sanitizeDisplayFilename(name: string, fallbackExt: string): string {
   return base.slice(0, 180);
 }
 
+/**
+ * Builds an RFC 5987 safe Content-Disposition header so non-ASCII filenames never throw
+ * ByteString TypeErrors in Node Fetch Headers while preserving UTF-8 names in modern browsers.
+ */
+export function buildContentDispositionHeader(downloadName: string, fallbackExt: string): string {
+  const safeName = sanitizeDisplayFilename(downloadName, fallbackExt);
+  const asciiFallback = safeName.replace(/[^\x20-\x7E]|["\\;]/g, '_');
+  const encodedName = encodeURIComponent(safeName).replace(
+    /['()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`
+  );
+  return `inline; filename="${asciiFallback}"; filename*=UTF-8''${encodedName}`;
+}
+
 export async function saveApelAudioFile(
   sessionId: string,
   file: File
@@ -238,11 +252,10 @@ export async function createApelAudioResponse(
     return new Response('Berkas audio tidak ditemukan.', { status: 404 });
   }
 
-  const safeName = sanitizeDisplayFilename(downloadName, path.extname(audioKey));
   const baseHeaders = new Headers({
     'Accept-Ranges': 'bytes',
     'Cache-Control': 'private, no-store, no-transform',
-    'Content-Disposition': `inline; filename="${safeName}"`,
+    'Content-Disposition': buildContentDispositionHeader(downloadName, path.extname(audioKey)),
     'Content-Type': mimeType,
     'X-Content-Type-Options': 'nosniff',
   });
