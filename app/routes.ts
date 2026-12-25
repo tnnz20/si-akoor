@@ -12,6 +12,7 @@ export default [
     route('dashboard/admin/apel', 'routes/admin-apel.tsx'),
     route('dashboard/users', 'routes/dashboard/admin/users.tsx'),
     route('dashboard/users/:slug', 'routes/dashboard/admin/user-detail.tsx'),
-    route('dashboard/survey', 'routes/survey.tsx'),
+    route('dashboard/surveys', 'routes/dashboard/admin/surveys.tsx'),
+    route('dashboard/survey', 'routes/dashboard/employee/survey.tsx'),
   ]),
 ] satisfies RouteConfig;

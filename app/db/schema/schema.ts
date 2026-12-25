@@ -2,9 +2,11 @@ import { relations, sql } from 'drizzle-orm';
 import {
   bigint,
   boolean,
+  check,
   index,
   pgEnum,
   pgTable,
+  smallint,
   text,
   uniqueIndex,
   uuid,
@@ -146,7 +148,37 @@ export const sessions = pgTable(
 );
 
 // ---------------------------------------------------------------------------
-// 5. Relations
+// 5. Survey Responses Table (Employee Satisfaction Feedback)
+// ---------------------------------------------------------------------------
+export const surveyResponses = pgTable(
+  'survey_responses',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    rating: smallint('rating').notNull(),
+    aspects: text('aspects')
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    comment: text('comment'),
+    createdAt: bigint('created_at', { mode: 'number' }).default(unixNowMsSql).notNull(),
+    updatedAt: bigint('updated_at', { mode: 'number' })
+      .default(unixNowMsSql)
+      .$onUpdate(unixNowMs)
+      .notNull(),
+  },
+  (table) => [
+    check('survey_responses_rating_check', sql`${table.rating} >= 1 AND ${table.rating} <= 5`),
+    index('survey_responses_user_id_created_at_idx').on(table.userId, table.createdAt),
+    index('survey_responses_created_at_idx').on(table.createdAt),
+    index('survey_responses_rating_idx').on(table.rating),
+  ]
+);
+
+// ---------------------------------------------------------------------------
+// 6. Relations
 // ---------------------------------------------------------------------------
 export const usersRelations = relations(users, ({ one, many }) => ({
   profile: one(userProfiles, {
@@ -154,6 +186,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
     references: [userProfiles.userId],
   }),
   sessions: many(sessions),
+  surveyResponses: many(surveyResponses),
 }));
 
 export const userProfilesRelations = relations(userProfiles, ({ one }) => ({
@@ -170,8 +203,15 @@ export const sessionsRelations = relations(sessions, ({ one }) => ({
   }),
 }));
 
+export const surveyResponsesRelations = relations(surveyResponses, ({ one }) => ({
+  user: one(users, {
+    fields: [surveyResponses.userId],
+    references: [users.id],
+  }),
+}));
+
 // ---------------------------------------------------------------------------
-// 6. Inferred TypeScript Types
+// 7. Inferred TypeScript Types
 // ---------------------------------------------------------------------------
 export type UserRole = (typeof userRoleEnum.enumValues)[number];
 export type Gender = (typeof genderEnum.enumValues)[number];
@@ -186,3 +226,6 @@ export type NewUserProfile = typeof userProfiles.$inferInsert;
 
 export type Session = typeof sessions.$inferSelect;
 export type NewSession = typeof sessions.$inferInsert;
+
+export type SurveyResponse = typeof surveyResponses.$inferSelect;
+export type NewSurveyResponse = typeof surveyResponses.$inferInsert;

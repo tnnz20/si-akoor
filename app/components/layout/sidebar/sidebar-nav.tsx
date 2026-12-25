@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { DASHBOARD_UNITS, type DashboardUnit } from '@/constants/dashboard';
 import { DASHBOARD_LINKS } from '@/constants/navigation';
 
-import { LayoutGrid, MapPin, Radio, Users } from 'lucide-react';
+import { LayoutGrid, MapPin, MessageSquareText, Radio, Users } from 'lucide-react';
 
 export const SIDEBAR_MONOGRAM_CLASS =
   'grid size-9 shrink-0 place-items-center rounded-xl bg-neutral-900 text-xs font-extrabold text-white';
@@ -14,7 +14,7 @@ export const SIDEBAR_MONOGRAM_CLASS =
 const navItemClass =
   'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring';
 
-const { overview, employeeOverview, survey, apel, users } = DASHBOARD_LINKS;
+const { overview, employeeOverview, survey, adminSurveys, apel, users } = DASHBOARD_LINKS;
 
 const DASHBOARD_NAV_ITEMS: {
   href: string;
@@ -28,7 +28,8 @@ const DASHBOARD_NAV_ITEMS: {
   { ...employeeOverview, icon: LayoutGrid, roles: ['employee'], end: true },
   { ...apel, icon: MapPin, badge: '25m', roles: ['admin'], end: true },
   { ...users, icon: Users, roles: ['admin'], end: false },
-  { ...survey, icon: Radio, end: true },
+  { ...adminSurveys, icon: MessageSquareText, roles: ['admin'], end: true },
+  { ...survey, icon: Radio, roles: ['employee'], end: true },
 ];
 
 export function SidebarBrandContent() {

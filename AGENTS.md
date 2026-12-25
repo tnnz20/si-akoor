@@ -21,6 +21,8 @@
 │   │   ├── auth/          # LoginCard form component with Zod validation & Sonner feedback
 │   │   ├── home/          # Landing page sections & presentation widgets (hero, features, simulator, etc.)
 │   │   ├── layout/        # Structural layout blocks (navbar, footer, sidebar/)
+│   │   ├── shared/        # Shared cross-feature UI helpers (department-badge.ts)
+│   │   ├── survey/        # Employee survey form, admin analytics, table, and detail dialog
 │   │   ├── users/         # Admin user management table and Create/Edit/Reset/Toggle/Delete dialogs
 │   │   └── ui/            # shadcn/ui primitives (alert-dialog, button, badge, checkbox, dialog, dropdown-menu, select, sheet, sonner, table, etc.)
 │   ├── constants/         # Static constants & datasets (apel.ts, dashboard.ts, home.ts, navigation.ts, survey.ts, users.ts)
@@ -30,9 +32,9 @@
 │   │   └── index.server.ts# Drizzle client singleton with discrete credentials
 │   ├── hooks/             # Custom React client hooks (use-count-up.ts, use-reveal.ts)
 │   ├── layouts/           # Route shell layouts with <Outlet /> (home-layout.tsx, auth-layout.tsx, dashboard-layout.tsx)
-│   ├── lib/               # Utility helpers (apel.ts, auth.server.ts, cn(), getInitials(), clipboard.ts, password.server.ts, session.server.ts, users.server.ts, logger.server.ts)
+│   ├── lib/               # Utility helpers (apel.ts, auth.server.ts, cn(), escapeLikePattern(), formatUnixTimestamp(), getInitials(), stripIndonesianNameAffixes(), clipboard.ts, password.server.ts, session.server.ts, surveys.server.ts, users.server.ts, logger.server.ts)
 │   ├── middleware/        # React Router 8 server middlewares (logger.server.ts, auth.server.ts)
-│   ├── routes/            # Route modules (home.tsx, auth/{login,logout}.tsx, dashboard/admin/{overview,users,user-detail}.tsx, dashboard/employee/overview.tsx, admin-apel.tsx, survey.tsx)
+│   ├── routes/            # Route modules (home.tsx, auth/{login,logout}.tsx, dashboard/admin/{overview,surveys,users,user-detail}.tsx, dashboard/employee/{overview,survey}.tsx, admin-apel.tsx)
 │   ├── schema/            # Zod validation schemas (apel.ts, auth.ts, employee-seed.ts, survey.ts, user-management.ts)
 │   ├── types/             # Shared TypeScript interfaces & types (apel.ts, home.ts, layout.ts)
 │   ├── app.css            # Tailwind CSS v4 imports, theme tokens & shadcn variables
@@ -48,6 +50,7 @@
 │   ├── seed-admin.ts          # Idempotent admin account seeder
 │   ├── seed-employees.test.ts # Unit tests for CSV parsing & file selector
 │   ├── seed-employees.ts      # CSV-backed employee seeder with --file opt-in
+│   ├── seed-surveys.ts        # Idempotent local sample survey seeder
 │   ├── seed-user.ts           # Shared transactional seed helper & guards
 │   ├── seed.ts                # Master database seeder
 │   └── tunnel.ts              # SSH port forwarding utility (ssh2)

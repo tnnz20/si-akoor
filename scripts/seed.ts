@@ -1,6 +1,7 @@
 import { type ScriptDb, getScriptDb } from './db';
 import { seedAdmin } from './seed-admin';
 import { loadEmployeesFromCsv, resolveEmployeesCsvPath, seedEmployees } from './seed-employees';
+import { seedSurveys } from './seed-surveys';
 import { isRemoteOrProduction, resolveSeedPassword } from './seed-user';
 
 async function runMasterSeed() {
@@ -30,6 +31,17 @@ async function runMasterSeed() {
     } else {
       console.log(
         '⏭️ Skipping bundled sample employee accounts with --ssh or NODE_ENV=production. Pass --file <path/to/employees.csv> for real data or --allow-sample-seed for demo accounts.'
+      );
+    }
+    console.log('');
+
+    const shouldSeedSurveys =
+      !isRemoteOrProduction() || process.argv.includes('--allow-sample-seed');
+    if (shouldSeedSurveys) {
+      await seedSurveys(scriptDb);
+    } else {
+      console.log(
+        '⏭️ Skipping sample survey responses with --ssh or NODE_ENV=production. Pass --allow-sample-seed for demo surveys.'
       );
     }
     console.log('');

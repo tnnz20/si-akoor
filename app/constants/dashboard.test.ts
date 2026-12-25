@@ -26,6 +26,7 @@ test('dashboard navigation exposes active routes and role-aware default paths', 
       { label: 'Ringkasan', href: '/dashboard' },
       { label: 'Ringkasan', href: '/dashboard/overview' },
       { label: 'Survei Kepuasan', href: '/dashboard/survey' },
+      { label: 'Hasil Survei', href: '/dashboard/surveys' },
       { label: 'Kelola Apel', href: '/dashboard/admin/apel' },
       { label: 'Kelola Pengguna', href: '/dashboard/users' },
     ]

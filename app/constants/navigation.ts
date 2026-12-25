@@ -13,6 +13,7 @@ export const DASHBOARD_LINKS = {
   overview: { label: 'Ringkasan', href: '/dashboard' },
   employeeOverview: { label: 'Ringkasan', href: '/dashboard/overview' },
   survey: { label: 'Survei Kepuasan', href: '/dashboard/survey' },
+  adminSurveys: { label: 'Hasil Survei', href: '/dashboard/surveys' },
   apel: { label: 'Kelola Apel', href: '/dashboard/admin/apel' },
   users: { label: 'Kelola Pengguna', href: '/dashboard/users' },
 } as const;
