@@ -1,12 +1,9 @@
 import { Badge } from '@/components/ui/badge';
 
+import type { ApelAttendanceCounts } from '@/types/apel';
+
 interface AttendanceSummaryBadgesProps {
-  counts: {
-    present: number;
-    excused: number;
-    sick: number;
-    duty: number;
-  };
+  counts: Pick<ApelAttendanceCounts, 'present' | 'excused' | 'sick' | 'duty' | 'unset'>;
   total?: number;
 }
 
@@ -26,6 +23,11 @@ export function AttendanceSummaryBadges({ counts, total }: AttendanceSummaryBadg
       ) : null}
       {counts.duty > 0 ? (
         <Badge className="border-transparent bg-sky-100 text-sky-900">{counts.duty} TL</Badge>
+      ) : null}
+      {counts.unset > 0 ? (
+        <Badge className="border-transparent bg-neutral-100 text-neutral-700">
+          {counts.unset} Belum diisi
+        </Badge>
       ) : null}
     </div>
   );

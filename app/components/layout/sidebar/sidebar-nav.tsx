@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { DASHBOARD_UNITS, type DashboardUnit } from '@/constants/dashboard';
 import { DASHBOARD_LINKS } from '@/constants/navigation';
 
-import { LayoutGrid, MapPin, MessageSquareText, Radio, Users } from 'lucide-react';
+import { CalendarCheck2, LayoutGrid, MessageSquareText, Radio, Users } from 'lucide-react';
 
 export const SIDEBAR_MONOGRAM_CLASS =
   'grid size-9 shrink-0 place-items-center rounded-xl bg-neutral-900 text-xs font-extrabold text-white';
@@ -14,19 +14,21 @@ export const SIDEBAR_MONOGRAM_CLASS =
 const navItemClass =
   'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring';
 
-const { overview, employeeOverview, survey, adminSurveys, apel, users } = DASHBOARD_LINKS;
+const { overview, employeeOverview, survey, adminSurveys, apel, employeeApel, users } =
+  DASHBOARD_LINKS;
 
 const DASHBOARD_NAV_ITEMS: {
   href: string;
   label: string;
-  icon: typeof MapPin;
+  icon: typeof LayoutGrid;
   badge?: string;
   roles?: readonly UserRole[];
   end?: boolean;
 }[] = [
   { ...overview, icon: LayoutGrid, roles: ['admin'], end: true },
   { ...employeeOverview, icon: LayoutGrid, roles: ['employee'], end: true },
-  { ...apel, icon: MapPin, badge: '25m', roles: ['admin'], end: true },
+  { ...apel, icon: CalendarCheck2, roles: ['admin'], end: false },
+  { ...employeeApel, icon: CalendarCheck2, roles: ['employee'], end: false },
   { ...users, icon: Users, roles: ['admin'], end: false },
   { ...adminSurveys, icon: MessageSquareText, roles: ['admin'], end: true },
   { ...survey, icon: Radio, roles: ['employee'], end: true },
@@ -78,7 +80,7 @@ export function SidebarNavContent({
         {visibleItems.map(({ href, label, icon: Icon, badge, end }) => (
           <NavLink
             end={end}
-            key={href}
+            key={`${href}-${label}`}
             to={href}
             onClick={onNavigate}
             className={`${navItemClass} aria-[current=page]:bg-accent-amber/20 py-2.5 hover:bg-neutral-100 aria-[current=page]:text-neutral-900`}

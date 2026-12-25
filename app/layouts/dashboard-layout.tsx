@@ -36,8 +36,10 @@ export async function loader({ context }: Route.LoaderArgs) {
   return { currentUser: context.get(authUserContext) };
 }
 
-const { overview, employeeOverview, survey, adminSurveys, apel, users } = DASHBOARD_LINKS;
+const { overview, employeeOverview, survey, adminSurveys, apel, employeeApel, users } =
+  DASHBOARD_LINKS;
 const USER_DETAIL_PAGE = { label: 'Detail Pengguna', href: users.href } as const;
+const APEL_DETAIL_PAGE = { label: 'Detail Apel', href: apel.href } as const;
 
 export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
   const { currentUser } = loaderData;
@@ -81,6 +83,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
     });
   };
 
+  const isApelDetail = useMatch(`${apel.href}/:id`) !== null;
   const isApel = useMatch(apel.href) !== null;
   const isSurvey = useMatch(survey.href) !== null;
   const isAdminSurveys = useMatch(adminSurveys.href) !== null;
@@ -89,19 +92,23 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
   const isEmployeeOverview = useMatch(employeeOverview.href) !== null;
   const isAdminOverview = useMatch({ path: overview.href, end: true }) !== null;
   const defaultOverview = currentUser.role === 'admin' ? overview : employeeOverview;
-  const page = isApel
-    ? apel
-    : isUserDetail
-      ? USER_DETAIL_PAGE
-      : isUsers
-        ? users
-        : isAdminSurveys
-          ? adminSurveys
-          : isSurvey
-            ? survey
-            : isEmployeeOverview
-              ? employeeOverview
-              : defaultOverview;
+  const page = isApelDetail
+    ? APEL_DETAIL_PAGE
+    : isApel
+      ? currentUser.role === 'admin'
+        ? apel
+        : employeeApel
+      : isUserDetail
+        ? USER_DETAIL_PAGE
+        : isUsers
+          ? users
+          : isAdminSurveys
+            ? adminSurveys
+            : isSurvey
+              ? survey
+              : isEmployeeOverview
+                ? employeeOverview
+                : defaultOverview;
   const showUnitFilter = currentUser.role === 'admin' && isAdminOverview;
 
   useEffect(() => {

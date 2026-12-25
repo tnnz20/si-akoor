@@ -4,7 +4,7 @@
 
 - **Project:** `si-akoor` (Sistem Informasi Apel dan Koordinasi).
 - **Architecture:** Full-stack React Router v8.5 in Framework Mode with Express 5 (`server.mjs`), powered by Vite v8, React 19, and Tailwind CSS v4.
-- **Runtime:** Node.js `>=26.15.0` (Alpine container runtime: `node:26.15.0-alpine`).
+- **Runtime:** Node.js `>=26.15.0` (Debian Slim container runtime: `node:26.15.1-slim` for `onnxruntime-node` `glibc` support).
 - **Database:** PostgreSQL 16 (Alpine) via discrete credentials and Drizzle ORM (`postgres` driver).
 - **Design System:** Locked visual tokens and component archetypes in [`DESIGN.md`](./DESIGN.md).
 
@@ -17,7 +17,7 @@
 ├── .github/workflows/     # CI/CD release deployment workflow (deploy.yml)
 ├── app/
 │   ├── components/
-│   │   ├── apel/          # Apel wizard, detail dialog, and attendance summary badges
+│   │   ├── apel/          # Apel list/detail views, audio & Whisper transcript panel, sparse attendance table, and Create/Edit/Delete dialogs
 │   │   ├── auth/          # LoginCard form component with Zod validation & Sonner feedback
 │   │   ├── home/          # Landing page sections & presentation widgets (hero, features, simulator, etc.)
 │   │   ├── layout/        # Structural layout blocks (navbar, footer, sidebar/)
@@ -32,9 +32,9 @@
 │   │   └── index.server.ts# Drizzle client singleton with discrete credentials
 │   ├── hooks/             # Custom React client hooks (use-count-up.ts, use-reveal.ts)
 │   ├── layouts/           # Route shell layouts with <Outlet /> (home-layout.tsx, auth-layout.tsx, dashboard-layout.tsx)
-│   ├── lib/               # Utility helpers (apel.ts, auth.server.ts, cn(), escapeLikePattern(), formatUnixTimestamp(), getInitials(), stripIndonesianNameAffixes(), clipboard.ts, password.server.ts, session.server.ts, surveys.server.ts, users.server.ts, logger.server.ts)
+│   ├── lib/               # Utility helpers (apel.ts, apel.server.ts, apel-audio.server.ts, apel-transcription.server.ts, auth.server.ts, cn(), escapeLikePattern(), formatUnixTimestamp(), getInitials(), stripIndonesianNameAffixes(), clipboard.ts, password.server.ts, session.server.ts, surveys.server.ts, users.server.ts, logger.server.ts)
 │   ├── middleware/        # React Router 8 server middlewares (logger.server.ts, auth.server.ts)
-│   ├── routes/            # Route modules (home.tsx, auth/{login,logout}.tsx, dashboard/admin/{overview,surveys,users,user-detail}.tsx, dashboard/employee/{overview,survey}.tsx, admin-apel.tsx)
+│   ├── routes/            # Route modules (home.tsx, auth/{login,logout}.tsx, dashboard/{apel,apel-detail,apel-audio}.tsx, dashboard/admin/{overview,surveys,users,user-detail}.tsx, dashboard/employee/{overview,survey}.tsx)
 │   ├── schema/            # Zod validation schemas (apel.ts, auth.ts, employee-seed.ts, survey.ts, user-management.ts)
 │   ├── types/             # Shared TypeScript interfaces & types (apel.ts, auth.ts, home.ts, layout.ts, survey.ts, users.ts)
 │   ├── app.css            # Tailwind CSS v4 imports, theme tokens & shadcn variables
@@ -48,6 +48,7 @@
 │   ├── db.ts                  # Shared PostgreSQL / SSH tunnel connection helper
 │   ├── migrate.ts             # Programmatic migration runner (supports local & SSH tunnel)
 │   ├── seed-admin.ts          # Idempotent admin account seeder
+│   ├── seed-apel.ts           # Idempotent local sample apel session seeder
 │   ├── seed-employees.test.ts # Unit tests for CSV parsing & file selector
 │   ├── seed-employees.ts      # CSV-backed employee seeder with --file opt-in
 │   ├── seed-surveys.ts        # Idempotent local sample survey seeder
@@ -205,7 +206,7 @@
 - Default local container engine is **Podman**.
 - `compose.yaml` services: `postgres` service on top attached to `si-akoor-net` network with persistent volume `postgres-data`.
 - In repository `compose.yaml`, the `app` service is kept commented out for local database-only development, and uncommented on the VPS for full-stack orchestration.
-- **Full-Stack Container Architecture:** The application image (`Dockerfile`) uses `node:26.15.0-alpine` running `node ./server.mjs` (Express 5 with `trust proxy` enabled and `ALLOWED_ACTION_ORIGINS` defaulting to `siakoor.tapinkab.go.id` alongside optional env overrides) on port `3000` under `NODE_ENV=production`. Node.js acts as the native web server; do not bundle Nginx inside the container.
+- **Full-Stack Container Architecture:** The application image (`Dockerfile`) uses `node:26.15.1-slim` (Debian `glibc`, required by `onnxruntime-node` for local Whisper transcription) running `node ./server.mjs` (Express 5 with `trust proxy` enabled and `ALLOWED_ACTION_ORIGINS` defaulting to `siakoor.tapinkab.go.id` alongside optional env overrides) on port `3000` under `NODE_ENV=production`. Node.js acts as the native web server; do not bundle Nginx inside the container.
 - **CI/CD Deployment:** Automated GitHub Actions workflow (`.github/workflows/deploy.yml`) builds and publishes container images to GHCR (`ghcr.io/<repo>/app`) on release tags (`v*.*.*`) or manual dispatch, and deploys via SSH using Podman.
 - Makefile supports switching engine:
   - Default: `make compose-up` / `make compose-down` (executes `podman compose`)

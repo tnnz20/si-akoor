@@ -1,9 +1,9 @@
 # Stage 1: Dependencies & Build
-FROM node:26.15.0-alpine AS builder
+FROM node:26.15.1-slim AS builder
 
 WORKDIR /app
 
-RUN apk update && apk upgrade --no-cache && rm -rf /var/cache/apk/*
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 
 COPY package*.json ./
 RUN npm ci
@@ -15,11 +15,13 @@ RUN npm run build
 RUN npm prune --omit=dev
 
 # Stage 2: Production Runner
-FROM node:26.15.0-alpine AS runner
+FROM node:26.15.1-slim AS runner
 
 WORKDIR /app
 
-RUN apk update && apk upgrade --no-cache && rm -rf /var/cache/apk/*
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* \
+  && mkdir -p /app/storage/apel-audio /app/storage/whisper-cache \
+  && chown -R node:node /app/storage
 
 ENV NODE_ENV=production
 ENV PORT=3000
