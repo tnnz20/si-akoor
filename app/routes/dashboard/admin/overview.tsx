@@ -134,10 +134,10 @@ export default function AdminOverview() {
             Lihat Presensi
           </Link>
           <Link
-            to="/dashboard/survey"
+            to={DASHBOARD_LINKS.adminSurveys.href}
             className="rounded-xl bg-neutral-900 px-3.5 py-2.5 whitespace-nowrap text-white transition-colors hover:bg-neutral-800"
           >
-            Buka Survei
+            Lihat Hasil Survei
           </Link>
         </div>
       </section>

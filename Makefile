@@ -1,10 +1,11 @@
 .DEFAULT_GOAL := help
-.PHONY: help install dev build start lint lint-fix typecheck format format-check compose-up compose-down db-generate db-migrate db-push db-seed db-seed-admin db-seed-employees db-studio
+.PHONY: help install dev build start lint lint-fix typecheck format format-check compose-up compose-down db-generate db-migrate db-push db-seed db-seed-admin db-seed-employees db-seed-surveys db-studio
 
 ENGINE ?= $(if $(engine),$(engine),podman)
 
 DB_SEED_ARGS := $(strip $(if $(filter true,$(ssh)),--ssh) $(if $(file),--file "$(file)"))
 DB_SEED_ADMIN_ARGS := $(strip $(if $(filter true,$(ssh)),--ssh) $(if $(filter true,$(force)),--force-update))
+DB_SEED_SURVEYS_ARGS := $(strip $(if $(filter true,$(ssh)),--ssh) $(if $(filter true,$(allow_sample)),--allow-sample-seed))
 
 help:
 	@echo "Application:"
@@ -27,6 +28,7 @@ help:
 	@echo "  db-seed            Run all database seeders (pass ssh=true, file=<path>)"
 	@echo "  db-seed-admin      Seed admin account only (pass ssh=true, force=true to reset from .env)"
 	@echo "  db-seed-employees  Seed employees from CSV (pass ssh=true, file=<path>)"
+	@echo "  db-seed-surveys    Seed sample surveys (pass ssh=true, allow_sample=true)"
 	@echo "  db-studio          Launch Drizzle Studio"
 
 install:
@@ -79,6 +81,9 @@ db-seed-admin:
 
 db-seed-employees:
 	npm run db:seed:employees $(if $(DB_SEED_ARGS),-- $(DB_SEED_ARGS))
+
+db-seed-surveys:
+	npm run db:seed:surveys $(if $(DB_SEED_SURVEYS_ARGS),-- $(DB_SEED_SURVEYS_ARGS))
 
 db-studio:
 	npm run db:studio

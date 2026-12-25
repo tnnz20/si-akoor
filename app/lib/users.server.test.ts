@@ -1,13 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import {
-  escapeLikePattern,
-  isSlugUniqueConflict,
-  resolveDefaultUserPassword,
-  slugifyFullName,
-} from './users.server';
-import { formatUnixTimestamp, stripIndonesianNameAffixes } from './utils';
+import { isSlugUniqueConflict, resolveDefaultUserPassword, slugifyFullName } from './users.server';
+import { escapeLikePattern, formatUnixTimestamp, stripIndonesianNameAffixes } from './utils';
 
 test('stripIndonesianNameAffixes strips honorifics and academic degrees cleanly', () => {
   assert.equal(stripIndonesianNameAffixes('Drs. H. Noor Ifansyah, M.AP'), 'Noor Ifansyah');

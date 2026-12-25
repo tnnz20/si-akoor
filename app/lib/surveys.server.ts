@@ -128,7 +128,7 @@ export async function getEmployeeRecentSurveys(
     })
     .from(surveyResponses)
     .where(eq(surveyResponses.userId, userId))
-    .orderBy(desc(surveyResponses.createdAt))
+    .orderBy(desc(surveyResponses.createdAt), desc(surveyResponses.id))
     .limit(limit);
 
   return rows.map((row) => ({
@@ -298,7 +298,7 @@ export async function listSurveyResponses(query: SurveyListQuery): Promise<Surve
     .innerJoin(users, eq(surveyResponses.userId, users.id))
     .innerJoin(userProfiles, eq(userProfiles.userId, users.id))
     .where(whereFiltered)
-    .orderBy(desc(surveyResponses.createdAt))
+    .orderBy(desc(surveyResponses.createdAt), desc(surveyResponses.id))
     .limit(query.limit)
     .offset(offset);
 

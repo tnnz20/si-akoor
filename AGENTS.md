@@ -21,6 +21,7 @@
 │   │   ├── auth/          # LoginCard form component with Zod validation & Sonner feedback
 │   │   ├── home/          # Landing page sections & presentation widgets (hero, features, simulator, etc.)
 │   │   ├── layout/        # Structural layout blocks (navbar, footer, sidebar/)
+│   │   ├── shared/        # Shared cross-feature UI helpers (department-badge.ts)
 │   │   ├── survey/        # Employee survey form, admin analytics, table, and detail dialog
 │   │   ├── users/         # Admin user management table and Create/Edit/Reset/Toggle/Delete dialogs
 │   │   └── ui/            # shadcn/ui primitives (alert-dialog, button, badge, checkbox, dialog, dropdown-menu, select, sheet, sonner, table, etc.)
@@ -31,7 +32,7 @@
 │   │   └── index.server.ts# Drizzle client singleton with discrete credentials
 │   ├── hooks/             # Custom React client hooks (use-count-up.ts, use-reveal.ts)
 │   ├── layouts/           # Route shell layouts with <Outlet /> (home-layout.tsx, auth-layout.tsx, dashboard-layout.tsx)
-│   ├── lib/               # Utility helpers (apel.ts, auth.server.ts, cn(), escapeLikePattern(), formatUnixTimestamp(), getInitials(), clipboard.ts, password.server.ts, session.server.ts, surveys.server.ts, users.server.ts, logger.server.ts)
+│   ├── lib/               # Utility helpers (apel.ts, auth.server.ts, cn(), escapeLikePattern(), formatUnixTimestamp(), getInitials(), stripIndonesianNameAffixes(), clipboard.ts, password.server.ts, session.server.ts, surveys.server.ts, users.server.ts, logger.server.ts)
 │   ├── middleware/        # React Router 8 server middlewares (logger.server.ts, auth.server.ts)
 │   ├── routes/            # Route modules (home.tsx, auth/{login,logout}.tsx, dashboard/admin/{overview,surveys,users,user-detail}.tsx, dashboard/employee/{overview,survey}.tsx, admin-apel.tsx)
 │   ├── schema/            # Zod validation schemas (apel.ts, auth.ts, employee-seed.ts, survey.ts, user-management.ts)

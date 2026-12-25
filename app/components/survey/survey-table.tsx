@@ -7,10 +7,8 @@ import { Link, useSearchParams } from 'react-router';
 import type { SurveyResponseListItem } from '@/lib/surveys.server';
 import { formatUnixTimestamp, getInitials } from '@/lib/utils';
 
-import {
-  SURVEY_DEPARTMENT_BADGE_CLASS,
-  SURVEY_RATING_BADGE_CLASS,
-} from '@/components/survey/survey-display';
+import { DEPARTMENT_BADGE_CLASS } from '@/components/shared/department-badge';
+import { SURVEY_RATING_BADGE_CLASS } from '@/components/survey/survey-display';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -302,7 +300,7 @@ export function SurveyTable({
                     <TableCell className="px-2 py-3.5 whitespace-normal">
                       {employee.department ? (
                         <Badge
-                          className={`text-xs-tight rounded-lg px-2 py-1 text-left leading-tight ${SURVEY_DEPARTMENT_BADGE_CLASS[employee.department]}`}
+                          className={`text-xs-tight rounded-lg px-2 py-1 text-left leading-tight ${DEPARTMENT_BADGE_CLASS[employee.department]}`}
                         >
                           {DEPARTMENT_LABELS[employee.department]}
                         </Badge>

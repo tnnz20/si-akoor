@@ -365,7 +365,7 @@ export function SurveyForm({
                       <label
                         key={value}
                         onMouseEnter={() => setHoveredRating(numeric)}
-                        className={`group relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border px-1 py-3 text-center transition-[transform,background-color,border-color,box-shadow] duration-150 has-disabled:cursor-default sm:px-2 sm:py-4 ${
+                        className={`group relative flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-2xl border px-1 py-3 text-center transition-[transform,background-color,border-color,box-shadow] duration-150 has-disabled:cursor-default sm:px-2 sm:py-4 ${
                           isExactSelected
                             ? 'border-amber-400 bg-amber-50/90 shadow-xs'
                             : isLit
@@ -399,7 +399,7 @@ export function SurveyForm({
                         <span className="mt-1.5 text-xs font-extrabold text-neutral-800 tabular-nums">
                           {value}
                         </span>
-                        <span className="text-2xs mt-0.5 hidden truncate font-medium text-neutral-600 sm:block">
+                        <span className="text-2xs mt-0.5 hidden w-full truncate font-medium text-neutral-600 sm:block">
                           {label}
                         </span>
                         <span className="sr-only">
@@ -461,6 +461,7 @@ export function SurveyForm({
                 <div
                   role="group"
                   aria-labelledby="survey-aspects-label"
+                  aria-describedby={aspectsError ? 'survey-aspects-error' : undefined}
                   className="flex flex-wrap gap-2"
                 >
                   {SURVEY_ASPECT_OPTIONS.map(({ key, label }) => {
@@ -486,6 +487,7 @@ export function SurveyForm({
                 </div>
                 {aspectsError ? (
                   <p
+                    id="survey-aspects-error"
                     className="flex items-center gap-1.5 text-xs font-semibold text-rose-500"
                     role="alert"
                   >

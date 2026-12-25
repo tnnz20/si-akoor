@@ -1,18 +1,14 @@
 import { useState } from 'react';
 import type { SubmitEvent } from 'react';
 
-import {
-  type Department,
-  type EmployeeType,
-  departmentEnum,
-  employeeTypeEnum,
-} from '@/db/schema/schema';
+import { type EmployeeType, departmentEnum, employeeTypeEnum } from '@/db/schema/schema';
 import type { UserListQuery } from '@/schema/user-management';
 import { Link, useSearchParams } from 'react-router';
 
 import type { UserListRow } from '@/lib/users.server';
 import { getInitials } from '@/lib/utils';
 
+import { DEPARTMENT_BADGE_CLASS } from '@/components/shared/department-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -62,12 +58,6 @@ import {
   UserX,
   X,
 } from 'lucide-react';
-
-const DEPARTMENT_BADGE_CLASS: Record<Department, string> = {
-  general_affairs: 'border-emerald-200 bg-emerald-100 text-emerald-900',
-  parliamentary_legal: 'border-indigo-200 bg-indigo-100 text-indigo-900',
-  budget_oversight: 'border-amber-200 bg-amber-100 text-amber-900',
-};
 
 const EMPLOYEE_TYPE_BADGE_CLASS: Record<EmployeeType, string> = {
   pns: 'border-transparent bg-emerald-100 text-emerald-900',

@@ -84,8 +84,3 @@ export const SURVEY_QUICK_NOTES = [
   'Mohon kualitas audio rekaman apel ditingkatkan agar lebih jernih.',
   'Koordinasi antar unit sudah berjalan tertib dan informatif.',
 ] as const;
-
-export function getSurveyAspectLabel(key: string): string {
-  const matched = SURVEY_ASPECT_KEYS.find((item) => item === key);
-  return matched ? SURVEY_ASPECT_LABELS[matched] : key;
-}
