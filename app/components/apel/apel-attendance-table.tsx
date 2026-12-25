@@ -2,7 +2,7 @@ import { type SubmitEvent, useEffect, useRef, useState } from 'react';
 
 import { departmentEnum } from '@/db/schema/schema';
 import { bulkAttendanceSchema, updateAttendanceSchema } from '@/schema/apel';
-import { useFetcher, useSearchParams } from 'react-router';
+import { Link, useFetcher, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
 import { getInitials } from '@/lib/utils';
@@ -46,10 +46,11 @@ import {
   ATTENDANCE_SHORT_LABELS,
   MAX_APEL_REASON_LENGTH,
 } from '@/constants/apel';
+import { DASHBOARD_LINKS } from '@/constants/navigation';
 import { ALL_FILTER_VALUE } from '@/constants/table';
 import { DEPARTMENT_LABELS, UNASSIGNED_DEPARTMENT_LABEL } from '@/constants/users';
 
-import { Check, Loader2, RotateCcw, Search, Users, X } from 'lucide-react';
+import { Check, Eye, Loader2, RotateCcw, Search, Users, X } from 'lucide-react';
 
 interface ApelAttendanceTableProps {
   employees: ApelAttendanceRowItem[];
@@ -442,16 +443,25 @@ export function ApelAttendanceTable({
               <TableHead className="text-muted-foreground text-xs-tight py-3.5 font-bold tracking-wide uppercase">
                 Status
               </TableHead>
-              <TableHead className="text-muted-foreground text-xs-tight py-3.5 pr-4 font-bold tracking-wide uppercase">
+              <TableHead
+                className={`text-muted-foreground text-xs-tight py-3.5 font-bold tracking-wide uppercase ${
+                  isAdmin ? '' : 'pr-4'
+                }`}
+              >
                 Keterangan
               </TableHead>
+              {isAdmin ? (
+                <TableHead className="text-muted-foreground text-xs-tight py-3.5 pr-4 text-right font-bold tracking-wide uppercase">
+                  Aksi
+                </TableHead>
+              ) : null}
             </TableRow>
           </TableHeader>
           <TableBody className="divide-rule divide-y">
             {employees.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={isAdmin ? 6 : 5}
+                  colSpan={isAdmin ? 7 : 5}
                   className="text-muted-foreground py-12 text-center text-xs sm:text-sm"
                 >
                   {hasActiveFilters
@@ -628,7 +638,7 @@ function AttendanceTableRow({
           </Badge>
         )}
       </TableCell>
-      <TableCell className="py-3.5 pr-4">
+      <TableCell className={`py-3.5 ${isAdmin ? '' : 'pr-4'}`}>
         {isAdmin ? (
           requiresReason(draftStatus) ? (
             <form onSubmit={handleReasonSubmit} noValidate className="space-y-1">
@@ -679,6 +689,28 @@ function AttendanceTableRow({
           <span className="text-neutral-700">{employee.reason || '—'}</span>
         )}
       </TableCell>
+      {isAdmin ? (
+        <TableCell className="py-3.5 pr-4 text-right whitespace-nowrap">
+          {employee.isDeleted ? (
+            <span className="text-muted-foreground text-xs-tight">—</span>
+          ) : (
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              className="border-rule bg-paper-card h-8 rounded-lg px-2.5 text-xs font-semibold text-neutral-900 hover:bg-neutral-100"
+            >
+              <Link
+                to={`${DASHBOARD_LINKS.users.href}/${employee.slug}`}
+                aria-label={`Lihat detail ${employee.fullName}`}
+              >
+                <Eye aria-hidden="true" className="size-3.5" />
+                Detail
+              </Link>
+            </Button>
+          )}
+        </TableCell>
+      ) : null}
     </TableRow>
   );
 }

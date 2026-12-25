@@ -1,12 +1,13 @@
 import { useState } from 'react';
 
-import { Link, type ShouldRevalidateFunctionArgs, data, useNavigate } from 'react-router';
+import { type ShouldRevalidateFunctionArgs, data, useNavigate } from 'react-router';
 
 import { executeUserAction, getUserDetailBySlug, getUserIdBySlug } from '@/lib/users.server';
 
 import { authUserContext, requireRoleMiddleware } from '@/middleware/auth.server';
 
 import { DASHBOARD_PANEL_CLASS } from '@/components/shared/ui-classes';
+import { Button } from '@/components/ui/button';
 import { UserActionDialogs } from '@/components/users/user-action-dialogs';
 import { UserDetailHeader } from '@/components/users/user-detail-header';
 import { UserDetailInfo } from '@/components/users/user-detail-info';
@@ -114,21 +115,44 @@ export const meta: Route.MetaFunction = ({ loaderData }) => [
   },
 ];
 
+function hasPreviousHistoryEntry(): boolean {
+  if (typeof window === 'undefined') return false;
+  const state: unknown = window.history.state;
+  return (
+    typeof state === 'object' &&
+    state !== null &&
+    'idx' in state &&
+    typeof state.idx === 'number' &&
+    state.idx > 0
+  );
+}
+
 export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
   const { user } = loaderData;
   const navigate = useNavigate();
   const [activeDialog, setActiveDialog] = useState<UserDetailActionIntent | null>(null);
 
+  function handleBack() {
+    if (hasPreviousHistoryEntry()) {
+      void navigate(-1);
+      return;
+    }
+    void navigate(DASHBOARD_LINKS.users.href);
+  }
+
   if (!user) {
     return (
       <div className="min-w-0 space-y-5 text-neutral-900">
-        <Link
-          to={DASHBOARD_LINKS.users.href}
-          className="border-rule bg-paper-card inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold text-neutral-800 transition-colors hover:bg-neutral-100"
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleBack}
+          className="border-rule bg-paper-card h-9 rounded-xl px-3 text-xs font-semibold text-neutral-800 hover:bg-neutral-100"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
-          Kembali ke Daftar Pengguna
-        </Link>
+          Kembali
+        </Button>
 
         <section className={`${DASHBOARD_PANEL_CLASS} py-12 text-center`}>
           <h1 className="text-lg font-extrabold text-neutral-900">Pengguna Tidak Ditemukan</h1>
@@ -147,13 +171,16 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
   return (
     <div className="min-w-0 space-y-6 text-neutral-900">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          to={DASHBOARD_LINKS.users.href}
-          className="border-rule bg-paper-card inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold text-neutral-800 transition-colors hover:bg-neutral-100"
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleBack}
+          className="border-rule bg-paper-card h-9 rounded-xl px-3 text-xs font-semibold text-neutral-800 hover:bg-neutral-100"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
-          Kembali ke Daftar Pengguna
-        </Link>
+          Kembali
+        </Button>
       </div>
 
       <UserDetailHeader
