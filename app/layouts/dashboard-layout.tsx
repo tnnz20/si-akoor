@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { NavLink, Outlet, useLocation, useMatch, useSearchParams } from 'react-router';
+import {
+  NavLink,
+  Outlet,
+  useLocation,
+  useMatch,
+  useRouteLoaderData,
+  useSearchParams,
+} from 'react-router';
 
 import { parseOverviewUnit } from '@/lib/overview';
-import { getSidebarDepartmentOptions } from '@/lib/overview.server';
 
 import { authMiddleware, authUserContext } from '@/middleware/auth.server';
 
@@ -24,7 +30,7 @@ import {
 } from '@/components/ui/sheet';
 import { Toaster } from '@/components/ui/sonner';
 
-import type { OverviewUnitFilter } from '@/types/overview';
+import type { AdminOverviewData, OverviewUnitFilter } from '@/types/overview';
 
 import { DASHBOARD_LINKS, getDefaultDashboardPath } from '@/constants/navigation';
 
@@ -35,9 +41,7 @@ import type { Route } from './+types/dashboard-layout';
 export const middleware: Route.MiddlewareFunction[] = [authMiddleware];
 
 export async function loader({ context }: Route.LoaderArgs) {
-  const currentUser = context.get(authUserContext);
-  const departmentOptions = currentUser.role === 'admin' ? await getSidebarDepartmentOptions() : [];
-  return { currentUser, departmentOptions };
+  return { currentUser: context.get(authUserContext) };
 }
 
 const { overview, employeeOverview, survey, adminSurveys, apel, employeeApel, users } =
@@ -46,7 +50,9 @@ const USER_DETAIL_PAGE = { label: 'Detail Pengguna', href: users.href } as const
 const APEL_DETAIL_PAGE = { label: 'Detail Apel', href: apel.href } as const;
 
 export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
-  const { currentUser, departmentOptions } = loaderData;
+  const { currentUser } = loaderData;
+  const overviewData = useRouteLoaderData<AdminOverviewData>('routes/dashboard/admin/overview');
+  const departmentOptions = overviewData?.departmentOptions ?? [];
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const unit = parseOverviewUnit(searchParams.get('unit'));

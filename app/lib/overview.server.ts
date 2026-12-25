@@ -51,10 +51,10 @@ function activeEmployeeFilter(unit: OverviewUnitFilter): SQL {
   return unit === 'all' ? base! : and(base, eq(userProfiles.department, unit))!;
 }
 
-/**
- * Returns active employee headcount options for the Admin sidebar unit filter.
- */
-export async function getSidebarDepartmentOptions(): Promise<OverviewDepartmentOption[]> {
+async function getActiveEmployeeCountsByDept(): Promise<{
+  allTotal: number;
+  byDept: Map<Department, number>;
+}> {
   const rows = await db
     .select({
       department: userProfiles.department,
@@ -62,26 +62,33 @@ export async function getSidebarDepartmentOptions(): Promise<OverviewDepartmentO
     })
     .from(users)
     .innerJoin(userProfiles, eq(userProfiles.userId, users.id))
-    .where(and(eq(users.role, 'employee'), eq(users.isActive, true), isNull(users.deletedAt)))
+    .where(activeEmployeeFilter('all'))
     .groupBy(userProfiles.department);
 
-  const countByDept = new Map<Department, number>();
+  const byDept = new Map<Department, number>();
   let allTotal = 0;
 
   for (const row of rows) {
     const qty = Number(row.total ?? 0);
     allTotal += qty;
     if (row.department) {
-      countByDept.set(row.department, qty);
+      byDept.set(row.department, qty);
     }
   }
 
+  return { allTotal, byDept };
+}
+
+function buildDepartmentOptions(
+  allTotal: number,
+  byDept: ReadonlyMap<Department, number>
+): OverviewDepartmentOption[] {
   return [
     { key: 'all', label: DASHBOARD_UNIT_LABELS.all, total: allTotal },
     ...departmentEnum.enumValues.map((dept) => ({
       key: dept,
       label: DASHBOARD_UNIT_LABELS[dept],
-      total: countByDept.get(dept) ?? 0,
+      total: byDept.get(dept) ?? 0,
     })),
   ];
 }
@@ -95,8 +102,10 @@ interface ScopedAttendanceSummary {
 
 async function computePeriodAttendance(
   sessionIds: readonly string[],
+  activeByDept: ReadonlyMap<Department, number>,
   activeInScope: number,
-  unit: OverviewUnitFilter
+  unit: OverviewUnitFilter,
+  includeByDept: boolean
 ): Promise<{
   totals: ScopedAttendanceSummary;
   bySession: Map<string, { present: number; total: number }>;
@@ -110,25 +119,10 @@ async function computePeriodAttendance(
     return { totals, bySession, byDept };
   }
 
-  const deptActiveRows = await db
-    .select({
-      department: userProfiles.department,
-      total: count(),
-    })
-    .from(users)
-    .innerJoin(userProfiles, eq(userProfiles.userId, users.id))
-    .where(activeEmployeeFilter('all'))
-    .groupBy(userProfiles.department);
-
-  const activeByDept = new Map<Department, number>();
-  for (const row of deptActiveRows) {
-    if (row.department) {
-      activeByDept.set(row.department, Number(row.total ?? 0));
-    }
-  }
-
+  // When `includeByDept` is true, fetch all departments so `Per Bagian` always reflects real
+  // sibling department rates while `totals` and `bySession` remain scoped to `unit` in memory.
   const whereConditions: SQL[] = [inArray(apelAttendances.apelSessionId, [...sessionIds])];
-  if (unit !== 'all') {
+  if (!includeByDept && unit !== 'all') {
     whereConditions.push(eq(userProfiles.department, unit));
   }
 
@@ -153,13 +147,22 @@ async function computePeriodAttendance(
 
   for (const row of attendanceRows) {
     const isInactiveOrDeleted = row.role !== 'employee' || !row.isActive || row.deletedAt !== null;
+    const inScope = unit === 'all' || row.department === unit;
+
+    if (includeByDept && row.department) {
+      if (row.status === 'present') {
+        deptPresentCounts.set(row.department, (deptPresentCounts.get(row.department) ?? 0) + 1);
+      }
+      if (isInactiveOrDeleted) {
+        deptInactiveCounts.set(row.department, (deptInactiveCounts.get(row.department) ?? 0) + 1);
+      }
+    }
+
+    if (!inScope) continue;
 
     if (row.status === 'present') {
       totals.present++;
       presentBySession.set(row.sessionId, (presentBySession.get(row.sessionId) ?? 0) + 1);
-      if (row.department) {
-        deptPresentCounts.set(row.department, (deptPresentCounts.get(row.department) ?? 0) + 1);
-      }
     } else if (row.status === 'excused') {
       totals.excused++;
     } else if (row.status === 'duty') {
@@ -171,9 +174,6 @@ async function computePeriodAttendance(
         row.sessionId,
         (inactiveMarkedBySession.get(row.sessionId) ?? 0) + 1
       );
-      if (row.department) {
-        deptInactiveCounts.set(row.department, (deptInactiveCounts.get(row.department) ?? 0) + 1);
-      }
     }
   }
 
@@ -184,13 +184,15 @@ async function computePeriodAttendance(
     bySession.set(sessionId, { present: sessionPresent, total: sessionTotal });
   }
 
-  for (const dept of departmentEnum.enumValues) {
-    const deptSlots =
-      (activeByDept.get(dept) ?? 0) * sessionIds.length + (deptInactiveCounts.get(dept) ?? 0);
-    byDept.set(dept, {
-      present: deptPresentCounts.get(dept) ?? 0,
-      total: deptSlots,
-    });
+  if (includeByDept) {
+    for (const dept of departmentEnum.enumValues) {
+      const deptSlots =
+        (activeByDept.get(dept) ?? 0) * sessionIds.length + (deptInactiveCounts.get(dept) ?? 0);
+      byDept.set(dept, {
+        present: deptPresentCounts.get(dept) ?? 0,
+        total: deptSlots,
+      });
+    }
   }
 
   return { totals, bySession, byDept };
@@ -393,58 +395,49 @@ export async function getAdminOverviewData(
 ): Promise<AdminOverviewData> {
   const week = getWitaWeekRange(nowMs);
 
-  const [[activeAllRow], [activeScopeRow], weeklySessions, prevWeekSessions, weeklySurvey] =
-    await Promise.all([
-      db
-        .select({ total: count() })
-        .from(users)
-        .innerJoin(userProfiles, eq(userProfiles.userId, users.id))
-        .where(activeEmployeeFilter('all')),
-      db
-        .select({ total: count() })
-        .from(users)
-        .innerJoin(userProfiles, eq(userProfiles.userId, users.id))
-        .where(activeEmployeeFilter(unit)),
-      db
-        .select({
-          id: apelSessions.id,
-          title: apelSessions.title,
-          apelDate: apelSessions.apelDate,
-          status: apelSessions.status,
-        })
-        .from(apelSessions)
-        .where(
-          and(
-            gte(apelSessions.apelDate, week.weekStartMs),
-            lt(apelSessions.apelDate, week.weekEndMs)
-          )
+  const [activeCounts, weeklySessions, prevWeekSessions, weeklySurvey] = await Promise.all([
+    getActiveEmployeeCountsByDept(),
+    db
+      .select({
+        id: apelSessions.id,
+        title: apelSessions.title,
+        apelDate: apelSessions.apelDate,
+        status: apelSessions.status,
+      })
+      .from(apelSessions)
+      .where(
+        and(gte(apelSessions.apelDate, week.weekStartMs), lt(apelSessions.apelDate, week.weekEndMs))
+      )
+      .orderBy(desc(apelSessions.apelDate), desc(apelSessions.id)),
+    db
+      .select({ id: apelSessions.id })
+      .from(apelSessions)
+      .where(
+        and(
+          gte(apelSessions.apelDate, week.prevWeekStartMs),
+          lt(apelSessions.apelDate, week.prevWeekEndMs)
         )
-        .orderBy(desc(apelSessions.apelDate), desc(apelSessions.id)),
-      db
-        .select({ id: apelSessions.id })
-        .from(apelSessions)
-        .where(
-          and(
-            gte(apelSessions.apelDate, week.prevWeekStartMs),
-            lt(apelSessions.apelDate, week.prevWeekEndMs)
-          )
-        ),
-      getWeeklySurveySummary(week.weekStartMs, week.weekEndMs, unit),
-    ]);
+      ),
+    getWeeklySurveySummary(week.weekStartMs, week.weekEndMs, unit),
+  ]);
 
-  const activeAllCount = Number(activeAllRow?.total ?? 0);
-  const activeScopeCount = Number(activeScopeRow?.total ?? 0);
+  const activeAllCount = activeCounts.allTotal;
+  const activeScopeCount = unit === 'all' ? activeAllCount : (activeCounts.byDept.get(unit) ?? 0);
 
   const [weeklyAttendance, prevAttendance, draftResult, latestSession] = await Promise.all([
     computePeriodAttendance(
       weeklySessions.map((s) => s.id),
+      activeCounts.byDept,
       activeScopeCount,
-      unit
+      unit,
+      true
     ),
     computePeriodAttendance(
       prevWeekSessions.map((s) => s.id),
+      activeCounts.byDept,
       activeScopeCount,
-      unit
+      unit,
+      false
     ),
     getDraftApelSessions(activeAllCount),
     getLatestSessionAttendance(weeklySessions[0] ?? null, unit),
@@ -506,13 +499,18 @@ export async function getAdminOverviewData(
     },
   ];
 
-  // Weekly trend bars (Mon–Fri)
+  // Weekly trend bars (Mon–Fri, plus Sat/Sun dynamically when weekend sessions exist)
   const sessionByDate = new Map<number, string>();
   for (const session of weeklySessions) {
     sessionByDate.set(session.apelDate, session.id);
   }
 
-  const weekBars: OverviewTrendBar[] = week.weekdays.map(({ label, dateMs }) => {
+  const displayedDays = [
+    ...week.weekdays,
+    ...week.weekendDays.filter((day) => sessionByDate.has(day.dateMs)),
+  ];
+
+  const weekBars: OverviewTrendBar[] = displayedDays.map(({ label, dateMs }) => {
     const sessionId = sessionByDate.get(dateMs);
     if (!sessionId) {
       return { key: label, label, value: 0, hasData: false };
@@ -576,9 +574,12 @@ export async function getAdminOverviewData(
     },
   ];
 
+  const departmentOptions = buildDepartmentOptions(activeCounts.allTotal, activeCounts.byDept);
+
   return {
     unit,
     scopeLabel: DASHBOARD_UNIT_LABELS[unit],
+    departmentOptions,
     todayLabel: week.todayLabel,
     todayIso: week.todayIso,
     weekRangeLabel: week.weekRangeLabel,

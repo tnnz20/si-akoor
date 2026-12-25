@@ -7,6 +7,7 @@ import { Link, useFetcher, useSearchParams } from 'react-router';
 import { getInitials } from '@/lib/utils';
 
 import { useApelActionFeedback } from '@/components/apel/use-apel-action-feedback';
+import { ATTENDANCE_BADGE_CLASS } from '@/components/shared/attendance-badge';
 import { DEPARTMENT_BADGE_CLASS } from '@/components/shared/department-badge';
 import {
   DASHBOARD_PANEL_CLASS,
@@ -66,14 +67,6 @@ interface ApelAttendanceTableProps {
   query: ApelDetailQuery;
   isAdmin: boolean;
 }
-
-const ATTENDANCE_BADGE_CLASS: Record<AttendanceDisplayStatus, string> = {
-  present: 'border-transparent bg-emerald-100 text-emerald-900',
-  excused: 'border-transparent bg-amber-100 text-amber-900',
-  sick: 'border-transparent bg-rose-100 text-rose-900',
-  duty: 'border-transparent bg-sky-100 text-sky-900',
-  unset: 'border-transparent bg-neutral-100 text-neutral-700',
-};
 
 function requiresReason(status: AttendanceDisplayStatus): boolean {
   return status === 'excused' || status === 'sick' || status === 'duty';

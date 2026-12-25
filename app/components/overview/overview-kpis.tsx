@@ -6,7 +6,6 @@ import type { OverviewKpiCard, OverviewKpiTone } from '@/types/overview';
 const TONE_BADGE_CLASS: Record<OverviewKpiTone, string> = {
   emerald: 'border-transparent bg-emerald-100 text-emerald-800',
   neutral: 'border-transparent bg-neutral-100 text-neutral-700',
-  amber: 'border-transparent bg-amber-100 text-amber-900',
   rose: 'border-transparent bg-rose-100 text-rose-800',
 };
 

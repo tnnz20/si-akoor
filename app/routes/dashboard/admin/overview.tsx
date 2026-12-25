@@ -30,6 +30,7 @@ export const meta: Route.MetaFunction = () => [
 
 export default function AdminOverview({ loaderData }: Route.ComponentProps) {
   const {
+    unit,
     scopeLabel,
     todayLabel,
     todayIso,
@@ -89,7 +90,7 @@ export default function AdminOverview({ loaderData }: Route.ComponentProps) {
         <DraftApelCard totalCount={draftTotalCount} sessions={draftSessions} />
       </div>
 
-      <OverviewAttendanceTable latestSession={latestSession} scopeLabel={scopeLabel} />
+      <OverviewAttendanceTable unit={unit} latestSession={latestSession} scopeLabel={scopeLabel} />
     </div>
   );
 }

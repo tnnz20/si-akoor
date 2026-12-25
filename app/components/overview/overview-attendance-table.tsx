@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { formatApelDate, formatApelWeekday } from '@/lib/apel';
 import { getInitials } from '@/lib/utils';
 
+import { ATTENDANCE_BADGE_CLASS } from '@/components/shared/attendance-badge';
 import { DEPARTMENT_BADGE_CLASS } from '@/components/shared/department-badge';
 import { DASHBOARD_PANEL_CLASS } from '@/components/shared/ui-classes';
 import { Badge } from '@/components/ui/badge';
@@ -25,29 +26,23 @@ import {
 } from '@/components/ui/table';
 
 import type { AttendanceDisplayStatus } from '@/types/apel';
-import type { OverviewLatestSession } from '@/types/overview';
+import type { OverviewLatestSession, OverviewUnitFilter } from '@/types/overview';
 
 import { APEL_SESSION_STATUS_LABELS, ATTENDANCE_SHORT_LABELS } from '@/constants/apel';
 import { DASHBOARD_ATTENDANCE_COLUMNS } from '@/constants/dashboard';
 import { DASHBOARD_LINKS } from '@/constants/navigation';
 import { DEPARTMENT_LABELS, UNASSIGNED_DEPARTMENT_LABEL } from '@/constants/users';
 
-import { ArrowRight, Users } from 'lucide-react';
-
-const STATUS_BADGE_CLASS: Record<AttendanceDisplayStatus, string> = {
-  present: 'border-transparent bg-emerald-100 text-emerald-900',
-  excused: 'border-transparent bg-amber-100 text-amber-900',
-  sick: 'border-transparent bg-rose-100 text-rose-900',
-  duty: 'border-transparent bg-sky-100 text-sky-900',
-  unset: 'border-transparent bg-neutral-100 text-neutral-700',
-};
+import { ArrowRight, RotateCcw, Users } from 'lucide-react';
 
 interface OverviewAttendanceTableProps {
+  unit: OverviewUnitFilter;
   latestSession: OverviewLatestSession | null;
   scopeLabel: string;
 }
 
 export function OverviewAttendanceTable({
+  unit,
   latestSession,
   scopeLabel,
 }: OverviewAttendanceTableProps) {
@@ -154,6 +149,20 @@ export function OverviewAttendanceTable({
                           <Link to={DASHBOARD_LINKS.apel.href}>Buka Kelola Apel</Link>
                         </Button>
                       </EmptyContent>
+                    ) : unit !== 'all' ? (
+                      <EmptyContent>
+                        <Button
+                          asChild
+                          size="sm"
+                          variant="outline"
+                          className="border-rule bg-paper rounded-xl text-xs font-semibold hover:bg-neutral-100"
+                        >
+                          <Link to={DASHBOARD_LINKS.overview.href}>
+                            <RotateCcw aria-hidden="true" className="size-3.5" />
+                            Tampilkan Semua Bagian
+                          </Link>
+                        </Button>
+                      </EmptyContent>
                     ) : null}
                   </Empty>
                 </TableCell>
@@ -206,7 +215,7 @@ export function OverviewAttendanceTable({
                       )}
                     </TableCell>
                     <TableCell className="px-4 py-3">
-                      <Badge className={STATUS_BADGE_CLASS[displayStatus]}>
+                      <Badge className={ATTENDANCE_BADGE_CLASS[displayStatus]}>
                         {ATTENDANCE_SHORT_LABELS[displayStatus]}
                       </Badge>
                     </TableCell>

@@ -8,7 +8,7 @@ export interface OverviewDepartmentOption {
   total: number;
 }
 
-export type OverviewKpiTone = 'emerald' | 'neutral' | 'amber' | 'rose';
+export type OverviewKpiTone = 'emerald' | 'neutral' | 'rose';
 
 export interface OverviewKpiCard {
   id: 'attendance-rate' | 'total-sessions' | 'duty-and-excused' | 'survey-satisfaction';
@@ -71,6 +71,7 @@ export interface OverviewLatestSession {
 export interface AdminOverviewData {
   unit: OverviewUnitFilter;
   scopeLabel: string;
+  departmentOptions: OverviewDepartmentOption[];
   todayLabel: string;
   todayIso: string;
   weekRangeLabel: string;

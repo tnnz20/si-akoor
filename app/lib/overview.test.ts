@@ -21,6 +21,10 @@ test('getWitaWeekRange anchors week to Monday–Sunday in WITA for Monday, mid-w
     monRange.weekdays.map((day) => day.label),
     ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat']
   );
+  assert.deepEqual(monRange.weekendDays, [
+    { label: 'Sabtu', dateMs: parseWitaIsoDateToEpochMs('2026-12-26')! },
+    { label: 'Minggu', dateMs: parseWitaIsoDateToEpochMs('2026-12-27')! },
+  ]);
 
   // Friday 19:00 WITA
   const fridayMs = parseWitaIsoDateToEpochMs('2026-12-25')! + 19 * 60 * 60 * 1000;

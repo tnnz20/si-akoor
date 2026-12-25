@@ -24,10 +24,17 @@ interface OverviewTrendChartProps {
   trends: OverviewTrendTab[];
 }
 
+const GRID_COLS_BY_BAR_COUNT: Record<number, string> = {
+  4: 'grid-cols-4',
+  5: 'grid-cols-5',
+  6: 'grid-cols-6',
+  7: 'grid-cols-7',
+};
+
 export function OverviewTrendChart({ trends }: OverviewTrendChartProps) {
   const [activeKey, setActiveKey] = useState<OverviewTrendTab['key']>('week');
   const trend = trends.find((item) => item.key === activeKey) ?? trends[0];
-  const gridColsClass = trend.bars.length === 4 ? 'grid-cols-4' : 'grid-cols-5';
+  const gridColsClass = GRID_COLS_BY_BAR_COUNT[trend.bars.length] ?? 'grid-cols-5';
 
   return (
     <section
@@ -86,10 +93,13 @@ export function OverviewTrendChart({ trends }: OverviewTrendChartProps) {
                     </span>
                   </div>
                 ) : (
-                  <div
-                    className="border-rule h-1 w-full max-w-14 rounded-full border-b-2 border-dashed"
-                    aria-label={`${bar.label}: belum ada kegiatan apel`}
-                  />
+                  <>
+                    <div
+                      aria-hidden="true"
+                      className="border-rule h-1 w-full max-w-14 rounded-full border-b-2 border-dashed"
+                    />
+                    <span className="sr-only">{bar.label}: belum ada kegiatan apel</span>
+                  </>
                 )}
               </div>
               <span className="text-muted-foreground wrap-anywhere">{bar.label}</span>

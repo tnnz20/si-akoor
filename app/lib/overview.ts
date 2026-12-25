@@ -5,6 +5,7 @@ import { DAY_MS, WITA_OFFSET_MS, formatEpochMsToWitaIsoDate } from '@/lib/apel';
 import type { OverviewUnitFilter } from '@/types/overview';
 
 const WEEKDAY_LABELS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'] as const;
+const WEEKEND_LABELS = ['Sabtu', 'Minggu'] as const;
 
 const longDateWithWeekdayFormatter = new Intl.DateTimeFormat('id-ID', {
   weekday: 'long',
@@ -32,8 +33,8 @@ const shortDayMonthYearFormatter = new Intl.DateTimeFormat('id-ID', {
   timeZone: 'Asia/Makassar',
 });
 
-export interface WitaWeekdaySlot {
-  label: (typeof WEEKDAY_LABELS)[number];
+export interface WitaDaySlot {
+  label: string;
   dateMs: number;
 }
 
@@ -42,7 +43,8 @@ export interface WitaWeekRange {
   weekEndMs: number;
   prevWeekStartMs: number;
   prevWeekEndMs: number;
-  weekdays: WitaWeekdaySlot[];
+  weekdays: WitaDaySlot[];
+  weekendDays: WitaDaySlot[];
   weekRangeLabel: string;
   todayLabel: string;
   todayIso: string;
@@ -81,9 +83,14 @@ export function getWitaWeekRange(nowMs: number = Date.now()): WitaWeekRange {
   const prevWeekStartMs = weekStartMs - 7 * DAY_MS;
   const prevWeekEndMs = weekStartMs;
 
-  const weekdays: WitaWeekdaySlot[] = WEEKDAY_LABELS.map((label, index) => ({
+  const weekdays: WitaDaySlot[] = WEEKDAY_LABELS.map((label, index) => ({
     label,
     dateMs: weekStartMs + index * DAY_MS,
+  }));
+
+  const weekendDays: WitaDaySlot[] = WEEKEND_LABELS.map((label, index) => ({
+    label,
+    dateMs: weekStartMs + (5 + index) * DAY_MS,
   }));
 
   return {
@@ -92,6 +99,7 @@ export function getWitaWeekRange(nowMs: number = Date.now()): WitaWeekRange {
     prevWeekStartMs,
     prevWeekEndMs,
     weekdays,
+    weekendDays,
     weekRangeLabel: formatWeekRangeLabel(weekStartMs, weekSundayMs),
     todayLabel: longDateWithWeekdayFormatter.format(nowMs),
     todayIso: formatEpochMsToWitaIsoDate(nowMs),

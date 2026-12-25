@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 import type { UserRole } from '@/db/schema/schema';
 import { NavLink } from 'react-router';
 
@@ -67,6 +69,7 @@ export function SidebarNavContent({
   onUnitChange,
   onNavigate,
 }: SidebarNavContentProps) {
+  const unitFilterHeadingId = useId();
   const visibleItems = DASHBOARD_NAV_ITEMS.filter(
     (item) => !item.roles || item.roles.includes(role)
   );
@@ -91,9 +94,9 @@ export function SidebarNavContent({
         ))}
       </nav>
       {showUnitFilter ? (
-        <div role="group" aria-labelledby="dashboard-unit-filter" className="space-y-1">
+        <div role="group" aria-labelledby={unitFilterHeadingId} className="space-y-1">
           <p
-            id="dashboard-unit-filter"
+            id={unitFilterHeadingId}
             className="text-2xs text-ink-muted mb-2 px-3 font-bold tracking-wider uppercase"
           >
             Filter Unit Kerja
