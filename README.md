@@ -27,10 +27,11 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 │   │   ├── auth/            # LoginCard form component with Zod validation & Sonner feedback
 │   │   ├── home/            # Landing page sections & bento widgets
 │   │   ├── layout/          # Navbar, Footer & dashboard sidebar/ blocks
-│   │   ├── shared/          # Shared UI helpers & cross-feature components (department-badge, ui-classes)
+│   │   ├── overview/        # Admin overview widgets (overview-kpis, overview-trend-chart, draft-apel-card, overview-attendance-table)
+│   │   ├── shared/          # Shared UI helpers & cross-feature components (attendance-badge, department-badge, ui-classes)
 │   │   ├── survey/          # Employee survey form, admin analytics, table & detail dialog
 │   │   ├── users/           # Admin user management table, UserActionDialogs, user detail sections (user-detail-header, user-detail-info, user-detail-sessions) & Create/Edit/Reset/Toggle/Delete dialogs
-│   │   └── ui/              # shadcn/ui primitives (alert-dialog, button, badge, checkbox, dialog, dropdown-menu, select, sheet, sonner, table, etc.)
+│   │   └── ui/              # shadcn/ui primitives (alert-dialog, button, badge, calendar, checkbox, date-picker, dialog, dropdown-menu, empty, popover, select, sheet, sonner, table, etc.)
 │   ├── constants/           # App & domain constants (apel, dashboard, home, navigation, survey, table, users)
 │   ├── db/
 │   │   ├── migrations/      # Generated Drizzle SQL migrations
@@ -38,11 +39,11 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 │   │   └── index.server.ts  # Drizzle client singleton
 │   ├── hooks/               # Custom React hooks (use-count-up, use-reveal)
 │   ├── layouts/             # Persistent route shells with <Outlet /> (home-layout, auth-layout, dashboard-layout)
-│   ├── lib/                 # Shared & server helpers (apel, apel.server, apel-audio.server, apel-transcription.server, auth.server, cn, escapeLikePattern, formatUnixTimestamp, getInitials, stripIndonesianNameAffixes, clipboard, password.server, session.server, surveys.server, users.server, logger.server)
+│   ├── lib/                 # Shared & server helpers (apel, apel.server, apel-audio.server, apel-transcription.server, auth.server, cn, escapeLikePattern, formatUnixTimestamp, getInitials, stripIndonesianNameAffixes, clipboard, overview, overview.server, password.server, session.server, surveys.server, users.server, logger.server)
 │   ├── middleware/          # React Router server middleware (logger.server, auth.server)
 │   ├── routes/              # Route modules (home, auth/{login,logout}, dashboard/{apel,apel-detail,apel-audio}, dashboard/admin/{overview,surveys,users,user-detail}, dashboard/employee/{overview,survey})
 │   ├── schema/              # Zod validation schemas (apel.ts, auth.ts, employee-seed.ts, survey.ts, user-management.ts)
-│   ├── types/               # Shared TypeScript interfaces & types (apel, auth, home, layout, survey, users)
+│   ├── types/               # Shared TypeScript interfaces & types (apel, auth, home, layout, overview, survey, users)
 │   ├── app.css              # Tailwind CSS v4 theme tokens & shadcn variables
 │   ├── root.tsx             # Root HTML shell (lang="id") & global middleware
 │   └── routes.ts            # Route manifest configuration

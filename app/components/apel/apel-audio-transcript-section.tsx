@@ -34,6 +34,13 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 import { Label } from '@/components/ui/label';
 
 import type { ApelActionData, ApelSessionDetail } from '@/types/apel';
@@ -317,9 +324,17 @@ export function ApelAudioTranscriptSection({
             </audio>
           </div>
         ) : (
-          <div className="border-rule bg-paper mt-4 rounded-2xl border border-dashed px-4 py-7 text-center text-xs text-neutral-600">
-            Belum ada rekaman audio untuk kegiatan apel ini.
-          </div>
+          <Empty className="border-rule bg-paper mt-4 rounded-2xl border border-dashed py-6 md:py-7">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <FileAudio aria-hidden="true" />
+              </EmptyMedia>
+              <EmptyTitle className="text-sm font-bold">Belum Ada Rekaman Audio</EmptyTitle>
+              <EmptyDescription className="text-xs">
+                Belum ada rekaman audio untuk kegiatan apel ini.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         )}
 
         {isAdmin ? (

@@ -7,6 +7,7 @@ import { Link, useFetcher, useSearchParams } from 'react-router';
 import { getInitials } from '@/lib/utils';
 
 import { useApelActionFeedback } from '@/components/apel/use-apel-action-feedback';
+import { ATTENDANCE_BADGE_CLASS } from '@/components/shared/attendance-badge';
 import { DEPARTMENT_BADGE_CLASS } from '@/components/shared/department-badge';
 import {
   DASHBOARD_PANEL_CLASS,
@@ -16,6 +17,14 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -58,14 +67,6 @@ interface ApelAttendanceTableProps {
   query: ApelDetailQuery;
   isAdmin: boolean;
 }
-
-const ATTENDANCE_BADGE_CLASS: Record<AttendanceDisplayStatus, string> = {
-  present: 'border-transparent bg-emerald-100 text-emerald-900',
-  excused: 'border-transparent bg-amber-100 text-amber-900',
-  sick: 'border-transparent bg-rose-100 text-rose-900',
-  duty: 'border-transparent bg-sky-100 text-sky-900',
-  unset: 'border-transparent bg-neutral-100 text-neutral-700',
-};
 
 function requiresReason(status: AttendanceDisplayStatus): boolean {
   return status === 'excused' || status === 'sick' || status === 'duty';
@@ -466,14 +467,37 @@ export function ApelAttendanceTable({
           </TableHeader>
           <TableBody className="divide-rule divide-y">
             {employees.length === 0 ? (
-              <TableRow>
-                <TableCell
-                  colSpan={isAdmin ? 7 : 5}
-                  className="text-muted-foreground py-12 text-center text-xs sm:text-sm"
-                >
-                  {hasActiveFilters
-                    ? 'Tidak ada pegawai yang cocok dengan filter pencarian.'
-                    : 'Belum ada data pegawai aktif.'}
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={isAdmin ? 7 : 5} className="p-0">
+                  <Empty className="border-0 py-8 whitespace-normal md:py-10">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <Users aria-hidden="true" />
+                      </EmptyMedia>
+                      <EmptyTitle className="text-sm font-bold">
+                        {hasActiveFilters ? 'Pegawai Tidak Ditemukan' : 'Belum Ada Pegawai Aktif'}
+                      </EmptyTitle>
+                      <EmptyDescription className="text-xs">
+                        {hasActiveFilters
+                          ? 'Tidak ada pegawai yang cocok dengan filter pencarian atau status saat ini.'
+                          : 'Belum ada data pegawai aktif yang tercatat untuk presensi apel.'}
+                      </EmptyDescription>
+                    </EmptyHeader>
+                    {hasActiveFilters ? (
+                      <EmptyContent>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleResetFilters}
+                          className="border-rule bg-paper rounded-xl text-xs font-semibold hover:bg-neutral-100"
+                        >
+                          <RotateCcw aria-hidden="true" className="size-3.5" />
+                          Reset Filter
+                        </Button>
+                      </EmptyContent>
+                    ) : null}
+                  </Empty>
                 </TableCell>
               </TableRow>
             ) : (

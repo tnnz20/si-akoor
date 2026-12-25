@@ -1,7 +1,10 @@
+import { useId } from 'react';
+
 import type { UserRole } from '@/db/schema/schema';
 import { NavLink } from 'react-router';
 
-import { DASHBOARD_UNITS, type DashboardUnit } from '@/constants/dashboard';
+import type { OverviewDepartmentOption, OverviewUnitFilter } from '@/types/overview';
+
 import { DASHBOARD_LINKS } from '@/constants/navigation';
 
 import { CalendarCheck2, LayoutGrid, MessageSquareText, Radio, Users } from 'lucide-react';
@@ -52,18 +55,21 @@ export function SidebarBrandContent() {
 interface SidebarNavContentProps {
   role: UserRole;
   showUnitFilter: boolean;
-  unit: DashboardUnit;
-  onUnitChange: (unit: DashboardUnit) => void;
+  departmentOptions: readonly OverviewDepartmentOption[];
+  unit: OverviewUnitFilter;
+  onUnitChange: (unit: OverviewUnitFilter) => void;
   onNavigate?: () => void;
 }
 
 export function SidebarNavContent({
   role,
   showUnitFilter,
+  departmentOptions,
   unit,
   onUnitChange,
   onNavigate,
 }: SidebarNavContentProps) {
+  const unitFilterHeadingId = useId();
   const visibleItems = DASHBOARD_NAV_ITEMS.filter(
     (item) => !item.roles || item.roles.includes(role)
   );
@@ -88,14 +94,14 @@ export function SidebarNavContent({
         ))}
       </nav>
       {showUnitFilter ? (
-        <div role="group" aria-labelledby="dashboard-unit-filter" className="space-y-1">
+        <div role="group" aria-labelledby={unitFilterHeadingId} className="space-y-1">
           <p
-            id="dashboard-unit-filter"
+            id={unitFilterHeadingId}
             className="text-2xs text-ink-muted mb-2 px-3 font-bold tracking-wider uppercase"
           >
             Filter Unit Kerja
           </p>
-          {DASHBOARD_UNITS.map(({ key, label, total }) => (
+          {departmentOptions.map(({ key, label, total }) => (
             <button
               key={key}
               type="button"
