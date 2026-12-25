@@ -24,7 +24,7 @@
 │   │   ├── shared/        # Shared cross-feature UI helpers (department-badge.ts, ui-classes.ts)
 │   │   ├── survey/        # Employee survey form, admin analytics, table, and detail dialog
 │   │   ├── users/         # Admin user management table, UserActionDialogs, user detail sections (user-detail-header, user-detail-info, user-detail-sessions), and Create/Edit/Reset/Toggle/Delete dialogs
-│   │   └── ui/            # shadcn/ui primitives (alert-dialog, button, badge, checkbox, dialog, dropdown-menu, select, sheet, sonner, table, etc.)
+│   │   └── ui/            # shadcn/ui primitives (alert-dialog, button, badge, calendar, checkbox, date-picker, dialog, dropdown-menu, popover, select, sheet, sonner, table, etc.)
 │   ├── constants/         # Static constants & datasets (apel.ts, dashboard.ts, home.ts, navigation.ts, survey.ts, table.ts, users.ts)
 │   ├── db/
 │   │   ├── migrations/    # Generated Drizzle SQL migrations and metadata snapshots
@@ -110,9 +110,10 @@
 
 ### 3. Components Organization & shadcn/ui
 
-- **`app/components/ui/`**: Reserved exclusively for official shadcn/ui primitives (`AlertDialog`, `Button`, `Sonner`, `Dialog`, `DropdownMenu`, `Select`, `Sheet`, `Table`, `Input`, `Avatar`, `Badge`, `Card`, `Checkbox`, `Label`, `Accordion`, `Tooltip`).
+- **`app/components/ui/`**: Reserved exclusively for official shadcn/ui primitives (`AlertDialog`, `Button`, `Sonner`, `Calendar`, `DatePicker`, `Dialog`, `DropdownMenu`, `Popover`, `Select`, `Sheet`, `Table`, `Input`, `Avatar`, `Badge`, `Card`, `Checkbox`, `Label`, `Accordion`, `Tooltip`).
   - **Official Component Documentation & Source Reference:** [shadcn/ui Components](https://ui.shadcn.com/docs/components).
   - **Strict rule against custom primitives:** Never invent or build custom primitive components by yourself (e.g. manual dropdowns, floating menus, custom backdrops, or bespoke select boxes). Always refer to and install official shadcn/ui component specifications backed by `@radix-ui` primitives.
+  - **Standard Date Picker (`date-picker.luca-felix.com`):** Never use native HTML `<input type="date">` or custom date-picker widgets. Always use `<DatePicker />` ([`app/components/ui/date-picker.tsx`](./app/components/ui/date-picker.tsx)) built on the [`date-picker.luca-felix.com`](https://date-picker.luca-felix.com/) `Calendar` ([`app/components/ui/calendar.tsx`](./app/components/ui/calendar.tsx), `react-day-picker` v9 with year-view switcher) and shadcn `Popover` ([`app/components/ui/popover.tsx`](./app/components/ui/popover.tsx)) for all date selection inputs.
   - Standard shadcn primitives use `React.forwardRef` and are excluded from React 19 ref refactorings.
   - When adapting styling, use the `cn()` utility (`app/lib/utils.ts`) at the component call site or configure custom primitive defaults.
 - **`app/components/<domain>/`**: Domain/page presentation widgets belong in domain folders (e.g., `app/components/home/` contains `hero-section.tsx`, `features-section.tsx`, `simulator-section.tsx`, `comparison-section.tsx`, `divisions-section.tsx`, `faq-section.tsx`, `cta-section.tsx`).

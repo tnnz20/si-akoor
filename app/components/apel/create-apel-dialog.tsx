@@ -9,6 +9,7 @@ import { getTodayWitaIsoDate } from '@/lib/apel';
 import { useApelActionFeedback } from '@/components/apel/use-apel-action-feedback';
 import { FIELD_ERROR_CLASS, INPUT_ERROR_CLASS } from '@/components/shared/ui-classes';
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   Dialog,
   DialogContent,
@@ -192,20 +193,19 @@ function CreateApelForm({
           <Label htmlFor="create-apel-date" className="text-xs font-semibold text-neutral-800">
             Tanggal Apel
           </Label>
-          <Input
+          <DatePicker
             id="create-apel-date"
             name="apelDate"
-            type="date"
             value={apelDate}
-            onChange={(event) => {
-              setApelDate(event.target.value);
+            disabled={isPending}
+            onChange={(nextValue) => {
+              setApelDate(nextValue);
               clearError('apelDate');
             }}
+            placeholder="Pilih tanggal apel"
             aria-invalid={apelDateError ? 'true' : undefined}
             aria-describedby={apelDateError ? 'create-apel-date-error' : undefined}
-            className={`border-rule bg-paper mt-1.5 rounded-xl text-sm ${
-              apelDateError ? INPUT_ERROR_CLASS : ''
-            }`}
+            className={`mt-1.5 ${apelDateError ? INPUT_ERROR_CLASS : ''}`}
           />
           {apelDateError ? (
             <p id="create-apel-date-error" role="alert" className={FIELD_ERROR_CLASS}>
