@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 
 import { authUserContext, requireRoleMiddleware } from '@/middleware/auth.server';
 
+import { DASHBOARD_PANEL_CLASS } from '@/components/shared/ui-classes';
 import { Badge } from '@/components/ui/badge';
 
 import { DASHBOARD_LINKS } from '@/constants/navigation';
@@ -25,8 +26,6 @@ export const meta: Route.MetaFunction = () => [
   { title: `${DASHBOARD_LINKS.employeeOverview.label} Pegawai — Si Akoor` },
 ];
 
-const panel = 'min-w-0 rounded-3xl border border-rule bg-paper-card p-5 shadow-sm';
-
 export default function EmployeeOverview({ loaderData }: Route.ComponentProps) {
   const { currentUser } = loaderData;
   const departmentLabel = currentUser.department
@@ -36,7 +35,7 @@ export default function EmployeeOverview({ loaderData }: Route.ComponentProps) {
   return (
     <div className="min-w-0 space-y-6 text-neutral-900">
       <section
-        className={`${panel} flex flex-wrap items-center justify-between gap-4 sm:p-6`}
+        className={`${DASHBOARD_PANEL_CLASS} flex flex-wrap items-center justify-between gap-4 sm:p-6`}
         aria-labelledby="employee-overview-heading"
       >
         <div className="min-w-0">
@@ -72,7 +71,7 @@ export default function EmployeeOverview({ loaderData }: Route.ComponentProps) {
         aria-label="Informasi kepegawaian pegawai"
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
-        <div className={panel}>
+        <div className={DASHBOARD_PANEL_CLASS}>
           <dt className="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold">
             <IdCard aria-hidden="true" className="size-3.5 text-amber-600" />
             NIP
@@ -85,7 +84,7 @@ export default function EmployeeOverview({ loaderData }: Route.ComponentProps) {
           </dd>
         </div>
 
-        <div className={panel}>
+        <div className={DASHBOARD_PANEL_CLASS}>
           <dt className="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold">
             <Building2 aria-hidden="true" className="size-3.5 text-amber-600" />
             Bagian / Unit Kerja
@@ -94,7 +93,7 @@ export default function EmployeeOverview({ loaderData }: Route.ComponentProps) {
           <dd className="text-muted-foreground mt-1 text-xs">Sekretariat DPRD Kab. Tapin</dd>
         </div>
 
-        <div className={panel}>
+        <div className={DASHBOARD_PANEL_CLASS}>
           <dt className="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold">
             <Briefcase aria-hidden="true" className="size-3.5 text-amber-600" />
             Jabatan
@@ -105,7 +104,7 @@ export default function EmployeeOverview({ loaderData }: Route.ComponentProps) {
           <dd className="text-muted-foreground mt-1 text-xs">Akun @{currentUser.username}</dd>
         </div>
 
-        <div className={panel}>
+        <div className={DASHBOARD_PANEL_CLASS}>
           <dt className="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold">
             <CalendarClock aria-hidden="true" className="size-3.5 text-amber-600" />
             Jadwal Apel Rutin
@@ -115,7 +114,10 @@ export default function EmployeeOverview({ loaderData }: Route.ComponentProps) {
         </div>
       </dl>
 
-      <section className={`${panel} sm:p-6`} aria-labelledby="employee-history-heading">
+      <section
+        className={`${DASHBOARD_PANEL_CLASS} sm:p-6`}
+        aria-labelledby="employee-history-heading"
+      >
         <div className="flex items-start gap-3">
           <span
             aria-hidden="true"

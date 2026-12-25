@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Form } from 'react-router';
 import { toast } from 'sonner';
 
-import type { AuthUserPayload } from '@/lib/auth.server';
 import { copyToClipboard } from '@/lib/clipboard';
 import { getInitials } from '@/lib/utils';
 
@@ -33,6 +32,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+
+import type { AuthUserPayload } from '@/types/auth';
 
 import { CONTACT_INFO } from '@/constants/home';
 import {

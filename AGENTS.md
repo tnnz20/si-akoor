@@ -21,11 +21,11 @@
 │   │   ├── auth/          # LoginCard form component with Zod validation & Sonner feedback
 │   │   ├── home/          # Landing page sections & presentation widgets (hero, features, simulator, etc.)
 │   │   ├── layout/        # Structural layout blocks (navbar, footer, sidebar/)
-│   │   ├── shared/        # Shared cross-feature UI helpers (department-badge.ts)
+│   │   ├── shared/        # Shared cross-feature UI helpers (department-badge.ts, ui-classes.ts)
 │   │   ├── survey/        # Employee survey form, admin analytics, table, and detail dialog
-│   │   ├── users/         # Admin user management table and Create/Edit/Reset/Toggle/Delete dialogs
+│   │   ├── users/         # Admin user management table, UserActionDialogs, user detail sections (user-detail-header, user-detail-info, user-detail-sessions), and Create/Edit/Reset/Toggle/Delete dialogs
 │   │   └── ui/            # shadcn/ui primitives (alert-dialog, button, badge, checkbox, dialog, dropdown-menu, select, sheet, sonner, table, etc.)
-│   ├── constants/         # Static constants & datasets (apel.ts, dashboard.ts, home.ts, navigation.ts, survey.ts, users.ts)
+│   ├── constants/         # Static constants & datasets (apel.ts, dashboard.ts, home.ts, navigation.ts, survey.ts, table.ts, users.ts)
 │   ├── db/
 │   │   ├── migrations/    # Generated Drizzle SQL migrations and metadata snapshots
 │   │   ├── schema/        # Drizzle table schema definitions (*.ts)
@@ -36,7 +36,7 @@
 │   ├── middleware/        # React Router 8 server middlewares (logger.server.ts, auth.server.ts)
 │   ├── routes/            # Route modules (home.tsx, auth/{login,logout}.tsx, dashboard/admin/{overview,surveys,users,user-detail}.tsx, dashboard/employee/{overview,survey}.tsx, admin-apel.tsx)
 │   ├── schema/            # Zod validation schemas (apel.ts, auth.ts, employee-seed.ts, survey.ts, user-management.ts)
-│   ├── types/             # Shared TypeScript interfaces & types (apel.ts, home.ts, layout.ts)
+│   ├── types/             # Shared TypeScript interfaces & types (apel.ts, auth.ts, home.ts, layout.ts, survey.ts, users.ts)
 │   ├── app.css            # Tailwind CSS v4 imports, theme tokens & shadcn variables
 │   ├── root.tsx           # Root document layout, HTML shell, and global middleware
 │   └── routes.ts          # Route manifest & URL configuration

@@ -15,6 +15,8 @@ import crypto from 'node:crypto';
 
 import { verifyPassword } from '@/lib/password.server';
 
+import type { AuthUserIdentity, AuthUserPayload } from '@/types/auth';
+
 const DEV_JWT_SECRET = 'si-akoor-dev-jwt-secret-key-min-32-chars-2026';
 const MIN_JWT_SECRET_LENGTH = 32;
 const ISSUER = 'urn:siakoor:issuer';
@@ -26,24 +28,6 @@ export const DEFAULT_ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 export const DEFAULT_REFRESH_TOKEN_TTL_SECONDS = 24 * 60 * 60;
 export const DEFAULT_REFRESH_TOKEN_REMEMBER_TTL_SECONDS = 30 * 24 * 60 * 60;
 export const MAX_JWT_TTL_SECONDS = 365 * 24 * 60 * 60;
-
-export interface AuthUserIdentity {
-  id: string;
-  username: string;
-  email: string | null;
-  role: UserRole;
-  fullName: string;
-  slug: string;
-  nip: string | null;
-  employeeType: EmployeeType;
-  department: Department | null;
-  position: string | null;
-  avatarUrl: string | null;
-}
-
-export interface AuthUserPayload extends AuthUserIdentity {
-  sid: string;
-}
 
 function parsePositiveIntEnv(envVarName: string, defaultValue: number): number {
   const raw = process.env[envVarName]?.trim();

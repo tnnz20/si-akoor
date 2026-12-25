@@ -76,9 +76,6 @@ export const SURVEY_PERIOD_LABELS: Record<SurveyPeriod, string> = {
   '30d': '30 Hari Terakhir',
 };
 
-export const DEFAULT_SURVEY_PAGE_SIZE = 10;
-export const SURVEY_PAGE_SIZE_OPTIONS = [10, 25, 50] as const;
-
 export const SURVEY_QUICK_NOTES = [
   'Pelaksanaan apel tepat waktu dan arahan sangat jelas.',
   'Mohon kualitas audio rekaman apel ditingkatkan agar lebih jernih.',

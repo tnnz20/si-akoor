@@ -2,13 +2,16 @@ import { useState } from 'react';
 
 import { parseSurveyListQuery } from '@/schema/survey';
 
-import { type SurveyResponseListItem, listSurveyResponses } from '@/lib/surveys.server';
+import { listSurveyResponses } from '@/lib/surveys.server';
 
 import { requireRoleMiddleware } from '@/middleware/auth.server';
 
+import { DASHBOARD_PANEL_CLASS } from '@/components/shared/ui-classes';
 import { SurveyAnalytics } from '@/components/survey/survey-analytics';
 import { SurveyDetailDialog } from '@/components/survey/survey-detail-dialog';
 import { SurveyTable } from '@/components/survey/survey-table';
+
+import type { SurveyResponseListItem } from '@/types/survey';
 
 import { DASHBOARD_LINKS } from '@/constants/navigation';
 import { SURVEY_ASPECT_LABELS } from '@/constants/survey';
@@ -34,8 +37,6 @@ export async function loader({ request }: Route.LoaderArgs) {
 export const meta: Route.MetaFunction = () => [
   { title: `${DASHBOARD_LINKS.adminSurveys.label} — Si Akoor` },
 ];
-
-const panel = 'min-w-0 rounded-3xl border border-rule bg-paper-card p-5 shadow-sm';
 
 export default function AdminSurveys({ loaderData }: Route.ComponentProps) {
   const { items, totalFiltered, totalPages, summary, ratingDistribution, aspectBreakdown, query } =
@@ -82,7 +83,7 @@ export default function AdminSurveys({ loaderData }: Route.ComponentProps) {
 
       <dl aria-label="Ringkasan hasil survei" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpiCards.map(({ label, value, detail, isText }) => (
-          <div key={label} className={panel}>
+          <div key={label} className={DASHBOARD_PANEL_CLASS}>
             <dt className="text-muted-foreground text-xs font-semibold">{label}</dt>
             <dd
               className={`mt-2.5 font-extrabold text-neutral-900 ${

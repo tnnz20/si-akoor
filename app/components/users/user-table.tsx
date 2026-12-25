@@ -2,10 +2,8 @@ import { useState } from 'react';
 import type { SubmitEvent } from 'react';
 
 import { type EmployeeType, departmentEnum, employeeTypeEnum } from '@/db/schema/schema';
-import type { UserListQuery } from '@/schema/user-management';
 import { Link, useSearchParams } from 'react-router';
 
-import type { UserListRow } from '@/lib/users.server';
 import { getInitials } from '@/lib/utils';
 
 import { DEPARTMENT_BADGE_CLASS } from '@/components/shared/department-badge';
@@ -35,13 +33,13 @@ import {
   TableRow,
 } from '@/components/ui/table';
 
+import type { UserListQuery, UserListRow } from '@/types/users';
+
+import { ALL_FILTER_VALUE, DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@/constants/table';
 import {
-  ALL_FILTER_VALUE,
-  DEFAULT_USER_PAGE_SIZE,
   DEPARTMENT_LABELS,
   EMPLOYEE_TYPE_LABELS,
   UNASSIGNED_DEPARTMENT_LABEL,
-  USER_PAGE_SIZE_OPTIONS,
 } from '@/constants/users';
 
 import {
@@ -108,7 +106,7 @@ export function UserTable({
     if (resetPage) {
       next.delete('page');
     }
-    if (next.get('limit') === String(DEFAULT_USER_PAGE_SIZE)) {
+    if (next.get('limit') === String(DEFAULT_PAGE_SIZE)) {
       next.delete('limit');
     }
     setSearchParams(next);
@@ -127,7 +125,7 @@ export function UserTable({
   function handleResetFilters() {
     setSearchText('');
     const next = new URLSearchParams();
-    if (query.limit !== DEFAULT_USER_PAGE_SIZE) {
+    if (query.limit !== DEFAULT_PAGE_SIZE) {
       next.set('limit', String(query.limit));
     }
     setSearchParams(next);
@@ -420,7 +418,7 @@ export function UserTable({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {USER_PAGE_SIZE_OPTIONS.map((option) => (
+                {PAGE_SIZE_OPTIONS.map((option) => (
                   <SelectItem key={option} value={String(option)}>
                     {option}
                   </SelectItem>

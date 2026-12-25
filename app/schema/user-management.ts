@@ -7,13 +7,15 @@ import {
 } from '@/db/schema/schema';
 import { z } from 'zod';
 
+import type { UserFieldErrors, UserListQuery } from '@/types/users';
+
 import {
   ALL_FILTER_VALUE,
-  DEFAULT_USER_PAGE_SIZE,
-  UNASSIGNED_DEPARTMENT_VALUE,
-  USER_PAGE_SIZE_OPTIONS,
-  type UserPageSize,
-} from '@/constants/users';
+  DEFAULT_PAGE_SIZE,
+  PAGE_SIZE_OPTIONS,
+  type PageSize,
+} from '@/constants/table';
+import { UNASSIGNED_DEPARTMENT_VALUE } from '@/constants/users';
 
 const USERNAME_PATTERN = /^[a-z0-9._-]+$/;
 const NIP_PATTERN = /^\d{18}$/;
@@ -104,22 +106,9 @@ export const toggleUserStatusSchema = z.object({
 
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type EditUserInput = z.infer<typeof editUserSchema>;
-export type UserFieldErrors = Record<string, string>;
-export type UserActionIntent = 'create' | 'edit' | 'reset-password' | 'toggle-status' | 'delete';
-export type UserActionData =
-  | { ok: true; intent: UserActionIntent; message: string; slug?: string }
-  | { ok: false; intent: UserActionIntent; error: string; fieldErrors?: UserFieldErrors };
 
-export interface UserListQuery {
-  page: number;
-  limit: UserPageSize;
-  q: string;
-  department: Department | null;
-  employeeType: EmployeeType | null;
-}
-
-function isPageSize(value: number): value is UserPageSize {
-  return USER_PAGE_SIZE_OPTIONS.some((option) => option === value);
+function isPageSize(value: number): value is PageSize {
+  return PAGE_SIZE_OPTIONS.some((option) => option === value);
 }
 
 function parseOptionalDepartment(raw: string | null): Department | null {
@@ -141,8 +130,7 @@ export function parseUserListQuery(searchParams: URLSearchParams): UserListQuery
   const page = Number.isInteger(rawPage) && rawPage >= 1 ? rawPage : 1;
 
   const rawLimit = Number(searchParams.get('limit'));
-  const limit =
-    Number.isInteger(rawLimit) && isPageSize(rawLimit) ? rawLimit : DEFAULT_USER_PAGE_SIZE;
+  const limit = Number.isInteger(rawLimit) && isPageSize(rawLimit) ? rawLimit : DEFAULT_PAGE_SIZE;
 
   const q = (searchParams.get('q') ?? '').trim().slice(0, MAX_SEARCH_LENGTH);
   const department = parseOptionalDepartment(searchParams.get('department'));

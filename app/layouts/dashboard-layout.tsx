@@ -21,16 +21,14 @@ import {
 } from '@/components/ui/sheet';
 import { Toaster } from '@/components/ui/sonner';
 
+import type { DashboardOutletContext } from '@/types/layout';
+
 import type { DashboardUnit } from '@/constants/dashboard';
 import { DASHBOARD_LINKS, getDefaultDashboardPath } from '@/constants/navigation';
 
 import { Menu } from 'lucide-react';
 
 import type { Route } from './+types/dashboard-layout';
-
-export type DashboardOutletContext = {
-  unit: DashboardUnit;
-};
 
 export const middleware: Route.MiddlewareFunction[] = [authMiddleware];
 

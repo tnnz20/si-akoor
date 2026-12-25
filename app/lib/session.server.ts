@@ -4,8 +4,6 @@ import { and, eq, gt, isNull } from 'drizzle-orm';
 import crypto from 'node:crypto';
 
 import {
-  type AuthUserIdentity,
-  type AuthUserPayload,
   getAccessTokenTtlSeconds,
   getRefreshTokenTtlSeconds,
   signAccessToken,
@@ -13,6 +11,8 @@ import {
   verifyAccessToken,
   verifyRefreshToken,
 } from '@/lib/auth.server';
+
+import type { AuthUserIdentity, AuthUserPayload } from '@/types/auth';
 
 export const ACCESS_COOKIE_NAME = 'siakoor_access_token';
 export const REFRESH_COOKIE_NAME = 'siakoor_refresh_token';

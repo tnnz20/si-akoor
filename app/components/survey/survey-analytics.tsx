@@ -1,4 +1,6 @@
-import type { SurveyAspectBreakdownItem, SurveyRatingDistributionItem } from '@/lib/surveys.server';
+import { DASHBOARD_PANEL_CLASS } from '@/components/shared/ui-classes';
+
+import type { SurveyAspectBreakdownItem, SurveyRatingDistributionItem } from '@/types/survey';
 
 import { SURVEY_ASPECT_LABELS, SURVEY_RATING_LABELS } from '@/constants/survey';
 
@@ -10,8 +12,6 @@ interface SurveyAnalyticsProps {
   aspectBreakdown: SurveyAspectBreakdownItem[];
 }
 
-const panel = 'min-w-0 rounded-3xl border border-rule bg-paper-card p-5 shadow-sm sm:p-6';
-
 export function SurveyAnalytics({
   total,
   ratingDistribution,
@@ -19,7 +19,10 @@ export function SurveyAnalytics({
 }: SurveyAnalyticsProps) {
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      <section aria-labelledby="rating-distribution-heading" className={`${panel} lg:col-span-5`}>
+      <section
+        aria-labelledby="rating-distribution-heading"
+        className={`${DASHBOARD_PANEL_CLASS} sm:p-6 lg:col-span-5`}
+      >
         <h2 id="rating-distribution-heading" className="text-sm font-bold text-neutral-900">
           Distribusi Rating
         </h2>
@@ -52,7 +55,10 @@ export function SurveyAnalytics({
         </ul>
       </section>
 
-      <section aria-labelledby="aspect-breakdown-heading" className={`${panel} lg:col-span-7`}>
+      <section
+        aria-labelledby="aspect-breakdown-heading"
+        className={`${DASHBOARD_PANEL_CLASS} sm:p-6 lg:col-span-7`}
+      >
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h2 id="aspect-breakdown-heading" className="text-sm font-bold text-neutral-900">

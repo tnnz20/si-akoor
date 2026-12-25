@@ -3,17 +3,17 @@ import { useEffect, useRef, useState } from 'react';
 import { parseUserListQuery } from '@/schema/user-management';
 import { data } from 'react-router';
 
-import { type UserListRow, executeUserAction, listUsers } from '@/lib/users.server';
+import { executeUserAction, listUsers } from '@/lib/users.server';
 
 import { authUserContext, requireRoleMiddleware } from '@/middleware/auth.server';
 
+import { DASHBOARD_PANEL_CLASS } from '@/components/shared/ui-classes';
 import { Button } from '@/components/ui/button';
 import { CreateUserDialog } from '@/components/users/create-user-dialog';
-import { DeleteUserDialog } from '@/components/users/delete-user-dialog';
-import { EditUserDialog } from '@/components/users/edit-user-dialog';
-import { ResetPasswordDialog } from '@/components/users/reset-password-dialog';
-import { ToggleUserStatusDialog } from '@/components/users/toggle-user-status-dialog';
+import { UserActionDialogs } from '@/components/users/user-action-dialogs';
 import { UserTable } from '@/components/users/user-table';
+
+import type { UserActionDialogTarget, UserDetailActionIntent, UserListRow } from '@/types/users';
 
 import { DASHBOARD_LINKS } from '@/constants/navigation';
 
@@ -55,17 +55,10 @@ export const meta: Route.MetaFunction = () => [
   { title: `${DASHBOARD_LINKS.users.label} — Si Akoor` },
 ];
 
-type DialogTarget = {
-  kind: 'edit' | 'reset-password' | 'toggle-status' | 'delete';
-  user: UserListRow;
-} | null;
-
-const panel = 'min-w-0 rounded-3xl border border-rule bg-paper-card p-5 shadow-sm';
-
 export default function AdminUsers({ loaderData }: Route.ComponentProps) {
   const { items, totalFiltered, totalPages, summary, query } = loaderData;
   const [createOpen, setCreateOpen] = useState(false);
-  const [dialogTarget, setDialogTarget] = useState<DialogTarget>(null);
+  const [dialogTarget, setDialogTarget] = useState<UserActionDialogTarget>(null);
   const openRafRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
@@ -76,7 +69,7 @@ export default function AdminUsers({ loaderData }: Route.ComponentProps) {
     };
   }, []);
 
-  function openActionDialog(kind: NonNullable<DialogTarget>['kind'], user: UserListRow) {
+  function openActionDialog(kind: UserDetailActionIntent, user: UserListRow) {
     if (openRafRef.current !== undefined) {
       cancelAnimationFrame(openRafRef.current);
     }
@@ -84,12 +77,6 @@ export default function AdminUsers({ loaderData }: Route.ComponentProps) {
       openRafRef.current = undefined;
       setDialogTarget({ kind, user });
     });
-  }
-
-  function closeActionDialog(open: boolean) {
-    if (!open) {
-      setDialogTarget(null);
-    }
   }
 
   const kpiCards = [
@@ -129,7 +116,7 @@ export default function AdminUsers({ loaderData }: Route.ComponentProps) {
 
       <dl aria-label="Ringkasan data pengguna" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpiCards.map(({ label, value, detail }) => (
-          <div key={label} className={panel}>
+          <div key={label} className={DASHBOARD_PANEL_CLASS}>
             <dt className="text-muted-foreground text-xs font-semibold">{label}</dt>
             <dd className="mt-2.5 text-2xl font-extrabold text-neutral-900 tabular-nums">
               {value}
@@ -177,29 +164,7 @@ export default function AdminUsers({ loaderData }: Route.ComponentProps) {
 
       <CreateUserDialog open={createOpen} onOpenChange={setCreateOpen} />
 
-      <EditUserDialog
-        user={dialogTarget?.kind === 'edit' ? dialogTarget.user : null}
-        open={dialogTarget?.kind === 'edit'}
-        onOpenChange={closeActionDialog}
-      />
-
-      <ResetPasswordDialog
-        user={dialogTarget?.kind === 'reset-password' ? dialogTarget.user : null}
-        open={dialogTarget?.kind === 'reset-password'}
-        onOpenChange={closeActionDialog}
-      />
-
-      <ToggleUserStatusDialog
-        user={dialogTarget?.kind === 'toggle-status' ? dialogTarget.user : null}
-        open={dialogTarget?.kind === 'toggle-status'}
-        onOpenChange={closeActionDialog}
-      />
-
-      <DeleteUserDialog
-        user={dialogTarget?.kind === 'delete' ? dialogTarget.user : null}
-        open={dialogTarget?.kind === 'delete'}
-        onOpenChange={closeActionDialog}
-      />
+      <UserActionDialogs target={dialogTarget} onClose={() => setDialogTarget(null)} />
     </div>
   );
 }

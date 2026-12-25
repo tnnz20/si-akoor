@@ -3,8 +3,9 @@ import { SignJWT } from 'jose';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import type { AuthUserPayload } from '@/types/auth';
+
 import {
-  type AuthUserPayload,
   DEFAULT_ACCESS_TOKEN_TTL_SECONDS,
   DEFAULT_REFRESH_TOKEN_REMEMBER_TTL_SECONDS,
   DEFAULT_REFRESH_TOKEN_TTL_SECONDS,
