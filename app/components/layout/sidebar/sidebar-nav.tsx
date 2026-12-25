@@ -1,7 +1,8 @@
 import type { UserRole } from '@/db/schema/schema';
 import { NavLink } from 'react-router';
 
-import { DASHBOARD_UNITS, type DashboardUnit } from '@/constants/dashboard';
+import type { OverviewDepartmentOption, OverviewUnitFilter } from '@/types/overview';
+
 import { DASHBOARD_LINKS } from '@/constants/navigation';
 
 import { CalendarCheck2, LayoutGrid, MessageSquareText, Radio, Users } from 'lucide-react';
@@ -52,14 +53,16 @@ export function SidebarBrandContent() {
 interface SidebarNavContentProps {
   role: UserRole;
   showUnitFilter: boolean;
-  unit: DashboardUnit;
-  onUnitChange: (unit: DashboardUnit) => void;
+  departmentOptions: readonly OverviewDepartmentOption[];
+  unit: OverviewUnitFilter;
+  onUnitChange: (unit: OverviewUnitFilter) => void;
   onNavigate?: () => void;
 }
 
 export function SidebarNavContent({
   role,
   showUnitFilter,
+  departmentOptions,
   unit,
   onUnitChange,
   onNavigate,
@@ -95,7 +98,7 @@ export function SidebarNavContent({
           >
             Filter Unit Kerja
           </p>
-          {DASHBOARD_UNITS.map(({ key, label, total }) => (
+          {departmentOptions.map(({ key, label, total }) => (
             <button
               key={key}
               type="button"

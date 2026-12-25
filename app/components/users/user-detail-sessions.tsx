@@ -2,6 +2,13 @@ import { formatUnixTimestamp } from '@/lib/utils';
 
 import { DASHBOARD_PANEL_CLASS } from '@/components/shared/ui-classes';
 import { Badge } from '@/components/ui/badge';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 
 import type { UserDetail } from '@/types/users';
 
@@ -49,9 +56,17 @@ export function UserDetailSessions({ user }: UserDetailSessionsProps) {
       </dl>
 
       {user.activeSessions.length === 0 ? (
-        <p className="text-muted-foreground border-rule bg-paper mt-4 rounded-2xl border px-4 py-6 text-center text-xs">
-          Tidak ada sesi perangkat aktif saat ini.
-        </p>
+        <Empty className="border-rule bg-paper mt-4 rounded-2xl border border-dashed py-8 md:py-10">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <MonitorSmartphone aria-hidden="true" />
+            </EmptyMedia>
+            <EmptyTitle className="text-sm font-bold">Tidak Ada Sesi Aktif</EmptyTitle>
+            <EmptyDescription className="text-xs">
+              Pengguna ini tidak memiliki sesi perangkat yang sedang aktif saat ini.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
         <ul className="mt-4 space-y-2">
           {user.activeSessions.map((session) => (

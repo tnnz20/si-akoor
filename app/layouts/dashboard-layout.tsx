@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { NavLink, Outlet, useLocation, useMatch } from 'react-router';
+import { NavLink, Outlet, useLocation, useMatch, useSearchParams } from 'react-router';
+
+import { parseOverviewUnit } from '@/lib/overview';
+import { getSidebarDepartmentOptions } from '@/lib/overview.server';
 
 import { authMiddleware, authUserContext } from '@/middleware/auth.server';
 
@@ -21,9 +24,8 @@ import {
 } from '@/components/ui/sheet';
 import { Toaster } from '@/components/ui/sonner';
 
-import type { DashboardOutletContext } from '@/types/layout';
+import type { OverviewUnitFilter } from '@/types/overview';
 
-import type { DashboardUnit } from '@/constants/dashboard';
 import { DASHBOARD_LINKS, getDefaultDashboardPath } from '@/constants/navigation';
 
 import { Menu } from 'lucide-react';
@@ -33,7 +35,9 @@ import type { Route } from './+types/dashboard-layout';
 export const middleware: Route.MiddlewareFunction[] = [authMiddleware];
 
 export async function loader({ context }: Route.LoaderArgs) {
-  return { currentUser: context.get(authUserContext) };
+  const currentUser = context.get(authUserContext);
+  const departmentOptions = currentUser.role === 'admin' ? await getSidebarDepartmentOptions() : [];
+  return { currentUser, departmentOptions };
 }
 
 const { overview, employeeOverview, survey, adminSurveys, apel, employeeApel, users } =
@@ -42,10 +46,21 @@ const USER_DETAIL_PAGE = { label: 'Detail Pengguna', href: users.href } as const
 const APEL_DETAIL_PAGE = { label: 'Detail Apel', href: apel.href } as const;
 
 export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
-  const { currentUser } = loaderData;
+  const { currentUser, departmentOptions } = loaderData;
   const location = useLocation();
-  const [unit, setUnit] = useState<DashboardUnit>('ALL');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const unit = parseOverviewUnit(searchParams.get('unit'));
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const handleUnitChange = (nextUnit: OverviewUnitFilter) => {
+    const next = new URLSearchParams(searchParams);
+    if (nextUnit === 'all') {
+      next.delete('unit');
+    } else {
+      next.set('unit', nextUnit);
+    }
+    setSearchParams(next);
+  };
   const [profileOpen, setProfileOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const closingViaActionRef = useRef(false);
@@ -155,8 +170,9 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
           <SidebarNavContent
             role={currentUser.role}
             showUnitFilter={showUnitFilter}
+            departmentOptions={departmentOptions}
             unit={unit}
-            onUnitChange={setUnit}
+            onUnitChange={handleUnitChange}
           />
           <AccountMenu
             currentUser={currentUser}
@@ -207,8 +223,9 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
                 <SidebarNavContent
                   role={currentUser.role}
                   showUnitFilter={showUnitFilter}
+                  departmentOptions={departmentOptions}
                   unit={unit}
-                  onUnitChange={setUnit}
+                  onUnitChange={handleUnitChange}
                   onNavigate={closeDrawerFromAction}
                 />
                 <AccountMenu
@@ -232,7 +249,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
           </header>
 
           <main className="mx-auto w-full max-w-7xl min-w-0 px-4 pt-6 pb-10 sm:px-6 lg:px-8">
-            <Outlet context={{ unit } satisfies DashboardOutletContext} />
+            <Outlet />
           </main>
         </div>
       </div>

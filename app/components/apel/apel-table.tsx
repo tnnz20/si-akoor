@@ -14,6 +14,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -248,16 +256,41 @@ export function ApelTable({
           </TableHeader>
           <TableBody className="divide-rule divide-y">
             {items.length === 0 ? (
-              <TableRow>
-                <TableCell
-                  colSpan={isAdmin ? 5 : 4}
-                  className="text-muted-foreground py-12 text-center text-xs sm:text-sm"
-                >
-                  {hasActiveFilters
-                    ? 'Tidak ada kegiatan apel yang cocok dengan filter pencarian.'
-                    : isAdmin
-                      ? 'Belum ada kegiatan apel. Klik "Tambah Kegiatan Apel" untuk mulai mencatat.'
-                      : 'Belum ada kegiatan apel yang dipublikasikan.'}
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={isAdmin ? 5 : 4} className="p-0">
+                  <Empty className="border-0 py-8 whitespace-normal md:py-10">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <CalendarDays aria-hidden="true" />
+                      </EmptyMedia>
+                      <EmptyTitle className="text-sm font-bold">
+                        {hasActiveFilters
+                          ? 'Tidak Ada Hasil yang Cocok'
+                          : 'Belum Ada Kegiatan Apel'}
+                      </EmptyTitle>
+                      <EmptyDescription className="text-xs">
+                        {hasActiveFilters
+                          ? 'Tidak ada kegiatan apel yang cocok dengan pencarian atau filter saat ini.'
+                          : isAdmin
+                            ? 'Belum ada kegiatan apel. Klik "Tambah Kegiatan Apel" untuk mulai mencatat.'
+                            : 'Belum ada kegiatan apel yang dipublikasikan.'}
+                      </EmptyDescription>
+                    </EmptyHeader>
+                    {hasActiveFilters ? (
+                      <EmptyContent>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleResetFilters}
+                          className="border-rule bg-paper rounded-xl text-xs font-semibold hover:bg-neutral-100"
+                        >
+                          <RotateCcw aria-hidden="true" className="size-3.5" />
+                          Reset Filter
+                        </Button>
+                      </EmptyContent>
+                    ) : null}
+                  </Empty>
                 </TableCell>
               </TableRow>
             ) : (

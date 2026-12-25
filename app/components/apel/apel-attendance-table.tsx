@@ -16,6 +16,14 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -466,14 +474,37 @@ export function ApelAttendanceTable({
           </TableHeader>
           <TableBody className="divide-rule divide-y">
             {employees.length === 0 ? (
-              <TableRow>
-                <TableCell
-                  colSpan={isAdmin ? 7 : 5}
-                  className="text-muted-foreground py-12 text-center text-xs sm:text-sm"
-                >
-                  {hasActiveFilters
-                    ? 'Tidak ada pegawai yang cocok dengan filter pencarian.'
-                    : 'Belum ada data pegawai aktif.'}
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={isAdmin ? 7 : 5} className="p-0">
+                  <Empty className="border-0 py-8 whitespace-normal md:py-10">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <Users aria-hidden="true" />
+                      </EmptyMedia>
+                      <EmptyTitle className="text-sm font-bold">
+                        {hasActiveFilters ? 'Pegawai Tidak Ditemukan' : 'Belum Ada Pegawai Aktif'}
+                      </EmptyTitle>
+                      <EmptyDescription className="text-xs">
+                        {hasActiveFilters
+                          ? 'Tidak ada pegawai yang cocok dengan filter pencarian atau status saat ini.'
+                          : 'Belum ada data pegawai aktif yang tercatat untuk presensi apel.'}
+                      </EmptyDescription>
+                    </EmptyHeader>
+                    {hasActiveFilters ? (
+                      <EmptyContent>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleResetFilters}
+                          className="border-rule bg-paper rounded-xl text-xs font-semibold hover:bg-neutral-100"
+                        >
+                          <RotateCcw aria-hidden="true" className="size-3.5" />
+                          Reset Filter
+                        </Button>
+                      </EmptyContent>
+                    ) : null}
+                  </Empty>
                 </TableCell>
               </TableRow>
             ) : (

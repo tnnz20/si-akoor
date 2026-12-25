@@ -9,6 +9,14 @@ import { DEPARTMENT_BADGE_CLASS } from '@/components/shared/department-badge';
 import { SURVEY_RATING_BADGE_CLASS } from '@/components/survey/survey-display';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -38,7 +46,16 @@ import {
 import { ALL_FILTER_VALUE, DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@/constants/table';
 import { DEPARTMENT_LABELS, UNASSIGNED_DEPARTMENT_LABEL } from '@/constants/users';
 
-import { ChevronLeft, ChevronRight, Eye, RotateCcw, Search, Star, X } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  MessageSquareText,
+  RotateCcw,
+  Search,
+  Star,
+  X,
+} from 'lucide-react';
 
 interface SurveyTableProps {
   items: SurveyResponseListItem[];
@@ -249,10 +266,38 @@ export function SurveyTable({
           <TableBody>
             {items.length === 0 ? (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={6} className="text-muted-foreground py-12 text-center text-sm">
-                  {hasActiveFilters
-                    ? 'Tidak ada hasil survei yang cocok dengan pencarian atau filter saat ini.'
-                    : 'Belum ada survei kepuasan yang dikirimkan oleh pegawai.'}
+                <TableCell colSpan={6} className="p-0">
+                  <Empty className="border-0 py-8 whitespace-normal md:py-10">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <MessageSquareText aria-hidden="true" />
+                      </EmptyMedia>
+                      <EmptyTitle className="text-sm font-bold">
+                        {hasActiveFilters
+                          ? 'Hasil Survei Tidak Ditemukan'
+                          : 'Belum Ada Hasil Survei'}
+                      </EmptyTitle>
+                      <EmptyDescription className="text-xs">
+                        {hasActiveFilters
+                          ? 'Tidak ada hasil survei yang cocok dengan pencarian atau filter saat ini.'
+                          : 'Belum ada survei kepuasan yang dikirimkan oleh pegawai.'}
+                      </EmptyDescription>
+                    </EmptyHeader>
+                    {hasActiveFilters ? (
+                      <EmptyContent>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleResetFilters}
+                          className="border-rule bg-paper rounded-xl text-xs font-semibold hover:bg-neutral-100"
+                        >
+                          <RotateCcw aria-hidden="true" className="size-3.5" />
+                          Reset Filter
+                        </Button>
+                      </EmptyContent>
+                    ) : null}
+                  </Empty>
                 </TableCell>
               </TableRow>
             ) : (
