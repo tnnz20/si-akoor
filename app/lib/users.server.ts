@@ -1,20 +1,8 @@
 import { db } from '@/db/index.server';
-import {
-  type Department,
-  type EmployeeType,
-  type Gender,
-  type UserRole,
-  sessions,
-  userProfiles,
-  users,
-} from '@/db/schema/schema';
+import { sessions, userProfiles, users } from '@/db/schema/schema';
 import {
   type CreateUserInput,
   type EditUserInput,
-  type UserActionData,
-  type UserActionIntent,
-  type UserFieldErrors,
-  type UserListQuery,
   createUserSchema,
   editUserSchema,
   extractUserFieldErrors,
@@ -28,60 +16,17 @@ import { hashPassword } from '@/lib/password.server';
 import { revokeAllUserSessions } from '@/lib/session.server';
 import { escapeLikePattern, stripIndonesianNameAffixes } from '@/lib/utils';
 
+import type {
+  UserActionData,
+  UserActionIntent,
+  UserDetail,
+  UserFieldErrors,
+  UserListQuery,
+  UserListResult,
+} from '@/types/users';
+
 const DEV_DEFAULT_USER_PASSWORD = 'Tapin2026!';
 const MAX_SLUG_RETRY_ATTEMPTS = 3;
-
-export interface UserListRow {
-  id: string;
-  username: string;
-  email: string | null;
-  role: UserRole;
-  isActive: boolean;
-  lastLoginAt: number | null;
-  createdAt: number;
-  fullName: string;
-  slug: string;
-  gender: Gender;
-  nip: string | null;
-  employeeType: EmployeeType;
-  department: Department | null;
-  position: string | null;
-  phone: string | null;
-  avatarUrl: string | null;
-}
-
-export interface UserSummaryCounts {
-  total: number;
-  active: number;
-  pns: number;
-  pppk: number;
-  nonAsn: number;
-}
-
-export interface UserListResult {
-  items: UserListRow[];
-  totalFiltered: number;
-  totalPages: number;
-  page: number;
-  limit: number;
-  summary: UserSummaryCounts;
-}
-
-export interface UserActiveSession {
-  id: string;
-  remember: boolean;
-  userAgent: string | null;
-  ipAddress: string | null;
-  lastUsedAt: number;
-  expiresAt: number;
-  createdAt: number;
-}
-
-export interface UserDetail extends UserListRow {
-  updatedAt: number;
-  activeSessionCount: number;
-  activeSessions: UserActiveSession[];
-}
 
 export type UserMutationResult =
   | { ok: true; message: string; slug?: string }

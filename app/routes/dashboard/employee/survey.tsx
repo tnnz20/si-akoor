@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { type SurveyActionData, extractSurveyFieldErrors, surveySchema } from '@/schema/survey';
+import { extractSurveyFieldErrors, surveySchema } from '@/schema/survey';
 import { data, useFetcher } from 'react-router';
 import { toast } from 'sonner';
 
@@ -9,6 +9,8 @@ import { createSurveyResponse, getEmployeeRecentSurveys } from '@/lib/surveys.se
 import { authUserContext, requireRoleMiddleware } from '@/middleware/auth.server';
 
 import { SurveyForm, type SurveyFormSubmitPayload } from '@/components/survey/survey-form';
+
+import type { SurveyActionData } from '@/types/survey';
 
 import { DASHBOARD_LINKS } from '@/constants/navigation';
 

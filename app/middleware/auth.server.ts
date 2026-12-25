@@ -1,8 +1,9 @@
 import type { UserRole } from '@/db/schema/schema';
 import { type MiddlewareFunction, createContext, redirect } from 'react-router';
 
-import type { AuthUserPayload } from '@/lib/auth.server';
 import { buildLoginRedirectTarget, clearAuthCookies, getAuthUser } from '@/lib/session.server';
+
+import type { AuthUserPayload } from '@/types/auth';
 
 import { getDefaultDashboardPath } from '@/constants/navigation';
 

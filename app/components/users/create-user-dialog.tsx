@@ -2,15 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import type { SubmitEvent } from 'react';
 
 import { departmentEnum, employeeTypeEnum, genderEnum } from '@/db/schema/schema';
-import {
-  type UserActionData,
-  type UserFieldErrors,
-  createUserSchema,
-  extractUserFieldErrors,
-} from '@/schema/user-management';
+import { createUserSchema, extractUserFieldErrors } from '@/schema/user-management';
 import { useFetcher } from 'react-router';
 import { toast } from 'sonner';
 
+import { FIELD_ERROR_CLASS, INPUT_ERROR_CLASS } from '@/components/shared/ui-classes';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -30,6 +26,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useUserActionFeedback } from '@/components/users/use-user-action-feedback';
+
+import type { UserActionData, UserFieldErrors } from '@/types/users';
 
 import {
   DEPARTMENT_LABELS,
@@ -58,9 +56,6 @@ const INITIAL_VALUES = {
   position: '',
   phone: '',
 };
-
-const inputErrorClass = 'border-rose-500 focus-visible:ring-rose-500';
-const fieldErrorClass = 'mt-1 text-xs font-semibold text-rose-500';
 
 interface CreateUserFormProps {
   actionUrl: string;
@@ -184,10 +179,10 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
               placeholder="Contoh: Dr. Ahmad Fauzi, M.Si"
               aria-invalid={Boolean(fullNameError)}
               aria-describedby={fullNameError ? 'create-fullName-error' : undefined}
-              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${fullNameError ? inputErrorClass : ''}`}
+              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${fullNameError ? INPUT_ERROR_CLASS : ''}`}
             />
             {fullNameError ? (
-              <p id="create-fullName-error" className={fieldErrorClass}>
+              <p id="create-fullName-error" className={FIELD_ERROR_CLASS}>
                 {fullNameError}
               </p>
             ) : null}
@@ -206,10 +201,10 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
               autoComplete="off"
               aria-invalid={Boolean(usernameError)}
               aria-describedby={usernameError ? 'create-username-error' : undefined}
-              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${usernameError ? inputErrorClass : ''}`}
+              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${usernameError ? INPUT_ERROR_CLASS : ''}`}
             />
             {usernameError ? (
-              <p id="create-username-error" className={fieldErrorClass}>
+              <p id="create-username-error" className={FIELD_ERROR_CLASS}>
                 {usernameError}
               </p>
             ) : null}
@@ -229,10 +224,10 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
               placeholder="Opsional untuk Non-ASN"
               aria-invalid={Boolean(nipError)}
               aria-describedby={nipError ? 'create-nip-error' : undefined}
-              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm tabular-nums ${nipError ? inputErrorClass : ''}`}
+              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm tabular-nums ${nipError ? INPUT_ERROR_CLASS : ''}`}
             />
             {nipError ? (
-              <p id="create-nip-error" className={fieldErrorClass}>
+              <p id="create-nip-error" className={FIELD_ERROR_CLASS}>
                 {nipError}
               </p>
             ) : null}
@@ -260,7 +255,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
               </SelectContent>
             </Select>
             {genderError ? (
-              <p id="create-gender-error" className={fieldErrorClass}>
+              <p id="create-gender-error" className={FIELD_ERROR_CLASS}>
                 {genderError}
               </p>
             ) : null}
@@ -291,7 +286,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
               </SelectContent>
             </Select>
             {employeeTypeError ? (
-              <p id="create-employeeType-error" className={fieldErrorClass}>
+              <p id="create-employeeType-error" className={FIELD_ERROR_CLASS}>
                 {employeeTypeError}
               </p>
             ) : null}
@@ -325,7 +320,7 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
               </SelectContent>
             </Select>
             {departmentError ? (
-              <p id="create-department-error" className={fieldErrorClass}>
+              <p id="create-department-error" className={FIELD_ERROR_CLASS}>
                 {departmentError}
               </p>
             ) : null}
@@ -343,10 +338,10 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
               placeholder="Contoh: Analis Kebijakan Ahli Muda"
               aria-invalid={Boolean(positionError)}
               aria-describedby={positionError ? 'create-position-error' : undefined}
-              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${positionError ? inputErrorClass : ''}`}
+              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${positionError ? INPUT_ERROR_CLASS : ''}`}
             />
             {positionError ? (
-              <p id="create-position-error" className={fieldErrorClass}>
+              <p id="create-position-error" className={FIELD_ERROR_CLASS}>
                 {positionError}
               </p>
             ) : null}
@@ -365,10 +360,10 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
               placeholder="nama@tapinkab.go.id"
               aria-invalid={Boolean(emailError)}
               aria-describedby={emailError ? 'create-email-error' : undefined}
-              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${emailError ? inputErrorClass : ''}`}
+              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${emailError ? INPUT_ERROR_CLASS : ''}`}
             />
             {emailError ? (
-              <p id="create-email-error" className={fieldErrorClass}>
+              <p id="create-email-error" className={FIELD_ERROR_CLASS}>
                 {emailError}
               </p>
             ) : null}
@@ -387,10 +382,10 @@ function CreateUserForm({ actionUrl, onClose, onPendingChange }: CreateUserFormP
               placeholder="0812xxxxxxxx"
               aria-invalid={Boolean(phoneError)}
               aria-describedby={phoneError ? 'create-phone-error' : undefined}
-              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${phoneError ? inputErrorClass : ''}`}
+              className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${phoneError ? INPUT_ERROR_CLASS : ''}`}
             />
             {phoneError ? (
-              <p id="create-phone-error" className={fieldErrorClass}>
+              <p id="create-phone-error" className={FIELD_ERROR_CLASS}>
                 {phoneError}
               </p>
             ) : null}

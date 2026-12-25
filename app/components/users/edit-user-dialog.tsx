@@ -2,18 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import type { SubmitEvent } from 'react';
 
 import { departmentEnum, employeeTypeEnum } from '@/db/schema/schema';
-import {
-  type UserActionData,
-  type UserFieldErrors,
-  editUserSchema,
-  extractUserFieldErrors,
-} from '@/schema/user-management';
+import { editUserSchema, extractUserFieldErrors } from '@/schema/user-management';
 import { useFetcher } from 'react-router';
 import { toast } from 'sonner';
 
-import type { UserListRow } from '@/lib/users.server';
 import { getInitials } from '@/lib/utils';
 
+import { FIELD_ERROR_CLASS, INPUT_ERROR_CLASS } from '@/components/shared/ui-classes';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -34,6 +29,8 @@ import {
 } from '@/components/ui/select';
 import { useUserActionFeedback } from '@/components/users/use-user-action-feedback';
 
+import type { UserActionData, UserFieldErrors, UserListRow } from '@/types/users';
+
 import {
   DEPARTMENT_LABELS,
   EMPLOYEE_TYPE_LABELS,
@@ -49,9 +46,6 @@ interface EditUserDialogProps {
   onOpenChange: (open: boolean) => void;
   actionUrl?: string;
 }
-
-const inputErrorClass = 'border-rose-500 focus-visible:ring-rose-500';
-const fieldErrorClass = 'mt-1 text-xs font-semibold text-rose-500';
 
 interface EditUserFormProps {
   user: UserListRow;
@@ -191,10 +185,10 @@ function EditUserForm({ user, actionUrl, onClose, onPendingChange }: EditUserFor
             placeholder="Kosongkan jika Non-ASN tanpa NIP"
             aria-invalid={Boolean(nipError)}
             aria-describedby={nipError ? 'edit-nip-error' : undefined}
-            className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm tabular-nums ${nipError ? inputErrorClass : ''}`}
+            className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm tabular-nums ${nipError ? INPUT_ERROR_CLASS : ''}`}
           />
           {nipError ? (
-            <p id="edit-nip-error" className={fieldErrorClass}>
+            <p id="edit-nip-error" className={FIELD_ERROR_CLASS}>
               {nipError}
             </p>
           ) : null}
@@ -228,7 +222,7 @@ function EditUserForm({ user, actionUrl, onClose, onPendingChange }: EditUserFor
             </SelectContent>
           </Select>
           {employeeTypeError ? (
-            <p id="edit-employeeType-error" className={fieldErrorClass}>
+            <p id="edit-employeeType-error" className={FIELD_ERROR_CLASS}>
               {employeeTypeError}
             </p>
           ) : null}
@@ -265,7 +259,7 @@ function EditUserForm({ user, actionUrl, onClose, onPendingChange }: EditUserFor
             </SelectContent>
           </Select>
           {departmentError ? (
-            <p id="edit-department-error" className={fieldErrorClass}>
+            <p id="edit-department-error" className={FIELD_ERROR_CLASS}>
               {departmentError}
             </p>
           ) : null}
@@ -286,10 +280,10 @@ function EditUserForm({ user, actionUrl, onClose, onPendingChange }: EditUserFor
             placeholder="Contoh: Kepala Bagian Umum & Keuangan"
             aria-invalid={Boolean(positionError)}
             aria-describedby={positionError ? 'edit-position-error' : undefined}
-            className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${positionError ? inputErrorClass : ''}`}
+            className={`border-rule bg-paper mt-1.5 h-10 rounded-xl text-sm ${positionError ? INPUT_ERROR_CLASS : ''}`}
           />
           {positionError ? (
-            <p id="edit-position-error" className={fieldErrorClass}>
+            <p id="edit-position-error" className={FIELD_ERROR_CLASS}>
               {positionError}
             </p>
           ) : null}

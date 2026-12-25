@@ -1,10 +1,8 @@
 import { type SubmitEvent, useState } from 'react';
 
 import { departmentEnum } from '@/db/schema/schema';
-import type { SurveyListQuery } from '@/schema/survey';
 import { Link, useSearchParams } from 'react-router';
 
-import type { SurveyResponseListItem } from '@/lib/surveys.server';
 import { formatUnixTimestamp, getInitials } from '@/lib/utils';
 
 import { DEPARTMENT_BADGE_CLASS } from '@/components/shared/department-badge';
@@ -28,20 +26,17 @@ import {
   TableRow,
 } from '@/components/ui/table';
 
+import type { SurveyListQuery, SurveyResponseListItem } from '@/types/survey';
+
 import {
-  DEFAULT_SURVEY_PAGE_SIZE,
   SURVEY_ASPECT_LABELS,
-  SURVEY_PAGE_SIZE_OPTIONS,
   SURVEY_PERIOD_LABELS,
   SURVEY_PERIOD_VALUES,
   SURVEY_RATING_LABELS,
   SURVEY_RATING_VALUES,
 } from '@/constants/survey';
-import {
-  ALL_FILTER_VALUE,
-  DEPARTMENT_LABELS,
-  UNASSIGNED_DEPARTMENT_LABEL,
-} from '@/constants/users';
+import { ALL_FILTER_VALUE, DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@/constants/table';
+import { DEPARTMENT_LABELS, UNASSIGNED_DEPARTMENT_LABEL } from '@/constants/users';
 
 import { ChevronLeft, ChevronRight, Eye, RotateCcw, Search, Star, X } from 'lucide-react';
 
@@ -87,7 +82,7 @@ export function SurveyTable({
     if (next.get('period') === 'all') {
       next.delete('period');
     }
-    if (next.get('limit') === String(DEFAULT_SURVEY_PAGE_SIZE)) {
+    if (next.get('limit') === String(DEFAULT_PAGE_SIZE)) {
       next.delete('limit');
     }
     setSearchParams(next);
@@ -106,7 +101,7 @@ export function SurveyTable({
   function handleResetFilters() {
     setSearchText('');
     const next = new URLSearchParams();
-    if (query.limit !== DEFAULT_SURVEY_PAGE_SIZE) {
+    if (query.limit !== DEFAULT_PAGE_SIZE) {
       next.set('limit', String(query.limit));
     }
     setSearchParams(next);
@@ -389,7 +384,7 @@ export function SurveyTable({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {SURVEY_PAGE_SIZE_OPTIONS.map((option) => (
+                {PAGE_SIZE_OPTIONS.map((option) => (
                   <SelectItem key={option} value={String(option)}>
                     {option}
                   </SelectItem>

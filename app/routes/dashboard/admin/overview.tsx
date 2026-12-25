@@ -4,11 +4,17 @@ import { Link, useOutletContext } from 'react-router';
 
 import { requireRoleMiddleware } from '@/middleware/auth.server';
 
-import type { DashboardOutletContext } from '@/layouts/dashboard-layout';
-
+import { DASHBOARD_PANEL_CLASS } from '@/components/shared/ui-classes';
 import { Badge } from '@/components/ui/badge';
 
-import { DASHBOARD_DIRECTIVES, DASHBOARD_TRENDS, getDashboardScope } from '@/constants/dashboard';
+import type { DashboardOutletContext } from '@/types/layout';
+
+import {
+  DASHBOARD_ATTENDANCE_COLUMNS,
+  DASHBOARD_DIRECTIVES,
+  DASHBOARD_TRENDS,
+  getDashboardScope,
+} from '@/constants/dashboard';
 import { DASHBOARD_LINKS } from '@/constants/navigation';
 
 import type { Route } from './+types/overview';
@@ -23,22 +29,14 @@ export const meta: Route.MetaFunction = () => [
   { title: `${DASHBOARD_LINKS.overview.label} — Si Akoor` },
 ];
 
-const panel = 'min-w-0 rounded-3xl border border-rule bg-paper-card p-5 shadow-sm';
 const badge = 'border-transparent bg-emerald-100 text-emerald-800';
-const columns = [
-  'Nama Pegawai',
-  'Bagian / Unit Kerja',
-  'Waktu Presensi',
-  'Validasi Lokasi',
-  'Status',
-];
 
 function AttendanceTrend() {
   const [trend, setTrend] = useState<(typeof DASHBOARD_TRENDS)[number]>(DASHBOARD_TRENDS[0]);
 
   return (
     <section
-      className={`${panel} flex flex-col justify-between sm:p-6 xl:col-span-7`}
+      className={`${DASHBOARD_PANEL_CLASS} flex flex-col justify-between sm:p-6 xl:col-span-7`}
       aria-labelledby="dashboard-trend"
     >
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
@@ -104,7 +102,7 @@ export default function AdminOverview() {
   return (
     <div className="min-w-0 space-y-6 text-neutral-900">
       <section
-        className={`${panel} flex flex-wrap items-center justify-between gap-4 sm:p-6`}
+        className={`${DASHBOARD_PANEL_CLASS} flex flex-wrap items-center justify-between gap-4 sm:p-6`}
         aria-labelledby="dashboard-overview"
       >
         <div>
@@ -144,7 +142,7 @@ export default function AdminOverview() {
 
       <dl aria-label="Indikator apel pagi" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map(({ label, value, badge: note, detail }) => (
-          <div key={label} className={panel}>
+          <div key={label} className={DASHBOARD_PANEL_CLASS}>
             <dt className="text-muted-foreground text-xs font-semibold">{label}</dt>
             <dd className="mt-3 flex flex-wrap items-baseline gap-2">
               <strong className="text-2xl font-extrabold tabular-nums">{value}</strong>
@@ -163,7 +161,10 @@ export default function AdminOverview() {
 
       <div className="grid gap-6 xl:grid-cols-12">
         <AttendanceTrend />
-        <section className={`${panel} sm:p-6 xl:col-span-5`} aria-labelledby="dashboard-directives">
+        <section
+          className={`${DASHBOARD_PANEL_CLASS} sm:p-6 xl:col-span-5`}
+          aria-labelledby="dashboard-directives"
+        >
           <h2 id="dashboard-directives" className="text-sm font-bold">
             Tindak Lanjut Arahan Apel
           </h2>
@@ -197,7 +198,7 @@ export default function AdminOverview() {
 
       <section
         id="presensi"
-        className={`${panel} scroll-mt-24 sm:p-6`}
+        className={`${DASHBOARD_PANEL_CLASS} scroll-mt-24 sm:p-6`}
         aria-labelledby="dashboard-attendance"
       >
         <h2 id="dashboard-attendance" className="text-sm font-bold">
@@ -218,7 +219,7 @@ export default function AdminOverview() {
           >
             <thead className="text-muted-foreground bg-neutral-100/80 tracking-wide uppercase">
               <tr>
-                {columns.map((column) => (
+                {DASHBOARD_ATTENDANCE_COLUMNS.map((column) => (
                   <th key={column} scope="col" className="px-4 py-3 last:text-right">
                     {column}
                   </th>

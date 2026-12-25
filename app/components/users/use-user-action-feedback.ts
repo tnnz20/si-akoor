@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 
-import type { UserActionData, UserActionIntent } from '@/schema/user-management';
 import type { FetcherWithComponents } from 'react-router';
 import { toast } from 'sonner';
+
+import type { UserActionData, UserActionIntent } from '@/types/users';
 
 interface UseUserActionFeedbackOptions {
   fetcher: FetcherWithComponents<UserActionData>;

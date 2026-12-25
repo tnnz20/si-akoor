@@ -1,54 +1,41 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { Link, type ShouldRevalidateFunctionArgs, data, useNavigate } from 'react-router';
-import { toast } from 'sonner';
 
-import { copyToClipboard } from '@/lib/clipboard';
 import { executeUserAction, getUserDetailBySlug, getUserIdBySlug } from '@/lib/users.server';
-import { formatUnixTimestamp, getInitials } from '@/lib/utils';
 
 import { authUserContext, requireRoleMiddleware } from '@/middleware/auth.server';
 
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { DeleteUserDialog } from '@/components/users/delete-user-dialog';
-import { EditUserDialog } from '@/components/users/edit-user-dialog';
-import { ResetPasswordDialog } from '@/components/users/reset-password-dialog';
-import { ToggleUserStatusDialog } from '@/components/users/toggle-user-status-dialog';
+import { DASHBOARD_PANEL_CLASS } from '@/components/shared/ui-classes';
+import { UserActionDialogs } from '@/components/users/user-action-dialogs';
+import { UserDetailHeader } from '@/components/users/user-detail-header';
+import { UserDetailInfo } from '@/components/users/user-detail-info';
+import { UserDetailSessions } from '@/components/users/user-detail-sessions';
+
+import type { UserActionData, UserDetailActionIntent } from '@/types/users';
 
 import { DASHBOARD_LINKS } from '@/constants/navigation';
-import {
-  DEPARTMENT_LABELS,
-  EMPLOYEE_TYPE_LABELS,
-  GENDER_LABELS,
-  UNASSIGNED_DEPARTMENT_LABEL,
-  USER_ROLE_LABELS,
-} from '@/constants/users';
+import { DEPARTMENT_LABELS, UNASSIGNED_DEPARTMENT_LABEL } from '@/constants/users';
 
-import {
-  ArrowLeft,
-  BadgeCheck,
-  Briefcase,
-  Building2,
-  Check,
-  Clock,
-  Copy,
-  IdCard,
-  KeyRound,
-  Mail,
-  MonitorSmartphone,
-  Pencil,
-  Phone,
-  ShieldCheck,
-  Trash2,
-  User,
-  UserCheck,
-  UserX,
-} from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 import type { Route } from './+types/user-detail';
 
 export const middleware: Route.MiddlewareFunction[] = [requireRoleMiddleware(['admin'])];
+
+const DETAIL_INTENTS: readonly UserDetailActionIntent[] = [
+  'edit',
+  'reset-password',
+  'toggle-status',
+  'delete',
+];
+
+function parseDetailIntent(
+  rawIntent: string,
+  fallback: UserDetailActionIntent
+): UserDetailActionIntent {
+  return DETAIL_INTENTS.find((intent) => intent === rawIntent) ?? fallback;
+}
 
 export async function loader({ params }: Route.LoaderArgs) {
   const user = await getUserDetailBySlug(params.slug);
@@ -92,16 +79,10 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   const targetId = await getUserIdBySlug(params.slug);
 
   if (!targetId) {
-    return data(
+    return data<UserActionData>(
       {
-        ok: false as const,
-        intent:
-          rawIntent === 'edit' ||
-          rawIntent === 'reset-password' ||
-          rawIntent === 'toggle-status' ||
-          rawIntent === 'delete'
-            ? rawIntent
-            : ('delete' as const),
+        ok: false,
+        intent: parseDetailIntent(rawIntent, 'delete'),
         error: 'Pengguna tidak ditemukan atau telah dihapus.',
       },
       { status: 404 }
@@ -110,28 +91,17 @@ export async function action({ request, params, context }: Route.ActionArgs) {
 
   const submittedUserId = String(formData.get('userId') ?? '');
   if (submittedUserId !== targetId) {
-    return data(
+    return data<UserActionData>(
       {
-        ok: false as const,
-        intent:
-          rawIntent === 'edit' ||
-          rawIntent === 'reset-password' ||
-          rawIntent === 'toggle-status' ||
-          rawIntent === 'delete'
-            ? rawIntent
-            : ('edit' as const),
+        ok: false,
+        intent: parseDetailIntent(rawIntent, 'edit'),
         error: 'ID pengguna tidak sesuai dengan halaman detail ini.',
       },
       { status: 400 }
     );
   }
 
-  const result = await executeUserAction(formData, currentUser.id, [
-    'edit',
-    'reset-password',
-    'toggle-status',
-    'delete',
-  ]);
+  const result = await executeUserAction(formData, currentUser.id, DETAIL_INTENTS);
 
   return data(result.payload, { status: result.status });
 }
@@ -144,18 +114,10 @@ export const meta: Route.MetaFunction = ({ loaderData }) => [
   },
 ];
 
-const panel = 'min-w-0 rounded-3xl border border-rule bg-paper-card p-5 shadow-sm';
-
 export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
   const { user } = loaderData;
   const navigate = useNavigate();
-  const [activeDialog, setActiveDialog] = useState<
-    'edit' | 'reset-password' | 'toggle-status' | 'delete' | null
-  >(null);
-  const [copiedEmail, setCopiedEmail] = useState(false);
-  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
+  const [activeDialog, setActiveDialog] = useState<UserDetailActionIntent | null>(null);
 
   if (!user) {
     return (
@@ -168,7 +130,7 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
           Kembali ke Daftar Pengguna
         </Link>
 
-        <section className={`${panel} py-12 text-center`}>
+        <section className={`${DASHBOARD_PANEL_CLASS} py-12 text-center`}>
           <h1 className="text-lg font-extrabold text-neutral-900">Pengguna Tidak Ditemukan</h1>
           <p className="text-muted-foreground mx-auto mt-2 max-w-md text-xs sm:text-sm">
             Data pengguna dengan tautan tersebut tidak tersedia atau telah dihapus dari sistem.
@@ -182,17 +144,6 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
     ? DEPARTMENT_LABELS[user.department]
     : UNASSIGNED_DEPARTMENT_LABEL;
 
-  function handleCopyEmail() {
-    if (!user?.email) return;
-    const email = user.email;
-    void copyToClipboard(email, () => {
-      setCopiedEmail(true);
-      clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = setTimeout(() => setCopiedEmail(false), 2000);
-      toast.success('Email dinas disalin.', { description: email });
-    });
-  }
-
   return (
     <div className="min-w-0 space-y-6 text-neutral-900">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -205,311 +156,19 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
         </Link>
       </div>
 
-      <section className="bg-paper-dark overflow-hidden rounded-3xl border border-neutral-800 p-6 text-white shadow-sm">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-start gap-4">
-            <span className="relative shrink-0">
-              <span
-                aria-hidden="true"
-                className="bg-accent-amber grid size-16 place-items-center rounded-2xl text-xl font-extrabold text-neutral-900 shadow-sm"
-              >
-                {getInitials(user.fullName)}
-              </span>
-              <span
-                aria-hidden="true"
-                className={`ring-paper-dark absolute -right-1 -bottom-1 size-4 rounded-full ring-2 ${
-                  user.isActive ? 'bg-status-green' : 'bg-rose-400'
-                }`}
-              />
-            </span>
-            <div className="min-w-0 space-y-1.5">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Badge className="text-xs-tight bg-accent-amber/20 text-accent-amber border-transparent px-2.5 py-0.5 font-semibold">
-                  {USER_ROLE_LABELS[user.role]}
-                </Badge>
-                <Badge className="text-xs-tight border-transparent bg-white/10 px-2.5 py-0.5 font-medium text-neutral-200">
-                  {EMPLOYEE_TYPE_LABELS[user.employeeType]}
-                </Badge>
-                <Badge
-                  className={
-                    user.isActive
-                      ? 'text-xs-tight border-transparent bg-emerald-400/20 px-2.5 py-0.5 font-semibold text-emerald-100'
-                      : 'text-xs-tight border-transparent bg-rose-500/25 px-2.5 py-0.5 font-semibold text-rose-100'
-                  }
-                >
-                  {user.isActive ? 'Akun Aktif' : 'Nonaktif'}
-                </Badge>
-              </div>
-              <h1 className="text-lg font-extrabold tracking-tight sm:text-xl">{user.fullName}</h1>
-              <p className="text-xs text-neutral-300">
-                @{user.username} · {user.position ?? departmentLabel}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => setActiveDialog('edit')}
-              className="bg-accent-amber rounded-xl text-xs font-bold text-neutral-900 hover:bg-amber-400"
-            >
-              <Pencil aria-hidden="true" className="size-3.5" />
-              Edit Pengguna
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => setActiveDialog('reset-password')}
-              className="rounded-xl border-white/20 bg-white/10 text-xs font-semibold text-white hover:bg-white/20 hover:text-white"
-            >
-              <KeyRound aria-hidden="true" className="size-3.5" />
-              Reset Password
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => setActiveDialog('toggle-status')}
-              className="rounded-xl border-white/20 bg-white/10 text-xs font-semibold text-white hover:bg-white/20 hover:text-white"
-            >
-              {user.isActive ? (
-                <>
-                  <UserX aria-hidden="true" className="size-3.5" />
-                  Nonaktifkan
-                </>
-              ) : (
-                <>
-                  <UserCheck aria-hidden="true" className="size-3.5" />
-                  Aktifkan
-                </>
-              )}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="destructive"
-              onClick={() => setActiveDialog('delete')}
-              className="rounded-xl bg-rose-600 text-xs font-semibold text-white hover:bg-rose-700"
-            >
-              <Trash2 aria-hidden="true" className="size-3.5" />
-              Hapus
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className={`${panel} sm:p-6`} aria-labelledby="employment-info-heading">
-          <h2 id="employment-info-heading" className="text-sm font-bold text-neutral-900">
-            Data Kepegawaian
-          </h2>
-          <p className="text-muted-foreground mt-0.5 text-xs">
-            Informasi ASN dan penempatan unit kerja di Sekretariat DPRD.
-          </p>
-
-          <dl className="mt-4 space-y-2.5 text-xs">
-            <div className="border-rule bg-paper flex items-start gap-3 rounded-2xl border p-3.5">
-              <IdCard aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
-              <div className="min-w-0">
-                <dt className="text-ink-muted font-medium">NIP</dt>
-                <dd className="mt-0.5 font-bold text-neutral-900 tabular-nums">
-                  {user.nip ?? '-'}
-                </dd>
-              </div>
-            </div>
-            <div className="border-rule bg-paper flex items-start gap-3 rounded-2xl border p-3.5">
-              <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
-              <div className="min-w-0">
-                <dt className="text-ink-muted font-medium">Status Kepegawaian</dt>
-                <dd className="mt-0.5 font-bold text-neutral-900">
-                  {EMPLOYEE_TYPE_LABELS[user.employeeType]}
-                </dd>
-              </div>
-            </div>
-            <div className="border-rule bg-paper flex items-start gap-3 rounded-2xl border p-3.5">
-              <Building2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
-              <div className="min-w-0">
-                <dt className="text-ink-muted font-medium">Bagian / Unit Kerja</dt>
-                <dd className="mt-0.5 font-bold text-neutral-900">{departmentLabel}</dd>
-              </div>
-            </div>
-            <div className="border-rule bg-paper flex items-start gap-3 rounded-2xl border p-3.5">
-              <Briefcase aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
-              <div className="min-w-0">
-                <dt className="text-ink-muted font-medium">Jabatan</dt>
-                <dd className="mt-0.5 font-bold text-neutral-900">{user.position ?? '-'}</dd>
-              </div>
-            </div>
-          </dl>
-        </section>
-
-        <section className={`${panel} sm:p-6`} aria-labelledby="account-info-heading">
-          <h2 id="account-info-heading" className="text-sm font-bold text-neutral-900">
-            Akun & Kontak
-          </h2>
-          <p className="text-muted-foreground mt-0.5 text-xs">
-            Identitas login dan saluran komunikasi internal pegawai.
-          </p>
-
-          <dl className="mt-4 space-y-2.5 text-xs">
-            <div className="border-rule bg-paper flex items-start gap-3 rounded-2xl border p-3.5">
-              <BadgeCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
-              <div className="min-w-0">
-                <dt className="text-ink-muted font-medium">Username</dt>
-                <dd className="mt-0.5 font-bold text-neutral-900">@{user.username}</dd>
-              </div>
-            </div>
-            <div className="border-rule bg-paper flex items-center gap-3 rounded-2xl border p-3.5">
-              <Mail aria-hidden="true" className="size-4 shrink-0 text-amber-600" />
-              <div className="min-w-0 flex-1">
-                <dt className="text-ink-muted font-medium">Email Dinas</dt>
-                <dd className="mt-0.5 truncate font-bold text-neutral-900">
-                  {user.email ?? 'Belum terdaftar'}
-                </dd>
-              </div>
-              {user.email ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={handleCopyEmail}
-                  className="border-rule bg-paper-card h-8 shrink-0 rounded-lg px-2.5 text-xs font-semibold"
-                >
-                  {copiedEmail ? (
-                    <>
-                      <Check aria-hidden="true" className="size-3.5 text-emerald-700" />
-                      Tersalin
-                    </>
-                  ) : (
-                    <>
-                      <Copy aria-hidden="true" className="size-3.5" />
-                      Salin
-                    </>
-                  )}
-                </Button>
-              ) : null}
-            </div>
-            <div className="border-rule bg-paper flex items-start gap-3 rounded-2xl border p-3.5">
-              <Phone aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
-              <div className="min-w-0">
-                <dt className="text-ink-muted font-medium">Nomor Telepon</dt>
-                <dd className="mt-0.5 font-bold text-neutral-900 tabular-nums">
-                  {user.phone ?? '-'}
-                </dd>
-              </div>
-            </div>
-            <div className="border-rule bg-paper flex items-start gap-3 rounded-2xl border p-3.5">
-              <User aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
-              <div className="min-w-0">
-                <dt className="text-ink-muted font-medium">Jenis Kelamin</dt>
-                <dd className="mt-0.5 font-bold text-neutral-900">{GENDER_LABELS[user.gender]}</dd>
-              </div>
-            </div>
-          </dl>
-        </section>
-      </div>
-
-      <section className={`${panel} sm:p-6`} aria-labelledby="sessions-info-heading">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 id="sessions-info-heading" className="text-sm font-bold text-neutral-900">
-              Aktivitas & Sesi Aktif
-            </h2>
-            <p className="text-muted-foreground mt-0.5 text-xs">
-              Riwayat login terakhir dan perangkat yang sedang aktif (maks. 10 sesi terbaru).
-            </p>
-          </div>
-          <Badge className="border-transparent bg-neutral-100 text-neutral-900 tabular-nums">
-            {user.activeSessionCount} Sesi Aktif
-          </Badge>
-        </div>
-
-        <dl className="mt-4 grid gap-3 text-xs sm:grid-cols-3">
-          <div className="border-rule bg-paper rounded-2xl border p-3.5">
-            <dt className="text-muted-foreground flex items-center gap-1.5 font-medium">
-              <Clock aria-hidden="true" className="size-3.5 text-amber-600" />
-              Login Terakhir
-            </dt>
-            <dd className="mt-1 font-bold text-neutral-900">
-              {formatUnixTimestamp(user.lastLoginAt, 'Belum pernah')}
-            </dd>
-          </div>
-          <div className="border-rule bg-paper rounded-2xl border p-3.5">
-            <dt className="text-muted-foreground font-medium">Dibuat Pada</dt>
-            <dd className="mt-1 font-bold text-neutral-900">
-              {formatUnixTimestamp(user.createdAt)}
-            </dd>
-          </div>
-          <div className="border-rule bg-paper rounded-2xl border p-3.5">
-            <dt className="text-muted-foreground font-medium">Diperbarui Pada</dt>
-            <dd className="mt-1 font-bold text-neutral-900">
-              {formatUnixTimestamp(user.updatedAt)}
-            </dd>
-          </div>
-        </dl>
-
-        {user.activeSessions.length === 0 ? (
-          <p className="text-muted-foreground border-rule bg-paper mt-4 rounded-2xl border px-4 py-6 text-center text-xs">
-            Tidak ada sesi perangkat aktif saat ini.
-          </p>
-        ) : (
-          <ul className="mt-4 space-y-2">
-            {user.activeSessions.map((session) => (
-              <li
-                key={session.id}
-                className="border-rule bg-paper flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="bg-accent-amber/20 grid size-8 shrink-0 place-items-center rounded-lg text-neutral-900"
-                  >
-                    <MonitorSmartphone className="size-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="max-w-md truncate font-semibold text-neutral-900">
-                      {session.userAgent ?? 'Perangkat tidak diketahui'}
-                    </p>
-                    <p className="text-muted-foreground text-xs-tight tabular-nums">
-                      IP: {session.ipAddress ?? '-'} · Aktif terakhir{' '}
-                      {formatUnixTimestamp(session.lastUsedAt)} · Kedaluwarsa{' '}
-                      {formatUnixTimestamp(session.expiresAt)}
-                    </p>
-                  </div>
-                </div>
-                <Badge className="border-transparent bg-neutral-100 text-neutral-800">
-                  {session.remember ? 'Sesi Persisten' : 'Sesi Sementara'}
-                </Badge>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <EditUserDialog
+      <UserDetailHeader
         user={user}
-        open={activeDialog === 'edit'}
-        onOpenChange={(open) => !open && setActiveDialog(null)}
+        departmentLabel={departmentLabel}
+        onOpenDialog={setActiveDialog}
       />
 
-      <ResetPasswordDialog
-        user={user}
-        open={activeDialog === 'reset-password'}
-        onOpenChange={(open) => !open && setActiveDialog(null)}
-      />
+      <UserDetailInfo key={user.id} user={user} departmentLabel={departmentLabel} />
 
-      <ToggleUserStatusDialog
-        user={user}
-        open={activeDialog === 'toggle-status'}
-        onOpenChange={(open) => !open && setActiveDialog(null)}
-      />
+      <UserDetailSessions user={user} />
 
-      <DeleteUserDialog
-        user={user}
-        open={activeDialog === 'delete'}
-        onOpenChange={(open) => !open && setActiveDialog(null)}
+      <UserActionDialogs
+        target={activeDialog ? { kind: activeDialog, user } : null}
+        onClose={() => setActiveDialog(null)}
         onDeleted={() => void navigate(DASHBOARD_LINKS.users.href)}
       />
     </div>

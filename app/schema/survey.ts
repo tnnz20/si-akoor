@@ -1,15 +1,10 @@
-import { type Department, departmentEnum } from '@/db/schema/schema';
+import { departmentEnum } from '@/db/schema/schema';
 import { z } from 'zod';
 
-import {
-  DEFAULT_SURVEY_PAGE_SIZE,
-  SURVEY_ASPECT_KEYS,
-  SURVEY_PAGE_SIZE_OPTIONS,
-  SURVEY_PERIOD_VALUES,
-  SURVEY_RATING_VALUES,
-  type SurveyAspectKey,
-  type SurveyPeriod,
-} from '@/constants/survey';
+import type { SurveyFieldErrors, SurveyListQuery } from '@/types/survey';
+
+import { SURVEY_ASPECT_KEYS, SURVEY_PERIOD_VALUES, SURVEY_RATING_VALUES } from '@/constants/survey';
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@/constants/table';
 
 export const MAX_COMMENT_LENGTH = 500;
 
@@ -28,19 +23,6 @@ export const surveySchema = z.object({
 
 export type SurveyFormInput = z.input<typeof surveySchema>;
 export type ParsedSurveyInput = z.output<typeof surveySchema>;
-export type SurveyFieldErrors = Partial<Record<'rating' | 'aspects' | 'comment', string>>;
-
-export interface SubmittedSurveySummary {
-  id: string;
-  rating: number;
-  aspects: SurveyAspectKey[];
-  comment: string | null;
-  createdAt: number;
-}
-
-export type SurveyActionData =
-  | { ok: true; message: string; response: SubmittedSurveySummary }
-  | { ok: false; error: string; fieldErrors?: SurveyFieldErrors };
 
 export function extractSurveyFieldErrors(error: z.ZodError): SurveyFieldErrors {
   const fieldErrors: SurveyFieldErrors = {};
@@ -59,15 +41,6 @@ export function extractSurveyFieldErrors(error: z.ZodError): SurveyFieldErrors {
   return fieldErrors;
 }
 
-export interface SurveyListQuery {
-  q: string;
-  department: Department | null;
-  rating: (typeof SURVEY_RATING_VALUES)[number] | null;
-  period: SurveyPeriod;
-  page: number;
-  limit: (typeof SURVEY_PAGE_SIZE_OPTIONS)[number];
-}
-
 export function parseSurveyListQuery(searchParams: URLSearchParams): SurveyListQuery {
   const q = (searchParams.get('q') ?? '').trim().slice(0, 100);
 
@@ -84,8 +57,7 @@ export function parseSurveyListQuery(searchParams: URLSearchParams): SurveyListQ
   const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
 
   const rawLimit = Number(searchParams.get('limit'));
-  const limit =
-    SURVEY_PAGE_SIZE_OPTIONS.find((value) => value === rawLimit) ?? DEFAULT_SURVEY_PAGE_SIZE;
+  const limit = PAGE_SIZE_OPTIONS.find((value) => value === rawLimit) ?? DEFAULT_PAGE_SIZE;
 
   return { q, department, rating, period, page, limit };
 }

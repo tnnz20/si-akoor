@@ -1,9 +1,6 @@
 import { useCallback } from 'react';
 
-import type { UserActionData } from '@/schema/user-management';
 import { useFetcher } from 'react-router';
-
-import type { UserListRow } from '@/lib/users.server';
 
 import {
   AlertDialog,
@@ -16,6 +13,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { useUserActionFeedback } from '@/components/users/use-user-action-feedback';
+
+import type { UserActionData, UserListRow } from '@/types/users';
 
 import { KeyRound, Loader2 } from 'lucide-react';
 

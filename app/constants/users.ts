@@ -22,10 +22,5 @@ export const GENDER_LABELS: Record<Gender, string> = {
   female: 'Perempuan',
 };
 
-export const USER_PAGE_SIZE_OPTIONS = [10, 25, 50] as const;
-export type UserPageSize = (typeof USER_PAGE_SIZE_OPTIONS)[number];
-export const DEFAULT_USER_PAGE_SIZE: UserPageSize = 10;
-
 export const UNASSIGNED_DEPARTMENT_VALUE = '__none__';
 export const UNASSIGNED_DEPARTMENT_LABEL = 'Lintas Bagian / Sekretariat';
-export const ALL_FILTER_VALUE = '__all__';

@@ -1,12 +1,6 @@
 import { type SubmitEvent, useEffect, useRef, useState } from 'react';
 
-import {
-  MAX_COMMENT_LENGTH,
-  type SubmittedSurveySummary,
-  type SurveyFieldErrors,
-  extractSurveyFieldErrors,
-  surveySchema,
-} from '@/schema/survey';
+import { MAX_COMMENT_LENGTH, extractSurveyFieldErrors, surveySchema } from '@/schema/survey';
 import { toast } from 'sonner';
 
 import { formatUnixTimestamp } from '@/lib/utils';
@@ -14,6 +8,8 @@ import { formatUnixTimestamp } from '@/lib/utils';
 import { SURVEY_SENTIMENT_TONE } from '@/components/survey/survey-display';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+
+import type { SubmittedSurveySummary, SurveyFieldErrors } from '@/types/survey';
 
 import { DASHBOARD_LINKS } from '@/constants/navigation';
 import {

@@ -1,15 +1,18 @@
 import { db } from '@/db/index.server';
-import {
-  type Department,
-  type EmployeeType,
-  surveyResponses,
-  userProfiles,
-  users,
-} from '@/db/schema/schema';
-import type { ParsedSurveyInput, SubmittedSurveySummary, SurveyListQuery } from '@/schema/survey';
+import { surveyResponses, userProfiles, users } from '@/db/schema/schema';
+import type { ParsedSurveyInput } from '@/schema/survey';
 import { type SQL, and, count, desc, eq, gte, or, sql } from 'drizzle-orm';
 
 import { escapeLikePattern } from '@/lib/utils';
+
+import type {
+  SubmittedSurveySummary,
+  SurveyAspectBreakdownItem,
+  SurveyListQuery,
+  SurveyListResult,
+  SurveyRatingDistributionItem,
+  SurveyResponseListItem,
+} from '@/types/survey';
 
 import {
   SURVEY_ASPECT_KEYS,
@@ -20,59 +23,6 @@ import {
 
 const WITA_OFFSET_MS = 8 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-export interface SurveyRatingDistributionItem {
-  rating: (typeof SURVEY_RATING_VALUES)[number];
-  count: number;
-  percentage: number;
-}
-
-export interface SurveyAspectBreakdownItem {
-  key: SurveyAspectKey;
-  count: number;
-  percentage: number;
-}
-
-export interface SurveySummary {
-  total: number;
-  todayCount: number;
-  averageRating: number;
-  satisfiedCount: number;
-  satisfiedRate: number;
-  topAspect: SurveyAspectBreakdownItem | null;
-}
-
-export interface SurveyResponseEmployee {
-  id: string;
-  fullName: string;
-  username: string;
-  slug: string;
-  nip: string | null;
-  employeeType: EmployeeType;
-  department: Department | null;
-  position: string | null;
-  isDeleted: boolean;
-}
-
-export interface SurveyResponseListItem {
-  id: string;
-  rating: number;
-  aspects: SurveyAspectKey[];
-  comment: string | null;
-  createdAt: number;
-  employee: SurveyResponseEmployee;
-}
-
-export interface SurveyListResult {
-  items: SurveyResponseListItem[];
-  totalFiltered: number;
-  totalPages: number;
-  page: number;
-  limit: SurveyListQuery['limit'];
-  summary: SurveySummary;
-  ratingDistribution: SurveyRatingDistributionItem[];
-  aspectBreakdown: SurveyAspectBreakdownItem[];
-}
 
 /**
  * Returns the UTC epoch ms corresponding to 00:00:00.000 WITA (Asia/Makassar, UTC+8)

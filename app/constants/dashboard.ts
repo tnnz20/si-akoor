@@ -130,6 +130,14 @@ export const DASHBOARD_DIRECTIVES = [
   },
 ];
 
+export const DASHBOARD_ATTENDANCE_COLUMNS = [
+  'Nama Pegawai',
+  'Bagian / Unit Kerja',
+  'Waktu Presensi',
+  'Validasi Lokasi',
+  'Status',
+] as const;
+
 export const DASHBOARD_ATTENDANCE = [
   [
     'Drs. H. Noor Ifansyah, M.AP',

@@ -26,11 +26,11 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 │   │   ├── auth/            # LoginCard form component with Zod validation & Sonner feedback
 │   │   ├── home/            # Landing page sections & bento widgets
 │   │   ├── layout/          # Navbar, Footer & dashboard sidebar/ blocks
-│   │   ├── shared/          # Shared UI helpers & cross-feature components (department-badge)
+│   │   ├── shared/          # Shared UI helpers & cross-feature components (department-badge, ui-classes)
 │   │   ├── survey/          # Employee survey form, admin analytics, table & detail dialog
-│   │   ├── users/           # Admin user management table and Create/Edit/Reset/Toggle/Delete dialogs
+│   │   ├── users/           # Admin user management table, UserActionDialogs, user detail sections (user-detail-header, user-detail-info, user-detail-sessions) & Create/Edit/Reset/Toggle/Delete dialogs
 │   │   └── ui/              # shadcn/ui primitives (alert-dialog, button, badge, checkbox, dialog, dropdown-menu, select, sheet, sonner, table, etc.)
-│   ├── constants/           # App & domain constants (apel, dashboard, home, navigation, survey, users)
+│   ├── constants/           # App & domain constants (apel, dashboard, home, navigation, survey, table, users)
 │   ├── db/
 │   │   ├── migrations/      # Generated Drizzle SQL migrations
 │   │   ├── schema/          # PostgreSQL table definitions (schema.ts)
@@ -41,7 +41,7 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 │   ├── middleware/          # React Router server middleware (logger.server, auth.server)
 │   ├── routes/              # Route modules (home, auth/{login,logout}, dashboard/admin/{overview,surveys,users,user-detail}, dashboard/employee/{overview,survey}, admin-apel)
 │   ├── schema/              # Zod validation schemas (apel.ts, auth.ts, employee-seed.ts, survey.ts, user-management.ts)
-│   ├── types/               # Shared TypeScript interfaces & types (apel, home, layout)
+│   ├── types/               # Shared TypeScript interfaces & types (apel, auth, home, layout, survey, users)
 │   ├── app.css              # Tailwind CSS v4 theme tokens & shadcn variables
 │   ├── root.tsx             # Root HTML shell (lang="id") & global middleware
 │   └── routes.ts            # Route manifest configuration

@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 
-import type { SurveyResponseListItem } from '@/lib/surveys.server';
 import { formatUnixTimestamp } from '@/lib/utils';
 
 import { SURVEY_RATING_BADGE_CLASS } from '@/components/survey/survey-display';
@@ -13,6 +12,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+
+import type { SurveyResponseListItem } from '@/types/survey';
 
 import { SURVEY_ASPECT_LABELS, SURVEY_RATING_LABELS } from '@/constants/survey';
 import {
