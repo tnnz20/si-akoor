@@ -162,7 +162,7 @@ export default function AdminUserDetail({ loaderData }: Route.ComponentProps) {
         onOpenDialog={setActiveDialog}
       />
 
-      <UserDetailInfo user={user} departmentLabel={departmentLabel} />
+      <UserDetailInfo key={user.id} user={user} departmentLabel={departmentLabel} />
 
       <UserDetailSessions user={user} />
 

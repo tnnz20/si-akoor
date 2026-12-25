@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import { cn } from '@/lib/utils';
 
+import { INPUT_ERROR_CLASS } from '@/components/shared/ui-classes';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -180,7 +181,7 @@ export function LoginCard({
                   aria-describedby={identifierError ? 'identifier-error' : undefined}
                   className={cn(
                     'bg-neutral-50/50 pl-10 text-xs focus:bg-white sm:text-sm',
-                    identifierError ? 'border-rose-500 focus-visible:ring-rose-500' : ''
+                    identifierError ? INPUT_ERROR_CLASS : ''
                   )}
                 />
               </div>
@@ -223,7 +224,7 @@ export function LoginCard({
                   aria-describedby={passwordError ? 'password-error' : undefined}
                   className={cn(
                     'bg-neutral-50/50 pr-11 pl-10 text-xs focus:bg-white sm:text-sm',
-                    passwordError ? 'border-rose-500 focus-visible:ring-rose-500' : ''
+                    passwordError ? INPUT_ERROR_CLASS : ''
                   )}
                 />
                 <button

@@ -34,7 +34,7 @@ export interface UserListResult {
   totalFiltered: number;
   totalPages: number;
   page: number;
-  limit: number;
+  limit: PageSize;
   summary: UserSummaryCounts;
 }
 

@@ -80,6 +80,7 @@
   ]),
   ```
 - Route files must live inside [`app/routes/`](./app/routes/).
+- Keep route modules thin (orchestration only: `middleware`, `loader`, `action`, `meta`, and composing domain widgets). Decompose large sections, repeated markup/rows, and multi-dialog stacks into `app/components/<domain>/`.
 - Route-level code splitting is **automatic**; do not wrap route modules with manual `React.lazy()`.
 - Always import and type route functions using auto-generated types from `./+types/<route-filename>`:
   ```tsx
@@ -114,8 +115,9 @@
   - Standard shadcn primitives use `React.forwardRef` and are excluded from React 19 ref refactorings.
   - When adapting styling, use the `cn()` utility (`app/lib/utils.ts`) at the component call site or configure custom primitive defaults.
 - **`app/components/<domain>/`**: Domain/page presentation widgets belong in domain folders (e.g., `app/components/home/` contains `hero-section.tsx`, `features-section.tsx`, `simulator-section.tsx`, `comparison-section.tsx`, `divisions-section.tsx`, `faq-section.tsx`, `cta-section.tsx`).
-- **`app/components/shared/`**: Reusable custom components utilized by two or more distinct features/routes.
-- **`app/types/` & `app/constants/`**: Keep data structures and static mock datasets centralized in dedicated domain files (e.g., `app/types/home.ts`, `app/constants/home.ts`, `app/constants/navigation.ts`). Do not mix static content inside route component files. **Exception**: If a constant contains Tailwind CSS classes (e.g., dynamic style tokens, badge classes, or height utilities), keep it co-located in the component to preserve Tailwind compiler class extraction.
+- **`app/components/shared/`**: Reusable custom components utilized by two or more distinct features/routes, plus shared Tailwind class constants (`ui-classes.ts`, `department-badge.ts`) so Tailwind compiler extraction stays reliable while avoiding repeated class strings across routes/components.
+- **`app/types/<domain>.ts`**: Mandatory home for shared cross-module domain DTOs, query interfaces, action response payloads, and outlet contexts (e.g., `app/types/auth.ts`, `app/types/users.ts`, `app/types/survey.ts`, `app/types/layout.ts`). Client modules (`app/components/`, `app/layouts/`) must **never** `import type` from `*.server.ts`. Keep Zod `z.infer` input types in `app/schema/*`, `as const` derived unions in `app/constants/*`, server-only internals in `*.server.ts`, and private component `*Props` co-located.
+- **`app/constants/<domain>.ts`**: Mandatory home for pure data constants (labels, options, static table columns, and cross-domain pagination/filter defaults in [`app/constants/table.ts`](./app/constants/table.ts)). Never cross-import generic constants from another domain's constant file (e.g., survey importing from `constants/users.ts`), and never store Tailwind CSS classes inside `app/constants/`.
 
 ### 4. Global Toast Notifications (Sonner)
 

@@ -9,12 +9,7 @@ import { z } from 'zod';
 
 import type { UserFieldErrors, UserListQuery } from '@/types/users';
 
-import {
-  ALL_FILTER_VALUE,
-  DEFAULT_PAGE_SIZE,
-  PAGE_SIZE_OPTIONS,
-  type PageSize,
-} from '@/constants/table';
+import { ALL_FILTER_VALUE, DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@/constants/table';
 import { UNASSIGNED_DEPARTMENT_VALUE } from '@/constants/users';
 
 const USERNAME_PATTERN = /^[a-z0-9._-]+$/;
@@ -107,10 +102,6 @@ export const toggleUserStatusSchema = z.object({
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type EditUserInput = z.infer<typeof editUserSchema>;
 
-function isPageSize(value: number): value is PageSize {
-  return PAGE_SIZE_OPTIONS.some((option) => option === value);
-}
-
 function parseOptionalDepartment(raw: string | null): Department | null {
   if (!raw || raw === ALL_FILTER_VALUE) return null;
   return departmentEnum.enumValues.find((value) => value === raw) ?? null;
@@ -130,7 +121,7 @@ export function parseUserListQuery(searchParams: URLSearchParams): UserListQuery
   const page = Number.isInteger(rawPage) && rawPage >= 1 ? rawPage : 1;
 
   const rawLimit = Number(searchParams.get('limit'));
-  const limit = Number.isInteger(rawLimit) && isPageSize(rawLimit) ? rawLimit : DEFAULT_PAGE_SIZE;
+  const limit = PAGE_SIZE_OPTIONS.find((value) => value === rawLimit) ?? DEFAULT_PAGE_SIZE;
 
   const q = (searchParams.get('q') ?? '').trim().slice(0, MAX_SEARCH_LENGTH);
   const department = parseOptionalDepartment(searchParams.get('department'));
