@@ -10,7 +10,7 @@ import {
 import { Link, type ShouldRevalidateFunctionArgs, data, useNavigate } from 'react-router';
 
 import { resolveApelAudioMaxBytes } from '@/lib/apel-audio.server';
-import { isWhisperEnabled } from '@/lib/apel-transcription.server';
+import { getActiveTranscriptionMode } from '@/lib/apel-transcription.server';
 import {
   attachApelAudio,
   bulkUpsertApelAttendance,
@@ -62,6 +62,8 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
   const query = parseApelDetailQuery(url.searchParams);
   const session = await getApelSessionDetail(params.id, query, { includeDrafts: isAdmin });
 
+  const transcriptionMode = getActiveTranscriptionMode();
+
   if (!session) {
     return data(
       {
@@ -69,7 +71,7 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
         query,
         isAdmin,
         maxAudioBytes: resolveApelAudioMaxBytes(),
-        whisperEnabled: isWhisperEnabled(),
+        transcriptionMode,
       },
       { status: 404 }
     );
@@ -80,7 +82,7 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     query,
     isAdmin,
     maxAudioBytes: resolveApelAudioMaxBytes(),
-    whisperEnabled: isWhisperEnabled(),
+    transcriptionMode,
   };
 }
 
@@ -307,7 +309,7 @@ export const meta: Route.MetaFunction = ({ loaderData }) => [
 ];
 
 export default function ApelDetailPage({ loaderData }: Route.ComponentProps) {
-  const { session, query, isAdmin, maxAudioBytes, whisperEnabled } = loaderData;
+  const { session, query, isAdmin, maxAudioBytes, transcriptionMode } = loaderData;
   const navigate = useNavigate();
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -357,7 +359,7 @@ export default function ApelDetailPage({ loaderData }: Route.ComponentProps) {
         session={session}
         isAdmin={isAdmin}
         maxAudioBytes={maxAudioBytes}
-        whisperEnabled={whisperEnabled}
+        transcriptionMode={transcriptionMode}
       />
 
       <ApelAttendanceTable

@@ -19,7 +19,7 @@ import crypto from 'node:crypto';
 
 import { getApelPeriodStartMs, parseWitaIsoDateToEpochMs } from '@/lib/apel';
 import { deleteApelAudioFile, saveApelAudioFile } from '@/lib/apel-audio.server';
-import { enqueueApelTranscription, isWhisperEnabled } from '@/lib/apel-transcription.server';
+import { enqueueApelTranscription, isTranscriptionEnabled } from '@/lib/apel-transcription.server';
 import { escapeLikePattern } from '@/lib/utils';
 
 import type {
@@ -558,7 +558,7 @@ export async function attachApelAudio(sessionId: string, file: File): Promise<Ap
     return { ok: false, status: 400, error: saved.error, fieldErrors: { audio: saved.error } };
   }
 
-  const whisperEnabled = isWhisperEnabled();
+  const transcriptionEnabled = isTranscriptionEnabled();
 
   try {
     await db
@@ -569,7 +569,7 @@ export async function attachApelAudio(sessionId: string, file: File): Promise<Ap
         audioMimeType: saved.audioMimeType,
         audioSize: saved.audioSize,
         transcript: null,
-        transcriptStatus: whisperEnabled ? 'processing' : 'idle',
+        transcriptStatus: transcriptionEnabled ? 'processing' : 'idle',
         transcriptError: null,
       })
       .where(eq(apelSessions.id, sessionId));
@@ -580,14 +580,14 @@ export async function attachApelAudio(sessionId: string, file: File): Promise<Ap
 
   await deleteApelAudioFile(existing.audioKey);
 
-  if (whisperEnabled) {
-    enqueueApelTranscription(sessionId, saved.audioKey, saved.audioMimeType);
+  if (transcriptionEnabled) {
+    enqueueApelTranscription(sessionId, saved.audioKey, saved.audioMimeType, saved.audioName);
   }
 
   return {
     ok: true,
     sessionId,
-    message: whisperEnabled
+    message: transcriptionEnabled
       ? 'Rekaman audio diunggah. Transkripsi otomatis sedang berjalan.'
       : 'Rekaman audio berhasil diunggah.',
   };
@@ -635,16 +635,20 @@ export async function retryApelTranscription(sessionId: string): Promise<ApelMut
     return { ok: false, status: 404, error: 'Kegiatan apel tidak ditemukan.' };
   }
 
-  if (!isWhisperEnabled()) {
+  if (!isTranscriptionEnabled()) {
     return {
       ok: false,
       status: 400,
-      error: 'Fitur transkripsi otomatis Whisper sedang dinonaktifkan pada server.',
+      error: 'Fitur transkripsi otomatis sedang dinonaktifkan pada server.',
     };
   }
 
   const [existing] = await db
-    .select({ audioKey: apelSessions.audioKey, audioMimeType: apelSessions.audioMimeType })
+    .select({
+      audioKey: apelSessions.audioKey,
+      audioMimeType: apelSessions.audioMimeType,
+      audioName: apelSessions.audioName,
+    })
     .from(apelSessions)
     .where(eq(apelSessions.id, sessionId))
     .limit(1);
@@ -666,7 +670,7 @@ export async function retryApelTranscription(sessionId: string): Promise<ApelMut
     .where(eq(apelSessions.id, sessionId));
 
   const mimeType = existing.audioMimeType === 'audio/wav' ? 'audio/wav' : 'audio/mpeg';
-  enqueueApelTranscription(sessionId, existing.audioKey, mimeType);
+  enqueueApelTranscription(sessionId, existing.audioKey, mimeType, existing.audioName ?? undefined);
 
   return {
     ok: true,

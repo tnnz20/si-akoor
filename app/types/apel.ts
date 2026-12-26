@@ -11,6 +11,9 @@ import type { PageSize } from '@/constants/table';
 
 export type AttendanceDisplayStatus = ApelAttendanceStatus | 'unset';
 
+export type TranscriptionProvider = 'whisper' | 'gemini' | 'hybrid' | 'disabled';
+export type TranscriptionMode = TranscriptionProvider;
+
 export interface ApelAttendanceCounts {
   present: number;
   excused: number;
