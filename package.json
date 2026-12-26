@@ -15,7 +15,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "tsx --test app/constants/dashboard.test.ts app/lib/apel.test.ts app/lib/apel-audio.server.test.ts app/lib/auth.server.test.ts app/lib/overview.test.ts app/lib/password.server.test.ts app/lib/session.server.test.ts app/lib/surveys.server.test.ts app/lib/users.server.test.ts app/components/survey/survey-form.test.ts app/schema/apel.test.ts app/schema/survey.test.ts app/schema/user-management.test.ts scripts/seed-employees.test.ts",
+    "test": "tsx --test app/constants/dashboard.test.ts app/lib/apel.test.ts app/lib/apel-audio.server.test.ts app/lib/apel-transcription.server.test.ts app/lib/auth.server.test.ts app/lib/overview.test.ts app/lib/password.server.test.ts app/lib/session.server.test.ts app/lib/surveys.server.test.ts app/lib/users.server.test.ts app/components/survey/survey-form.test.ts app/schema/apel.test.ts app/schema/survey.test.ts app/schema/user-management.test.ts scripts/seed-employees.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:push": "drizzle-kit push",

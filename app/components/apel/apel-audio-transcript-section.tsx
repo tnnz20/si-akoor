@@ -43,7 +43,7 @@ import {
 } from '@/components/ui/empty';
 import { Label } from '@/components/ui/label';
 
-import type { ApelActionData, ApelSessionDetail } from '@/types/apel';
+import type { ApelActionData, ApelSessionDetail, TranscriptionMode } from '@/types/apel';
 
 import { TRANSCRIPT_STATUS_LABELS } from '@/constants/apel';
 import { DASHBOARD_LINKS } from '@/constants/navigation';
@@ -64,8 +64,25 @@ interface ApelAudioTranscriptSectionProps {
   session: ApelSessionDetail;
   isAdmin: boolean;
   maxAudioBytes: number;
-  whisperEnabled: boolean;
+  transcriptionMode: TranscriptionMode;
 }
+
+const TRANSCRIPTION_HINT_TEXT: Record<TranscriptionMode, string> = {
+  hybrid:
+    'Transkripsi otomatis Bahasa Indonesia & Bahasa Banjar (Gemini, fallback Whisper lokal) berjalan setelah unggah.',
+  gemini:
+    'Transkripsi otomatis Bahasa Indonesia & Bahasa Banjar (Gemini API) berjalan setelah unggah.',
+  whisper: 'Transkripsi Bahasa Indonesia (Whisper lokal) berjalan otomatis setelah unggah.',
+  disabled: 'Transkripsi otomatis sedang dinonaktifkan; isi transkrip secara manual.',
+};
+
+const TRANSCRIPTION_SUBTITLE_TEXT: Record<TranscriptionMode, string> = {
+  hybrid:
+    'Hasil transkripsi otomatis (Indonesia & Banjar via Gemini, fallback Whisper lokal) atau catatan manual.',
+  gemini: 'Hasil transkripsi otomatis (Indonesia & Banjar via Gemini API) atau catatan manual.',
+  whisper: 'Hasil transkripsi lokal Whisper (Bahasa Indonesia) atau catatan arahan manual.',
+  disabled: 'Catatan arahan apel (transkripsi otomatis sedang dinonaktifkan).',
+};
 
 const TRANSCRIPT_BADGE_CLASS = {
   idle: 'border-transparent bg-neutral-100 text-neutral-700',
@@ -78,8 +95,9 @@ export function ApelAudioTranscriptSection({
   session,
   isAdmin,
   maxAudioBytes,
-  whisperEnabled,
+  transcriptionMode,
 }: ApelAudioTranscriptSectionProps) {
+  const transcriptionEnabled = transcriptionMode !== 'disabled';
   const uploadFetcher = useFetcher<ApelActionData>();
   const deleteAudioFetcher = useFetcher<ApelActionData>();
   const retryFetcher = useFetcher<ApelActionData>();
@@ -364,9 +382,7 @@ export function ApelAudioTranscriptSection({
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-muted-foreground text-xs-tight">
-                {whisperEnabled
-                  ? 'Transkripsi Bahasa Indonesia (Whisper) berjalan otomatis setelah unggah.'
-                  : 'Transkripsi otomatis sedang dinonaktifkan; isi transkrip secara manual.'}
+                {TRANSCRIPTION_HINT_TEXT[transcriptionMode]}
               </span>
               <Button
                 type="submit"
@@ -405,7 +421,7 @@ export function ApelAudioTranscriptSection({
               Transkrip Arahan Apel
             </h2>
             <p className="text-muted-foreground mt-0.5 text-xs">
-              Hasil transkripsi lokal Whisper (Bahasa Indonesia) atau catatan arahan manual.
+              {TRANSCRIPTION_SUBTITLE_TEXT[transcriptionMode]}
             </p>
           </div>
           <Badge className={TRANSCRIPT_BADGE_CLASS[session.transcriptStatus]}>
@@ -468,7 +484,7 @@ export function ApelAudioTranscriptSection({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              {session.hasAudio && whisperEnabled ? (
+              {session.hasAudio && transcriptionEnabled ? (
                 <Button
                   type="button"
                   size="sm"
