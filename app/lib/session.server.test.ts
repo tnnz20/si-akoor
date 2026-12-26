@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { verifyAccessToken } from './auth.server';
 import {
   ACCESS_COOKIE_NAME,
   REFRESH_COOKIE_NAME,
   buildLoginRedirectTarget,
   clearAuthCookies,
+  createAccessTokenCookie,
   createAuthCookies,
   createSingleFlight,
   extractClientMetadata,
@@ -234,4 +236,49 @@ test('buildLoginRedirectTarget strips Single Fetch .data suffixes and _routes pa
     buildLoginRedirectTarget('http://localhost:5173/auth/login.data?redirectTo=%2Fdashboard'),
     '/dashboard'
   );
+});
+
+test('createAccessTokenCookie issues a valid access token cookie carrying updated profile claims', async () => {
+  const headers = await createAccessTokenCookie({
+    id: '11111111-1111-4111-8111-111111111111',
+    sid: '22222222-2222-4222-8222-222222222222',
+    username: 'updated.admin',
+    email: 'updated@tapinkab.go.id',
+    role: 'admin',
+    fullName: 'Administrator Updated',
+    slug: 'administrator-si-akoor',
+    nip: '197004121995031004',
+    employeeType: 'pns',
+    department: 'general_affairs',
+    position: 'Sekretaris DPRD',
+    avatarUrl: null,
+  });
+
+  const setCookies = headers.getSetCookie();
+  assert.equal(setCookies.length, 1);
+  assert.match(setCookies[0], new RegExp(`^${ACCESS_COOKIE_NAME}=`));
+  assert.match(setCookies[0], /HttpOnly/);
+  assert.match(setCookies[0], /Max-Age=/);
+
+  const rawCookie = setCookies[0].split(';', 1)[0];
+  const parsed = parseCookies(
+    new Request('http://localhost:5173/settings/profile', {
+      headers: { Cookie: rawCookie },
+    })
+  );
+  const verified = await verifyAccessToken(parsed[ACCESS_COOKIE_NAME]);
+  assert.deepEqual(verified, {
+    id: '11111111-1111-4111-8111-111111111111',
+    sid: '22222222-2222-4222-8222-222222222222',
+    username: 'updated.admin',
+    email: 'updated@tapinkab.go.id',
+    role: 'admin',
+    fullName: 'Administrator Updated',
+    slug: 'administrator-si-akoor',
+    nip: '197004121995031004',
+    employeeType: 'pns',
+    department: 'general_affairs',
+    position: 'Sekretaris DPRD',
+    avatarUrl: null,
+  });
 });

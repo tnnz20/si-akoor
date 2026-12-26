@@ -92,7 +92,9 @@ export function isSlugUniqueConflict(error: unknown): boolean {
   return getUniqueConstraintName(error) === 'user_profiles_slug_active_idx';
 }
 
-function getUniqueConstraintFieldError(error: unknown): { field: string; message: string } | null {
+export function getUniqueConstraintFieldError(
+  error: unknown
+): { field: string; message: string } | null {
   const constraint = getUniqueConstraintName(error);
   if (constraint === 'users_username_active_idx') {
     return { field: 'username', message: 'Username sudah digunakan oleh pengguna lain.' };

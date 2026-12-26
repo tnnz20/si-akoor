@@ -24,6 +24,7 @@ import { Label } from '@/components/ui/label';
 
 import {
   ArrowRight,
+  CheckCircle2,
   Eye,
   EyeOff,
   HelpCircle,
@@ -35,6 +36,7 @@ import {
 
 export interface LoginCardProps {
   redirectTo: string;
+  notice?: 'password-changed' | null;
   error?: string;
   fieldErrors?: LoginFieldErrors;
   submittedAt?: number;
@@ -49,6 +51,7 @@ type EditedState = {
 
 export function LoginCard({
   redirectTo,
+  notice = null,
   error,
   fieldErrors,
   submittedAt,
@@ -61,6 +64,17 @@ export function LoginCard({
   const [clientErrors, setClientErrors] = useState<LoginFieldErrors>({});
   const [edited, setEdited] = useState<EditedState>({});
   const lastToastedAtRef = useRef<number | undefined>(undefined);
+  const noticeToastedRef = useRef(false);
+
+  useEffect(() => {
+    if (notice !== 'password-changed' || noticeToastedRef.current) {
+      return;
+    }
+    noticeToastedRef.current = true;
+    toast.success('Kata sandi berhasil diperbarui', {
+      description: 'Silakan masuk kembali menggunakan kata sandi baru Anda.',
+    });
+  }, [notice]);
 
   useEffect(() => {
     if (!error || submittedAt === undefined || lastToastedAtRef.current === submittedAt) {
@@ -154,6 +168,17 @@ export function LoginCard({
                 !
               </span>
               <span>{error}</span>
+            </div>
+          ) : notice === 'password-changed' ? (
+            <div
+              role="status"
+              className="mb-5 flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-semibold text-emerald-800"
+            >
+              <CheckCircle2 aria-hidden="true" className="size-4 shrink-0 text-emerald-700" />
+              <span>
+                Kata sandi berhasil diperbarui. Silakan masuk kembali menggunakan kata sandi baru
+                Anda.
+              </span>
             </div>
           ) : null}
 

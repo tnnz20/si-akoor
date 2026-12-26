@@ -9,18 +9,42 @@ import { getDefaultDashboardPath } from '@/constants/navigation';
 
 export const authUserContext = createContext<AuthUserPayload>();
 
-function appendSetCookies(target: Response, source: Headers): Response {
-  const cookies = source.getSetCookie();
-  if (cookies.length === 0) return target;
+function getCookieName(setCookieHeader: string): string | null {
+  const name = setCookieHeader.split('=', 1)[0]?.trim();
+  return name && name.length > 0 ? name : null;
+}
+
+/**
+ * Appends Set-Cookie headers from source onto target without overwriting any
+ * cookie name already explicitly set by the route response (e.g. clearAuthCookies
+ * or createAccessTokenCookie).
+ */
+export function appendSetCookies(target: Response, source: Headers): Response {
+  const sourceCookies = source.getSetCookie();
+  if (sourceCookies.length === 0) return target;
+
+  const existingNames = new Set<string>();
+  for (const cookie of target.headers.getSetCookie()) {
+    const name = getCookieName(cookie);
+    if (name) {
+      existingNames.add(name);
+    }
+  }
+
+  const cookiesToAppend = sourceCookies.filter((cookie) => {
+    const name = getCookieName(cookie);
+    return !name || !existingNames.has(name);
+  });
+  if (cookiesToAppend.length === 0) return target;
 
   try {
-    for (const cookie of cookies) {
+    for (const cookie of cookiesToAppend) {
       target.headers.append('Set-Cookie', cookie);
     }
     return target;
   } catch {
     const headers = new Headers(target.headers);
-    for (const cookie of cookies) {
+    for (const cookie of cookiesToAppend) {
       headers.append('Set-Cookie', cookie);
     }
     return new Response(target.body, {
