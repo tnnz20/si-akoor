@@ -224,6 +224,22 @@ export function createAuthCookies(
 }
 
 /**
+ * Re-issues only the access token cookie carrying updated user profile claims
+ * while preserving the existing DB-backed refresh session cookie.
+ */
+export async function createAccessTokenCookie(user: AuthUserPayload): Promise<Headers> {
+  const accessToken = await signAccessToken(user);
+  const headers = new Headers();
+  headers.append(
+    'Set-Cookie',
+    serializeCookie(ACCESS_COOKIE_NAME, accessToken, {
+      maxAge: getAccessTokenTtlSeconds(),
+    })
+  );
+  return headers;
+}
+
+/**
  * Creates Set-Cookie headers that immediately invalidate auth cookies.
  */
 export function clearAuthCookies(): Headers {

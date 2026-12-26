@@ -22,6 +22,7 @@
 │   │   ├── home/          # Landing page sections & presentation widgets (hero, features, simulator, etc.)
 │   │   ├── layout/        # Structural layout blocks (navbar, footer, sidebar/)
 │   │   ├── overview/      # Admin overview widgets (overview-kpis, overview-trend-chart, draft-apel-card, overview-attendance-table)
+│   │   ├── settings/      # Account settings sidebar, role-aware profile form, and password form
 │   │   ├── shared/        # Shared cross-feature UI helpers (attendance-badge.ts, department-badge.ts, ui-classes.ts)
 │   │   ├── survey/        # Employee survey form, admin analytics, table, and detail dialog
 │   │   ├── users/         # Admin user management table, UserActionDialogs, user detail sections (user-detail-header, user-detail-info, user-detail-sessions), and Create/Edit/Reset/Toggle/Delete dialogs
@@ -32,12 +33,12 @@
 │   │   ├── schema/        # Drizzle table schema definitions (*.ts)
 │   │   └── index.server.ts# Drizzle client singleton with discrete credentials
 │   ├── hooks/             # Custom React client hooks (use-count-up.ts, use-reveal.ts)
-│   ├── layouts/           # Route shell layouts with <Outlet /> (home-layout.tsx, auth-layout.tsx, dashboard-layout.tsx)
-│   ├── lib/               # Utility helpers (apel.ts, apel.server.ts, apel-audio.server.ts, apel-transcription.server.ts, auth.server.ts, cn(), escapeLikePattern(), formatUnixTimestamp(), getInitials(), stripIndonesianNameAffixes(), clipboard.ts, overview.ts, overview.server.ts, password.server.ts, session.server.ts, surveys.server.ts, users.server.ts, logger.server.ts)
+│   ├── layouts/           # Route shell layouts with <Outlet /> (home-layout.tsx, auth-layout.tsx, settings-layout.tsx, dashboard-layout.tsx)
+│   ├── lib/               # Utility helpers (apel.ts, apel.server.ts, apel-audio.server.ts, apel-transcription.server.ts, auth.server.ts, cn(), escapeLikePattern(), formatUnixTimestamp(), getInitials(), stripIndonesianNameAffixes(), clipboard.ts, overview.ts, overview.server.ts, password.server.ts, session.server.ts, settings.server.ts, surveys.server.ts, users.server.ts, logger.server.ts)
 │   ├── middleware/        # React Router 8 server middlewares (logger.server.ts, auth.server.ts)
-│   ├── routes/            # Route modules (home.tsx, auth/{login,logout}.tsx, dashboard/{apel,apel-detail,apel-audio}.tsx, dashboard/admin/{overview,surveys,users,user-detail}.tsx, dashboard/employee/{overview,survey}.tsx)
-│   ├── schema/            # Zod validation schemas (apel.ts, auth.ts, employee-seed.ts, survey.ts, user-management.ts)
-│   ├── types/             # Shared TypeScript interfaces & types (apel.ts, auth.ts, home.ts, layout.ts, overview.ts, survey.ts, users.ts)
+│   ├── routes/            # Route modules (home.tsx, auth/{login,logout}.tsx, settings/{index,profile,password}.tsx, dashboard/{apel,apel-detail,apel-audio}.tsx, dashboard/admin/{overview,surveys,users,user-detail}.tsx, dashboard/employee/{overview,survey}.tsx)
+│   ├── schema/            # Zod validation schemas (apel.ts, auth.ts, employee-seed.ts, settings.ts, survey.ts, user-management.ts)
+│   ├── types/             # Shared TypeScript interfaces & types (apel.ts, auth.ts, home.ts, layout.ts, overview.ts, settings.ts, survey.ts, users.ts)
 │   ├── app.css            # Tailwind CSS v4 imports, theme tokens & shadcn variables
 │   ├── root.tsx           # Root document layout, HTML shell, and global middleware
 │   └── routes.ts          # Route manifest & URL configuration

@@ -7,6 +7,11 @@ export default [
     route('auth/logout', 'routes/auth/logout.tsx'),
   ]),
   route('dashboard/apel/:id/audio', 'routes/dashboard/apel-audio.tsx'),
+  layout('layouts/settings-layout.tsx', [
+    route('settings', 'routes/settings/index.tsx'),
+    route('settings/profile', 'routes/settings/profile.tsx'),
+    route('settings/password', 'routes/settings/password.tsx'),
+  ]),
   layout('layouts/dashboard-layout.tsx', [
     route('dashboard', 'routes/dashboard/admin/overview.tsx'),
     route('dashboard/overview', 'routes/dashboard/employee/overview.tsx'),

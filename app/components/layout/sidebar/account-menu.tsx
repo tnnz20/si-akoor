@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { Form } from 'react-router';
+import { Form, Link } from 'react-router';
 import { toast } from 'sonner';
 
 import { copyToClipboard } from '@/lib/clipboard';
@@ -36,6 +36,7 @@ import {
 import type { AuthUserPayload } from '@/types/auth';
 
 import { CONTACT_INFO } from '@/constants/home';
+import { SETTINGS_LINKS } from '@/constants/navigation';
 import {
   DEPARTMENT_LABELS,
   EMPLOYEE_TYPE_LABELS,
@@ -52,6 +53,7 @@ import {
   IdCard,
   LogOut,
   Mail,
+  Settings,
   ShieldCheck,
   User,
 } from 'lucide-react';
@@ -121,20 +123,33 @@ export function AccountMenu({
             {roleLabel}
           </Badge>
         </div>
-        <div className="grid grid-cols-2 gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              onAction?.();
-              onOpenProfile();
-            }}
-            className="border-rule bg-paper-card h-9 rounded-xl text-xs font-semibold whitespace-nowrap text-neutral-900 hover:bg-neutral-100"
-          >
-            <User aria-hidden="true" className="size-3.5" />
-            Profil Saya
-          </Button>
+        <div className="space-y-2">
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                onAction?.();
+                onOpenProfile();
+              }}
+              className="border-rule bg-paper-card h-9 rounded-xl text-xs font-semibold whitespace-nowrap text-neutral-900 hover:bg-neutral-100"
+            >
+              <User aria-hidden="true" className="size-3.5" />
+              Profil Saya
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="border-rule bg-paper-card h-9 rounded-xl text-xs font-semibold whitespace-nowrap text-neutral-900 hover:bg-neutral-100"
+            >
+              <Link to={SETTINGS_LINKS.profile.href} onClick={() => onAction?.()}>
+                <Settings aria-hidden="true" className="size-3.5" />
+                Pengaturan
+              </Link>
+            </Button>
+          </div>
           <Button
             type="button"
             variant="outline"
@@ -143,10 +158,10 @@ export function AccountMenu({
               onAction?.();
               onRequestLogout();
             }}
-            className="h-9 rounded-xl border-rose-200 bg-rose-50/70 text-xs font-semibold whitespace-nowrap text-rose-700 hover:bg-rose-100 hover:text-rose-800"
+            className="h-9 w-full rounded-xl border-rose-200 bg-rose-50/70 text-xs font-semibold whitespace-nowrap text-rose-700 hover:bg-rose-100 hover:text-rose-800"
           >
             <LogOut aria-hidden="true" className="size-3.5" />
-            Keluar
+            Keluar dari Akun
           </Button>
         </div>
       </div>
@@ -183,7 +198,7 @@ export function AccountMenu({
             </p>
           </div>
 
-          <div className="p-1.5">
+          <div className="space-y-0.5 p-1.5">
             <DropdownMenuItem
               onSelect={() => {
                 setMenuOpen(false);
@@ -200,6 +215,28 @@ export function AccountMenu({
                   Identitas & info instansi
                 </span>
               </span>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              asChild
+              className="rounded-xl px-3 py-2 text-neutral-800 focus:bg-neutral-100"
+            >
+              <Link
+                to={SETTINGS_LINKS.profile.href}
+                onClick={() => {
+                  setMenuOpen(false);
+                  onAction?.();
+                }}
+              >
+                <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-neutral-100 text-neutral-700">
+                  <Settings aria-hidden="true" className="size-3.5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-semibold text-neutral-900">Pengaturan Akun</span>
+                  <span className="text-xs-tight text-ink-muted block font-normal">
+                    Edit profil & kata sandi
+                  </span>
+                </span>
+              </Link>
             </DropdownMenuItem>
           </div>
 
@@ -386,14 +423,26 @@ export function ProfileDialog({
             <LogOut aria-hidden="true" className="size-3.5" />
             Keluar dari Akun
           </button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            className="border-rule bg-paper-card rounded-xl whitespace-nowrap"
-          >
-            Tutup
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              asChild
+              variant="outline"
+              className="border-rule bg-paper-card rounded-xl whitespace-nowrap"
+            >
+              <Link to={SETTINGS_LINKS.profile.href} onClick={() => onOpenChange(false)}>
+                <Settings aria-hidden="true" className="size-3.5" />
+                Pengaturan Akun
+              </Link>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              className="border-rule bg-paper-card rounded-xl whitespace-nowrap"
+            >
+              Tutup
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

@@ -29,6 +29,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const rawRedirectTo = url.searchParams.get('redirectTo');
   const redirectTo = rawRedirectTo ? sanitizeRedirectTo(rawRedirectTo, '') : '';
+  const notice: 'password-changed' | null =
+    url.searchParams.get('notice') === 'password-changed' ? 'password-changed' : null;
   const authResult = await getAuthUser(request);
 
   if (authResult) {
@@ -36,7 +38,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     throw redirect(target, authResult.headers ? { headers: authResult.headers } : undefined);
   }
 
-  return { redirectTo };
+  return { redirectTo, notice };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -86,6 +88,7 @@ export default function LoginRoute({ loaderData, actionData }: Route.ComponentPr
   return (
     <LoginCard
       redirectTo={loaderData.redirectTo}
+      notice={loaderData.notice}
       error={actionData?.error}
       fieldErrors={actionData?.fieldErrors}
       submittedAt={actionData?.submittedAt}
