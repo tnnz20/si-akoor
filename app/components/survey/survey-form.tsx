@@ -8,6 +8,13 @@ import { formatUnixTimestamp } from '@/lib/utils';
 import { SURVEY_SENTIMENT_TONE } from '@/components/survey/survey-display';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 
 import type { SubmittedSurveySummary, SurveyFieldErrors } from '@/types/survey';
 
@@ -165,9 +172,17 @@ function SurveyHistoryCard({ responses }: { responses: SubmittedSurveySummary[] 
       </div>
 
       {responses.length === 0 ? (
-        <p className="border-rule bg-paper text-muted-foreground rounded-2xl border px-3.5 py-5 text-center">
-          Belum ada survei yang Anda kirimkan.
-        </p>
+        <Empty className="border-rule bg-paper rounded-2xl border border-dashed py-6 md:py-7">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <History aria-hidden="true" />
+            </EmptyMedia>
+            <EmptyTitle className="text-sm font-bold">Belum Ada Riwayat Survei</EmptyTitle>
+            <EmptyDescription className="text-xs">
+              Belum ada survei yang Anda kirimkan.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
         <ul className="space-y-2.5">
           {responses.map((item) => (

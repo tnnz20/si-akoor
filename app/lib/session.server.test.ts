@@ -210,7 +210,7 @@ test('createAuthCookies and clearAuthCookies respect env TTL overrides', () => {
 
 test('sanitizeRedirectTo blocks open redirects and auth loops while keeping internal paths', () => {
   assert.equal(sanitizeRedirectTo('/dashboard/survey?tab=1'), '/dashboard/survey?tab=1');
-  assert.equal(sanitizeRedirectTo('/dashboard/admin/apel'), '/dashboard/admin/apel');
+  assert.equal(sanitizeRedirectTo('/dashboard/apel'), '/dashboard/apel');
   assert.equal(sanitizeRedirectTo('//evil.com'), '/dashboard');
   assert.equal(sanitizeRedirectTo('/\\evil.com'), '/dashboard');
   assert.equal(sanitizeRedirectTo('https://evil.com/phish'), '/dashboard');
@@ -226,8 +226,8 @@ test('sanitizeRedirectTo blocks open redirects and auth loops while keeping inte
 test('buildLoginRedirectTarget strips Single Fetch .data suffixes and _routes params', () => {
   assert.equal(buildLoginRedirectTarget('http://localhost:5173/dashboard.data'), '/dashboard');
   assert.equal(
-    buildLoginRedirectTarget('http://localhost:5173/dashboard/admin/apel.data?foo=1&_routes=root'),
-    '/dashboard/admin/apel?foo=1'
+    buildLoginRedirectTarget('http://localhost:5173/dashboard/apel.data?foo=1&_routes=root'),
+    '/dashboard/apel?foo=1'
   );
   assert.equal(buildLoginRedirectTarget('http://localhost:5173/_root.data'), '/');
   assert.equal(

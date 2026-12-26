@@ -1,12 +1,13 @@
+import { useId } from 'react';
+
 import type { UserRole } from '@/db/schema/schema';
 import { NavLink } from 'react-router';
 
-import { Badge } from '@/components/ui/badge';
+import type { OverviewDepartmentOption, OverviewUnitFilter } from '@/types/overview';
 
-import { DASHBOARD_UNITS, type DashboardUnit } from '@/constants/dashboard';
 import { DASHBOARD_LINKS } from '@/constants/navigation';
 
-import { LayoutGrid, MapPin, MessageSquareText, Radio, Users } from 'lucide-react';
+import { CalendarCheck2, LayoutGrid, MessageSquareText, Radio, Users } from 'lucide-react';
 
 export const SIDEBAR_MONOGRAM_CLASS =
   'grid size-9 shrink-0 place-items-center rounded-xl bg-neutral-900 text-xs font-extrabold text-white';
@@ -14,19 +15,20 @@ export const SIDEBAR_MONOGRAM_CLASS =
 const navItemClass =
   'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring';
 
-const { overview, employeeOverview, survey, adminSurveys, apel, users } = DASHBOARD_LINKS;
+const { overview, employeeOverview, survey, adminSurveys, apel, employeeApel, users } =
+  DASHBOARD_LINKS;
 
 const DASHBOARD_NAV_ITEMS: {
   href: string;
   label: string;
-  icon: typeof MapPin;
-  badge?: string;
+  icon: typeof LayoutGrid;
   roles?: readonly UserRole[];
   end?: boolean;
 }[] = [
   { ...overview, icon: LayoutGrid, roles: ['admin'], end: true },
   { ...employeeOverview, icon: LayoutGrid, roles: ['employee'], end: true },
-  { ...apel, icon: MapPin, badge: '25m', roles: ['admin'], end: true },
+  { ...apel, icon: CalendarCheck2, roles: ['admin'], end: false },
+  { ...employeeApel, icon: CalendarCheck2, roles: ['employee'], end: false },
   { ...users, icon: Users, roles: ['admin'], end: false },
   { ...adminSurveys, icon: MessageSquareText, roles: ['admin'], end: true },
   { ...survey, icon: Radio, roles: ['employee'], end: true },
@@ -53,18 +55,21 @@ export function SidebarBrandContent() {
 interface SidebarNavContentProps {
   role: UserRole;
   showUnitFilter: boolean;
-  unit: DashboardUnit;
-  onUnitChange: (unit: DashboardUnit) => void;
+  departmentOptions: readonly OverviewDepartmentOption[];
+  unit: OverviewUnitFilter;
+  onUnitChange: (unit: OverviewUnitFilter) => void;
   onNavigate?: () => void;
 }
 
 export function SidebarNavContent({
   role,
   showUnitFilter,
+  departmentOptions,
   unit,
   onUnitChange,
   onNavigate,
 }: SidebarNavContentProps) {
+  const unitFilterHeadingId = useId();
   const visibleItems = DASHBOARD_NAV_ITEMS.filter(
     (item) => !item.roles || item.roles.includes(role)
   );
@@ -75,33 +80,28 @@ export function SidebarNavContent({
         <p className="text-2xs text-ink-muted mb-2 px-3 font-bold tracking-wider uppercase">
           Menu Utama
         </p>
-        {visibleItems.map(({ href, label, icon: Icon, badge, end }) => (
+        {visibleItems.map(({ href, label, icon: Icon, end }) => (
           <NavLink
             end={end}
-            key={href}
+            key={`${href}-${label}`}
             to={href}
             onClick={onNavigate}
             className={`${navItemClass} aria-[current=page]:bg-accent-amber/20 py-2.5 hover:bg-neutral-100 aria-[current=page]:text-neutral-900`}
           >
             <Icon aria-hidden="true" className="size-4 shrink-0" />
             {label}
-            {badge ? (
-              <Badge className="bg-accent-amber/25 ml-auto border-transparent text-neutral-900">
-                {badge}
-              </Badge>
-            ) : null}
           </NavLink>
         ))}
       </nav>
       {showUnitFilter ? (
-        <div role="group" aria-labelledby="dashboard-unit-filter" className="space-y-1">
+        <div role="group" aria-labelledby={unitFilterHeadingId} className="space-y-1">
           <p
-            id="dashboard-unit-filter"
+            id={unitFilterHeadingId}
             className="text-2xs text-ink-muted mb-2 px-3 font-bold tracking-wider uppercase"
           >
             Filter Unit Kerja
           </p>
-          {DASHBOARD_UNITS.map(({ key, label, total }) => (
+          {departmentOptions.map(({ key, label, total }) => (
             <button
               key={key}
               type="button"

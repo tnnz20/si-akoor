@@ -48,6 +48,28 @@ export const departmentEnum = pgEnum('department', [
   'budget_oversight', // Bagian Fasilitasi Penganggaran dan Pengawasan
 ]);
 
+// Apel session publication status (Status publikasi sesi apel — hanya admin yang dapat mengubah)
+export const apelSessionStatusEnum = pgEnum('apel_session_status', [
+  'draft', // Draf (hanya terlihat oleh admin)
+  'published', // Dipublikasikan (terlihat oleh admin & pegawai)
+]);
+
+// Apel attendance status (Status kehadiran pegawai pada apel; baris kosong = null = Belum diisi)
+export const apelAttendanceStatusEnum = pgEnum('apel_attendance_status', [
+  'present', // Hadir
+  'excused', // Izin
+  'sick', // Sakit
+  'duty', // TL (Tugas Luar)
+]);
+
+// Apel audio transcript processing status (Status transkripsi audio Whisper)
+export const apelTranscriptStatusEnum = pgEnum('apel_transcript_status', [
+  'idle', // Belum ditranskrip
+  'processing', // Memproses transkrip
+  'done', // Transkrip siap
+  'failed', // Transkrip gagal
+]);
+
 // ---------------------------------------------------------------------------
 // 2. Users Table (Auth, Identity & RBAC)
 // ---------------------------------------------------------------------------
@@ -178,7 +200,64 @@ export const surveyResponses = pgTable(
 );
 
 // ---------------------------------------------------------------------------
-// 6. Relations
+// 6. Apel Sessions & Sparse Attendances Tables
+// ---------------------------------------------------------------------------
+export const apelSessions = pgTable(
+  'apel_sessions',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    title: text('title').notNull(),
+    apelDate: bigint('apel_date', { mode: 'number' }).notNull(),
+    status: apelSessionStatusEnum('status').default('draft').notNull(),
+    audioKey: text('audio_key'),
+    audioName: text('audio_name'),
+    audioMimeType: text('audio_mime_type'),
+    audioSize: bigint('audio_size', { mode: 'number' }),
+    transcript: text('transcript'),
+    transcriptStatus: apelTranscriptStatusEnum('transcript_status').default('idle').notNull(),
+    transcriptError: text('transcript_error'),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: bigint('created_at', { mode: 'number' }).default(unixNowMsSql).notNull(),
+    updatedAt: bigint('updated_at', { mode: 'number' })
+      .default(unixNowMsSql)
+      .$onUpdate(unixNowMs)
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex('apel_sessions_apel_date_idx').on(table.apelDate),
+    index('apel_sessions_status_date_idx').on(table.status, table.apelDate),
+    index('apel_sessions_created_at_idx').on(table.createdAt),
+  ]
+);
+
+export const apelAttendances = pgTable(
+  'apel_attendances',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    apelSessionId: uuid('apel_session_id')
+      .notNull()
+      .references(() => apelSessions.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    status: apelAttendanceStatusEnum('status').notNull(),
+    reason: text('reason'),
+    updatedBy: uuid('updated_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: bigint('created_at', { mode: 'number' }).default(unixNowMsSql).notNull(),
+    updatedAt: bigint('updated_at', { mode: 'number' })
+      .default(unixNowMsSql)
+      .$onUpdate(unixNowMs)
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex('apel_attendances_session_user_idx').on(table.apelSessionId, table.userId),
+    index('apel_attendances_user_id_idx').on(table.userId),
+    index('apel_attendances_status_idx').on(table.status),
+  ]
+);
+
+// ---------------------------------------------------------------------------
+// 7. Relations
 // ---------------------------------------------------------------------------
 export const usersRelations = relations(users, ({ one, many }) => ({
   profile: one(userProfiles, {
@@ -187,6 +266,9 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   }),
   sessions: many(sessions),
   surveyResponses: many(surveyResponses),
+  createdApelSessions: many(apelSessions, { relationName: 'apel_session_creator' }),
+  apelAttendances: many(apelAttendances, { relationName: 'apel_attendance_employee' }),
+  updatedApelAttendances: many(apelAttendances, { relationName: 'apel_attendance_updater' }),
 }));
 
 export const userProfilesRelations = relations(userProfiles, ({ one }) => ({
@@ -210,13 +292,42 @@ export const surveyResponsesRelations = relations(surveyResponses, ({ one }) => 
   }),
 }));
 
+export const apelSessionsRelations = relations(apelSessions, ({ one, many }) => ({
+  creator: one(users, {
+    fields: [apelSessions.createdBy],
+    references: [users.id],
+    relationName: 'apel_session_creator',
+  }),
+  attendances: many(apelAttendances),
+}));
+
+export const apelAttendancesRelations = relations(apelAttendances, ({ one }) => ({
+  session: one(apelSessions, {
+    fields: [apelAttendances.apelSessionId],
+    references: [apelSessions.id],
+  }),
+  employee: one(users, {
+    fields: [apelAttendances.userId],
+    references: [users.id],
+    relationName: 'apel_attendance_employee',
+  }),
+  updater: one(users, {
+    fields: [apelAttendances.updatedBy],
+    references: [users.id],
+    relationName: 'apel_attendance_updater',
+  }),
+}));
+
 // ---------------------------------------------------------------------------
-// 7. Inferred TypeScript Types
+// 8. Inferred TypeScript Types
 // ---------------------------------------------------------------------------
 export type UserRole = (typeof userRoleEnum.enumValues)[number];
 export type Gender = (typeof genderEnum.enumValues)[number];
 export type EmployeeType = (typeof employeeTypeEnum.enumValues)[number];
 export type Department = (typeof departmentEnum.enumValues)[number];
+export type ApelSessionStatus = (typeof apelSessionStatusEnum.enumValues)[number];
+export type ApelAttendanceStatus = (typeof apelAttendanceStatusEnum.enumValues)[number];
+export type ApelTranscriptStatus = (typeof apelTranscriptStatusEnum.enumValues)[number];
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
@@ -229,3 +340,9 @@ export type NewSession = typeof sessions.$inferInsert;
 
 export type SurveyResponse = typeof surveyResponses.$inferSelect;
 export type NewSurveyResponse = typeof surveyResponses.$inferInsert;
+
+export type ApelSession = typeof apelSessions.$inferSelect;
+export type NewApelSession = typeof apelSessions.$inferInsert;
+
+export type ApelAttendance = typeof apelAttendances.$inferSelect;
+export type NewApelAttendance = typeof apelAttendances.$inferInsert;

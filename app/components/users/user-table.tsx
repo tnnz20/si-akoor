@@ -16,6 +16,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -54,6 +62,7 @@ import {
   Trash2,
   UserCheck,
   UserX,
+  Users,
   X,
 } from 'lucide-react';
 
@@ -251,10 +260,36 @@ export function UserTable({
           <TableBody>
             {items.length === 0 ? (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={6} className="text-muted-foreground py-12 text-center text-sm">
-                  {hasActiveFilters
-                    ? 'Tidak ada pengguna yang cocok dengan pencarian atau filter saat ini.'
-                    : 'Belum ada data pengguna. Klik "Tambah Pengguna" untuk menambahkan akun baru.'}
+                <TableCell colSpan={6} className="p-0">
+                  <Empty className="border-0 py-8 whitespace-normal md:py-10">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <Users aria-hidden="true" />
+                      </EmptyMedia>
+                      <EmptyTitle className="text-sm font-bold">
+                        {hasActiveFilters ? 'Pengguna Tidak Ditemukan' : 'Belum Ada Data Pengguna'}
+                      </EmptyTitle>
+                      <EmptyDescription className="text-xs">
+                        {hasActiveFilters
+                          ? 'Tidak ada pengguna yang cocok dengan pencarian atau filter saat ini.'
+                          : 'Belum ada data pengguna. Klik "Tambah Pengguna" untuk menambahkan akun baru.'}
+                      </EmptyDescription>
+                    </EmptyHeader>
+                    {hasActiveFilters ? (
+                      <EmptyContent>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleResetFilters}
+                          className="border-rule bg-paper rounded-xl text-xs font-semibold hover:bg-neutral-100"
+                        >
+                          <RotateCcw aria-hidden="true" className="size-3.5" />
+                          Reset Filter
+                        </Button>
+                      </EmptyContent>
+                    ) : null}
+                  </Empty>
                 </TableCell>
               </TableRow>
             ) : (

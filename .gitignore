@@ -6,4 +6,5 @@
 /.react-router/
 /build/
 /dist/
+/storage/
 *.log

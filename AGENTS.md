@@ -4,7 +4,7 @@
 
 - **Project:** `si-akoor` (Sistem Informasi Apel dan Koordinasi).
 - **Architecture:** Full-stack React Router v8.5 in Framework Mode with Express 5 (`server.mjs`), powered by Vite v8, React 19, and Tailwind CSS v4.
-- **Runtime:** Node.js `>=26.15.0` (Alpine container runtime: `node:26.15.0-alpine`).
+- **Runtime:** Node.js `>=26.15.0` (Debian Slim container runtime: `node:26.15.1-slim` for `onnxruntime-node` `glibc` support).
 - **Database:** PostgreSQL 16 (Alpine) via discrete credentials and Drizzle ORM (`postgres` driver).
 - **Design System:** Locked visual tokens and component archetypes in [`DESIGN.md`](./DESIGN.md).
 
@@ -17,14 +17,15 @@
 ├── .github/workflows/     # CI/CD release deployment workflow (deploy.yml)
 ├── app/
 │   ├── components/
-│   │   ├── apel/          # Apel wizard, detail dialog, and attendance summary badges
+│   │   ├── apel/          # Apel list/detail views, audio & hybrid Gemini/Whisper transcript panel, sparse attendance table, and Create/Edit/Delete dialogs
 │   │   ├── auth/          # LoginCard form component with Zod validation & Sonner feedback
 │   │   ├── home/          # Landing page sections & presentation widgets (hero, features, simulator, etc.)
 │   │   ├── layout/        # Structural layout blocks (navbar, footer, sidebar/)
-│   │   ├── shared/        # Shared cross-feature UI helpers (department-badge.ts, ui-classes.ts)
+│   │   ├── overview/      # Admin overview widgets (overview-kpis, overview-trend-chart, draft-apel-card, overview-attendance-table)
+│   │   ├── shared/        # Shared cross-feature UI helpers (attendance-badge.ts, department-badge.ts, ui-classes.ts)
 │   │   ├── survey/        # Employee survey form, admin analytics, table, and detail dialog
 │   │   ├── users/         # Admin user management table, UserActionDialogs, user detail sections (user-detail-header, user-detail-info, user-detail-sessions), and Create/Edit/Reset/Toggle/Delete dialogs
-│   │   └── ui/            # shadcn/ui primitives (alert-dialog, button, badge, checkbox, dialog, dropdown-menu, select, sheet, sonner, table, etc.)
+│   │   └── ui/            # shadcn/ui primitives (alert-dialog, button, badge, calendar, checkbox, date-picker, dialog, dropdown-menu, empty, popover, select, sheet, sonner, table, etc.)
 │   ├── constants/         # Static constants & datasets (apel.ts, dashboard.ts, home.ts, navigation.ts, survey.ts, table.ts, users.ts)
 │   ├── db/
 │   │   ├── migrations/    # Generated Drizzle SQL migrations and metadata snapshots
@@ -32,11 +33,11 @@
 │   │   └── index.server.ts# Drizzle client singleton with discrete credentials
 │   ├── hooks/             # Custom React client hooks (use-count-up.ts, use-reveal.ts)
 │   ├── layouts/           # Route shell layouts with <Outlet /> (home-layout.tsx, auth-layout.tsx, dashboard-layout.tsx)
-│   ├── lib/               # Utility helpers (apel.ts, auth.server.ts, cn(), escapeLikePattern(), formatUnixTimestamp(), getInitials(), stripIndonesianNameAffixes(), clipboard.ts, password.server.ts, session.server.ts, surveys.server.ts, users.server.ts, logger.server.ts)
+│   ├── lib/               # Utility helpers (apel.ts, apel.server.ts, apel-audio.server.ts, apel-transcription.server.ts, auth.server.ts, cn(), escapeLikePattern(), formatUnixTimestamp(), getInitials(), stripIndonesianNameAffixes(), clipboard.ts, overview.ts, overview.server.ts, password.server.ts, session.server.ts, surveys.server.ts, users.server.ts, logger.server.ts)
 │   ├── middleware/        # React Router 8 server middlewares (logger.server.ts, auth.server.ts)
-│   ├── routes/            # Route modules (home.tsx, auth/{login,logout}.tsx, dashboard/admin/{overview,surveys,users,user-detail}.tsx, dashboard/employee/{overview,survey}.tsx, admin-apel.tsx)
+│   ├── routes/            # Route modules (home.tsx, auth/{login,logout}.tsx, dashboard/{apel,apel-detail,apel-audio}.tsx, dashboard/admin/{overview,surveys,users,user-detail}.tsx, dashboard/employee/{overview,survey}.tsx)
 │   ├── schema/            # Zod validation schemas (apel.ts, auth.ts, employee-seed.ts, survey.ts, user-management.ts)
-│   ├── types/             # Shared TypeScript interfaces & types (apel.ts, auth.ts, home.ts, layout.ts, survey.ts, users.ts)
+│   ├── types/             # Shared TypeScript interfaces & types (apel.ts, auth.ts, home.ts, layout.ts, overview.ts, survey.ts, users.ts)
 │   ├── app.css            # Tailwind CSS v4 imports, theme tokens & shadcn variables
 │   ├── root.tsx           # Root document layout, HTML shell, and global middleware
 │   └── routes.ts          # Route manifest & URL configuration
@@ -48,6 +49,7 @@
 │   ├── db.ts                  # Shared PostgreSQL / SSH tunnel connection helper
 │   ├── migrate.ts             # Programmatic migration runner (supports local & SSH tunnel)
 │   ├── seed-admin.ts          # Idempotent admin account seeder
+│   ├── seed-apel.ts           # Idempotent local sample apel session seeder
 │   ├── seed-employees.test.ts # Unit tests for CSV parsing & file selector
 │   ├── seed-employees.ts      # CSV-backed employee seeder with --file opt-in
 │   ├── seed-surveys.ts        # Idempotent local sample survey seeder
@@ -109,9 +111,11 @@
 
 ### 3. Components Organization & shadcn/ui
 
-- **`app/components/ui/`**: Reserved exclusively for official shadcn/ui primitives (`AlertDialog`, `Button`, `Sonner`, `Dialog`, `DropdownMenu`, `Select`, `Sheet`, `Table`, `Input`, `Avatar`, `Badge`, `Card`, `Checkbox`, `Label`, `Accordion`, `Tooltip`).
+- **`app/components/ui/`**: Reserved exclusively for official shadcn/ui primitives (`AlertDialog`, `Button`, `Sonner`, `Calendar`, `DatePicker`, `Dialog`, `DropdownMenu`, `Empty`, `Popover`, `Select`, `Sheet`, `Table`, `Input`, `Avatar`, `Badge`, `Card`, `Checkbox`, `Label`, `Accordion`, `Tooltip`).
   - **Official Component Documentation & Source Reference:** [shadcn/ui Components](https://ui.shadcn.com/docs/components).
   - **Strict rule against custom primitives:** Never invent or build custom primitive components by yourself (e.g. manual dropdowns, floating menus, custom backdrops, or bespoke select boxes). Always refer to and install official shadcn/ui component specifications backed by `@radix-ui` primitives.
+  - **Standard Date Picker (`date-picker.luca-felix.com`):** Never use native HTML `<input type="date">` or custom date-picker widgets. Always use `<DatePicker />` ([`app/components/ui/date-picker.tsx`](./app/components/ui/date-picker.tsx)) built on the [`date-picker.luca-felix.com`](https://date-picker.luca-felix.com/) `Calendar` ([`app/components/ui/calendar.tsx`](./app/components/ui/calendar.tsx), `react-day-picker` v9 with year-view switcher) and shadcn `Popover` ([`app/components/ui/popover.tsx`](./app/components/ui/popover.tsx)) for all date selection inputs.
+  - **Standard Empty State (`Empty`):** Use shadcn `<Empty />` (`Empty`, `EmptyHeader`, `EmptyMedia`, `EmptyTitle`, `EmptyDescription`, `EmptyContent` in [`app/components/ui/empty.tsx`](./app/components/ui/empty.tsx)) for empty states across cards, session lists, and data tables instead of ad-hoc `<p>` or plain-text `<TableCell>` placeholders.
   - Standard shadcn primitives use `React.forwardRef` and are excluded from React 19 ref refactorings.
   - When adapting styling, use the `cn()` utility (`app/lib/utils.ts`) at the component call site or configure custom primitive defaults.
 - **`app/components/<domain>/`**: Domain/page presentation widgets belong in domain folders (e.g., `app/components/home/` contains `hero-section.tsx`, `features-section.tsx`, `simulator-section.tsx`, `comparison-section.tsx`, `divisions-section.tsx`, `faq-section.tsx`, `cta-section.tsx`).
@@ -205,7 +209,7 @@
 - Default local container engine is **Podman**.
 - `compose.yaml` services: `postgres` service on top attached to `si-akoor-net` network with persistent volume `postgres-data`.
 - In repository `compose.yaml`, the `app` service is kept commented out for local database-only development, and uncommented on the VPS for full-stack orchestration.
-- **Full-Stack Container Architecture:** The application image (`Dockerfile`) uses `node:26.15.0-alpine` running `node ./server.mjs` (Express 5 with `trust proxy` enabled and `ALLOWED_ACTION_ORIGINS` defaulting to `siakoor.tapinkab.go.id` alongside optional env overrides) on port `3000` under `NODE_ENV=production`. Node.js acts as the native web server; do not bundle Nginx inside the container.
+- **Full-Stack Container Architecture:** The application image (`Dockerfile`) uses `node:26.15.1-slim` (Debian `glibc`, required by `onnxruntime-node` for local Whisper / hybrid fallback transcription) running `node ./server.mjs` (Express 5 with `trust proxy` enabled and `ALLOWED_ACTION_ORIGINS` defaulting to `siakoor.tapinkab.go.id` alongside optional env overrides) on port `3000` under `NODE_ENV=production`. Node.js acts as the native web server; do not bundle Nginx inside the container.
 - **CI/CD Deployment:** Automated GitHub Actions workflow (`.github/workflows/deploy.yml`) builds and publishes container images to GHCR (`ghcr.io/<repo>/app`) on release tags (`v*.*.*`) or manual dispatch, and deploys via SSH using Podman.
 - Makefile supports switching engine:
   - Default: `make compose-up` / `make compose-down` (executes `podman compose`)
