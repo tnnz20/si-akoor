@@ -11,7 +11,7 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 - **Database & ORM:** PostgreSQL 16 (Alpine), Drizzle ORM (`drizzle-orm`, `drizzle-kit`), `postgres` (Postgres.js)
 - **Tooling:** Vite v8, TypeScript 6.0, ESLint 10, Prettier
 - **Logging & Validation:** Winston, Zod v4
-- **Audio & Transcription:** Local MP3/WAV storage + HTTP Range streaming, `@huggingface/transformers` (`onnx-community/whisper-base`, Indonesian), `mpg123-decoder` (WASM), `wavefile`
+- **Audio & Transcription:** Local MP3/WAV storage + HTTP Range streaming, hybrid Gemini REST (`gemini-3.8-flash`, Indonesian & Bahasa Banjar) + local Whisper fallback (`@huggingface/transformers`, `onnx-community/whisper-base`), `mpg123-decoder` (WASM), `wavefile`
 - **Infrastructure:** Podman / Docker Compose, Node.js `26.15.1-slim` container (`Dockerfile`), SSH tunnel migration runner, GitHub Actions (`.github/workflows/deploy.yml`)
 
 ---
@@ -23,7 +23,7 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 ├── .github/workflows/       # CI/CD release deployment workflow (deploy.yml)
 ├── app/
 │   ├── components/          # Presentation & UI components
-│   │   ├── apel/            # Apel list/detail views, audio & Whisper transcript panel, sparse attendance table & Create/Edit/Delete dialogs
+│   │   ├── apel/            # Apel list/detail views, audio & hybrid Gemini/Whisper transcript panel, sparse attendance table & Create/Edit/Delete dialogs
 │   │   ├── auth/            # LoginCard form component with Zod validation & Sonner feedback
 │   │   ├── home/            # Landing page sections & bento widgets
 │   │   ├── layout/          # Navbar, Footer & dashboard sidebar/ blocks
@@ -95,7 +95,7 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 cp .env.example .env
 ```
 
-Review `.env` and configure `PORT`, `LOG_LEVEL`, `JWT_SECRET` (minimum 32 characters; required in production, dev fallback used locally), optional `JWT_ACCESS_TTL_SECONDS` / `JWT_REFRESH_TTL_SECONDS` / `JWT_REFRESH_REMEMBER_TTL_SECONDS` overrides (defaults: `900`, `86400`, `2592000`), discrete `POSTGRES_*` credentials, optional `APEL_AUDIO_DIR` / `APEL_AUDIO_MAX_BYTES` / `WHISPER_ENABLED` / `WHISPER_MODEL` / `WHISPER_CACHE_DIR` settings for local audio storage and Indonesian Whisper transcription, and optional `ALLOWED_ACTION_ORIGINS` (for custom reverse-proxy hosts; `siakoor.tapinkab.go.id` is enabled by default in `server.mjs`). Leave `SSH_*` / `SSH_POSTGRES_*` blank unless running remote `--ssh` migrations or seed commands.
+Review `.env` and configure `PORT`, `LOG_LEVEL`, `JWT_SECRET` (minimum 32 characters; required in production, dev fallback used locally), optional `JWT_ACCESS_TTL_SECONDS` / `JWT_REFRESH_TTL_SECONDS` / `JWT_REFRESH_REMEMBER_TTL_SECONDS` overrides (defaults: `900`, `86400`, `2592000`), discrete `POSTGRES_*` credentials, optional `APEL_AUDIO_DIR` / `APEL_AUDIO_MAX_BYTES` / `TRANSCRIPTION_PROVIDER` (`hybrid | gemini | whisper | disabled`) / `GEMINI_API_KEY` / `GEMINI_MODEL` / `GEMINI_TRANSCRIPTION_PROMPT` / `WHISPER_ENABLED` / `WHISPER_MODEL` / `WHISPER_CACHE_DIR` settings for local audio storage and hybrid Gemini + local Whisper transcription, and optional `ALLOWED_ACTION_ORIGINS` (for custom reverse-proxy hosts; `siakoor.tapinkab.go.id` is enabled by default in `server.mjs`). Leave `SSH_*` / `SSH_POSTGRES_*` blank unless running remote `--ssh` migrations or seed commands.
 
 ### 2. Start PostgreSQL Container
 

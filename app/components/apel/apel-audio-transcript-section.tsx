@@ -165,7 +165,7 @@ export function ApelAudioTranscriptSection({
       : null;
   const displayedTranscriptError = transcriptError ?? transcriptServerError;
 
-  // Poll every 3s while local Whisper is transcribing in the background.
+  // Poll every 3s while background transcription is running.
   useEffect(() => {
     if (session.transcriptStatus !== 'processing') return;
     const timer = setInterval(() => {

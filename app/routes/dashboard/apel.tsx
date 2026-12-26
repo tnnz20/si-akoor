@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { parseApelListQuery } from '@/schema/apel';
 import { data, useFetcher } from 'react-router';
 
+import { getActiveTranscriptionMode } from '@/lib/apel-transcription.server';
 import { executeApelSessionAction, listApelSessions } from '@/lib/apel.server';
 
 import { authUserContext } from '@/middleware/auth.server';
@@ -15,7 +16,7 @@ import { useApelActionFeedback } from '@/components/apel/use-apel-action-feedbac
 import { DASHBOARD_PANEL_CLASS } from '@/components/shared/ui-classes';
 import { Button } from '@/components/ui/button';
 
-import type { ApelActionData, ApelSessionListItem } from '@/types/apel';
+import type { ApelActionData, ApelSessionListItem, TranscriptionMode } from '@/types/apel';
 
 import { DASHBOARD_LINKS } from '@/constants/navigation';
 
@@ -37,6 +38,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       page: result.page,
     },
     isAdmin,
+    transcriptionMode: getActiveTranscriptionMode(),
   };
 }
 
@@ -92,8 +94,16 @@ type DialogTarget = {
   session: ApelSessionListItem;
 } | null;
 
+const TRANSCRIPTION_KPI_DETAIL_TEXT: Record<TranscriptionMode, string> = {
+  hybrid: 'Gemini / Whisper / input manual',
+  gemini: 'Hasil Gemini / input manual',
+  whisper: 'Hasil Whisper / input manual',
+  disabled: 'Input manual (transkripsi nonaktif)',
+};
+
 export default function ApelPage({ loaderData }: Route.ComponentProps) {
-  const { items, totalFiltered, totalPages, summary, query, isAdmin } = loaderData;
+  const { items, totalFiltered, totalPages, summary, query, isAdmin, transcriptionMode } =
+    loaderData;
   const [createOpen, setCreateOpen] = useState(false);
   const [dialogTarget, setDialogTarget] = useState<DialogTarget>(null);
   const openRafRef = useRef<number | undefined>(undefined);
@@ -156,7 +166,7 @@ export default function ApelPage({ loaderData }: Route.ComponentProps) {
         {
           label: 'Transkrip Tersedia',
           value: String(summary.transcribedCount),
-          detail: 'Hasil Whisper / input manual',
+          detail: TRANSCRIPTION_KPI_DETAIL_TEXT[transcriptionMode],
         },
       ]
     : [

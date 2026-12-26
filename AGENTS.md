@@ -17,7 +17,7 @@
 ├── .github/workflows/     # CI/CD release deployment workflow (deploy.yml)
 ├── app/
 │   ├── components/
-│   │   ├── apel/          # Apel list/detail views, audio & Whisper transcript panel, sparse attendance table, and Create/Edit/Delete dialogs
+│   │   ├── apel/          # Apel list/detail views, audio & hybrid Gemini/Whisper transcript panel, sparse attendance table, and Create/Edit/Delete dialogs
 │   │   ├── auth/          # LoginCard form component with Zod validation & Sonner feedback
 │   │   ├── home/          # Landing page sections & presentation widgets (hero, features, simulator, etc.)
 │   │   ├── layout/        # Structural layout blocks (navbar, footer, sidebar/)
@@ -209,7 +209,7 @@
 - Default local container engine is **Podman**.
 - `compose.yaml` services: `postgres` service on top attached to `si-akoor-net` network with persistent volume `postgres-data`.
 - In repository `compose.yaml`, the `app` service is kept commented out for local database-only development, and uncommented on the VPS for full-stack orchestration.
-- **Full-Stack Container Architecture:** The application image (`Dockerfile`) uses `node:26.15.1-slim` (Debian `glibc`, required by `onnxruntime-node` for local Whisper transcription) running `node ./server.mjs` (Express 5 with `trust proxy` enabled and `ALLOWED_ACTION_ORIGINS` defaulting to `siakoor.tapinkab.go.id` alongside optional env overrides) on port `3000` under `NODE_ENV=production`. Node.js acts as the native web server; do not bundle Nginx inside the container.
+- **Full-Stack Container Architecture:** The application image (`Dockerfile`) uses `node:26.15.1-slim` (Debian `glibc`, required by `onnxruntime-node` for local Whisper / hybrid fallback transcription) running `node ./server.mjs` (Express 5 with `trust proxy` enabled and `ALLOWED_ACTION_ORIGINS` defaulting to `siakoor.tapinkab.go.id` alongside optional env overrides) on port `3000` under `NODE_ENV=production`. Node.js acts as the native web server; do not bundle Nginx inside the container.
 - **CI/CD Deployment:** Automated GitHub Actions workflow (`.github/workflows/deploy.yml`) builds and publishes container images to GHCR (`ghcr.io/<repo>/app`) on release tags (`v*.*.*`) or manual dispatch, and deploys via SSH using Podman.
 - Makefile supports switching engine:
   - Default: `make compose-up` / `make compose-down` (executes `podman compose`)

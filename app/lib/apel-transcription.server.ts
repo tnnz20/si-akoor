@@ -10,13 +10,21 @@ import type { TranscriptionMode, TranscriptionProvider } from '@/types/apel';
 
 const WHISPER_SAMPLE_RATE = 16_000;
 const DEFAULT_WHISPER_MODEL = 'onnx-community/whisper-base';
-const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
 const GEMINI_API_BASE_URL = 'https://generativelanguage.googleapis.com';
 const GEMINI_INLINE_MAX_BYTES = 14 * 1024 * 1024;
 const GEMINI_REQUEST_TIMEOUT_MS = 120_000;
 const GEMINI_FILE_POLL_INTERVAL_MS = 2_000;
 const GEMINI_FILE_POLL_MAX_ATTEMPTS = 15;
 const MAX_TRANSCRIPT_ERROR_LENGTH = 240;
+const GEMINI_BLOCK_FINISH_REASONS = new Set([
+  'SAFETY',
+  'RECITATION',
+  'PROHIBITED_CONTENT',
+  'BLOCKLIST',
+  'SPII',
+  'IMAGE_SAFETY',
+]);
 
 export const DEFAULT_GEMINI_TRANSCRIPTION_PROMPT = [
   'Transkrip rekaman audio apel pagi Sekretariat DPRD Kabupaten Tapin ini secara akurat dan apa adanya (verbatim).',
@@ -39,17 +47,17 @@ type AsrCallable = (
 
 declare global {
   var __whisperPipelinePromise: Promise<AsrCallable> | undefined;
-  var __whisperActiveKeys: Set<string> | undefined;
+  var __transcriptionActiveKeys: Set<string> | undefined;
 }
 
 function getActiveKeys(): Set<string> {
-  if (!globalThis.__whisperActiveKeys) {
-    globalThis.__whisperActiveKeys = new Set<string>();
+  if (!globalThis.__transcriptionActiveKeys) {
+    globalThis.__transcriptionActiveKeys = new Set<string>();
   }
-  return globalThis.__whisperActiveKeys;
+  return globalThis.__transcriptionActiveKeys;
 }
 
-export function isWhisperEnabled(): boolean {
+function isWhisperEnabled(): boolean {
   return process.env.WHISPER_ENABLED?.trim().toLowerCase() !== 'false';
 }
 
@@ -64,7 +72,7 @@ export function resolveWhisperCacheDir(): string {
     : path.resolve(process.cwd(), 'storage', 'whisper-cache');
 }
 
-export function resolveGeminiApiKey(): string | null {
+function resolveGeminiApiKey(): string | null {
   const configured = process.env.GEMINI_API_KEY?.trim();
   return configured && configured.length > 0 ? configured : null;
 }
@@ -79,14 +87,23 @@ export function resolveGeminiPrompt(): string {
 
 export function resolveTranscriptionProvider(): TranscriptionProvider {
   const raw = process.env.TRANSCRIPTION_PROVIDER?.trim().toLowerCase();
-  if (raw === 'whisper' || raw === 'gemini' || raw === 'hybrid') {
+  if (!raw) {
+    return resolveGeminiApiKey() ? 'hybrid' : 'whisper';
+  }
+  if (raw === 'whisper' || raw === 'gemini' || raw === 'hybrid' || raw === 'disabled') {
     return raw;
   }
-  return resolveGeminiApiKey() ? 'hybrid' : 'whisper';
+  logger.warn(
+    `Unrecognized TRANSCRIPTION_PROVIDER="${raw}"; falling back to local "whisper" mode.`
+  );
+  return 'whisper';
 }
 
 export function getActiveTranscriptionMode(): TranscriptionMode {
   const provider = resolveTranscriptionProvider();
+  if (provider === 'disabled') {
+    return 'disabled';
+  }
   const hasGemini = Boolean(resolveGeminiApiKey());
   const hasWhisper = isWhisperEnabled();
 
@@ -260,12 +277,42 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-export function extractGeminiTranscriptText(payload: unknown): string | null {
-  if (!isRecord(payload) || !Array.isArray(payload.candidates)) return null;
-  const firstCandidate: unknown = payload.candidates[0];
-  if (!isRecord(firstCandidate) || !isRecord(firstCandidate.content)) return null;
+export interface GeminiTranscriptResponse {
+  text: string | null;
+  blockReason: string | null;
+  finishReason: string | null;
+}
+
+export function parseGeminiTranscriptResponse(payload: unknown): GeminiTranscriptResponse {
+  if (!isRecord(payload)) {
+    return { text: null, blockReason: null, finishReason: null };
+  }
+
+  const blockReason =
+    isRecord(payload.promptFeedback) &&
+    typeof payload.promptFeedback.blockReason === 'string' &&
+    payload.promptFeedback.blockReason.trim().length > 0
+      ? payload.promptFeedback.blockReason.trim()
+      : null;
+
+  const firstCandidate: unknown = Array.isArray(payload.candidates)
+    ? payload.candidates[0]
+    : undefined;
+  const finishReason =
+    isRecord(firstCandidate) &&
+    typeof firstCandidate.finishReason === 'string' &&
+    firstCandidate.finishReason.trim().length > 0
+      ? firstCandidate.finishReason.trim()
+      : null;
+
+  if (!isRecord(firstCandidate) || !isRecord(firstCandidate.content)) {
+    return { text: null, blockReason, finishReason };
+  }
+
   const parts = firstCandidate.content.parts;
-  if (!Array.isArray(parts)) return null;
+  if (!Array.isArray(parts)) {
+    return { text: null, blockReason, finishReason };
+  }
 
   const chunks: string[] = [];
   for (const part of parts) {
@@ -277,7 +324,15 @@ export function extractGeminiTranscriptText(payload: unknown): string | null {
   }
 
   const combined = chunks.join('\n').trim();
-  return combined.length > 0 ? combined : null;
+  return {
+    text: combined.length > 0 ? combined : null,
+    blockReason,
+    finishReason,
+  };
+}
+
+export function extractGeminiTranscriptText(payload: unknown): string | null {
+  return parseGeminiTranscriptResponse(payload).text;
 }
 
 export function sanitizeGeminiErrorMessage(
@@ -348,8 +403,8 @@ async function uploadFileToGemini(
   }
 
   const uploadUrl = startResponse.headers.get('x-goog-upload-url');
-  if (!uploadUrl) {
-    throw new Error('Gemini Files API tidak mengembalikan URL unggahan.');
+  if (!uploadUrl || !uploadUrl.startsWith('https://')) {
+    throw new Error('Gemini Files API tidak mengembalikan URL unggahan HTTPS yang valid.');
   }
 
   const uploadResponse = await fetch(uploadUrl, {
@@ -376,14 +431,18 @@ async function uploadFileToGemini(
   return fileInfo;
 }
 
-async function waitForGeminiFileActive(apiKey: string, initialFile: GeminiFileInfo): Promise<void> {
+async function waitForGeminiFileActive(
+  apiKey: string,
+  initialFile: GeminiFileInfo,
+  pollIntervalMs = GEMINI_FILE_POLL_INTERVAL_MS
+): Promise<void> {
   let state = initialFile.state;
   for (
     let attempt = 0;
     attempt < GEMINI_FILE_POLL_MAX_ATTEMPTS && state === 'PROCESSING';
     attempt++
   ) {
-    await sleepMs(GEMINI_FILE_POLL_INTERVAL_MS);
+    await sleepMs(pollIntervalMs);
     const pollResponse = await fetch(`${GEMINI_API_BASE_URL}/v1beta/${initialFile.name}`, {
       headers: { 'x-goog-api-key': apiKey },
       signal: AbortSignal.timeout(GEMINI_REQUEST_TIMEOUT_MS),
@@ -407,20 +466,24 @@ async function waitForGeminiFileActive(apiKey: string, initialFile: GeminiFileIn
 
 async function deleteGeminiFile(apiKey: string, fileName: string): Promise<void> {
   try {
-    await fetch(`${GEMINI_API_BASE_URL}/v1beta/${fileName}`, {
+    const response = await fetch(`${GEMINI_API_BASE_URL}/v1beta/${fileName}`, {
       method: 'DELETE',
       headers: { 'x-goog-api-key': apiKey },
       signal: AbortSignal.timeout(15_000),
     });
+    if (!response.ok) {
+      logger.warn(`Failed to delete temporary Gemini file ${fileName} (HTTP ${response.status})`);
+    }
   } catch {
     logger.warn(`Failed to delete temporary Gemini file ${fileName}`);
   }
 }
 
-async function transcribeWithGemini(
+export async function transcribeWithGemini(
   buffer: Buffer,
   mimeType: 'audio/wav' | 'audio/mpeg',
-  displayName: string
+  displayName: string,
+  options?: { inlineMaxBytes?: number; pollIntervalMs?: number }
 ): Promise<string | null> {
   const apiKey = resolveGeminiApiKey();
   if (!apiKey) {
@@ -429,6 +492,8 @@ async function transcribeWithGemini(
 
   const model = resolveGeminiModel();
   const prompt = resolveGeminiPrompt();
+  const inlineMaxBytes = options?.inlineMaxBytes ?? GEMINI_INLINE_MAX_BYTES;
+  const pollIntervalMs = options?.pollIntervalMs ?? GEMINI_FILE_POLL_INTERVAL_MS;
   let uploadedFile: GeminiFileInfo | null = null;
 
   try {
@@ -436,7 +501,7 @@ async function transcribeWithGemini(
       | { inlineData: { mimeType: 'audio/wav' | 'audio/mpeg'; data: string } }
       | { fileData: { mimeType: 'audio/wav' | 'audio/mpeg'; fileUri: string } };
 
-    if (buffer.length <= GEMINI_INLINE_MAX_BYTES) {
+    if (buffer.length <= inlineMaxBytes) {
       audioPart = {
         inlineData: {
           mimeType,
@@ -445,7 +510,7 @@ async function transcribeWithGemini(
       };
     } else {
       uploadedFile = await uploadFileToGemini(apiKey, buffer, mimeType, displayName);
-      await waitForGeminiFileActive(apiKey, uploadedFile);
+      await waitForGeminiFileActive(apiKey, uploadedFile, pollIntervalMs);
       audioPart = {
         fileData: {
           mimeType,
@@ -482,9 +547,21 @@ async function transcribeWithGemini(
     }
 
     const payload: unknown = await response.json();
-    const text = extractGeminiTranscriptText(payload);
+    const { text, blockReason, finishReason } = parseGeminiTranscriptResponse(payload);
+    if (blockReason) {
+      throw new Error(`Permintaan transkrip diblokir oleh Gemini (${blockReason}).`);
+    }
+    if (finishReason && GEMINI_BLOCK_FINISH_REASONS.has(finishReason)) {
+      throw new Error(`Transkrip dihentikan oleh filter Gemini (${finishReason}).`);
+    }
     if (!text) {
-      throw new Error('Gemini tidak mengembalikan teks transkrip.');
+      const suffix = finishReason ? ` (finishReason: ${finishReason})` : '';
+      throw new Error(`Gemini tidak mengembalikan teks transkrip${suffix}.`);
+    }
+    if (finishReason && finishReason !== 'STOP') {
+      logger.warn(
+        `Gemini transcription finished with non-STOP reason "${finishReason}" for "${displayName}"; transcript may be truncated.`
+      );
     }
     return text;
   } finally {
@@ -525,6 +602,60 @@ function formatTranscriptionError(error: unknown): string {
   return redacted.trim().slice(0, MAX_TRANSCRIPT_ERROR_LENGTH) || 'Pemrosesan transkrip gagal.';
 }
 
+async function isTranscriptionJobStillActive(
+  sessionId: string,
+  expectedAudioKey: string
+): Promise<boolean> {
+  const [active] = await db
+    .select({ id: apelSessions.id })
+    .from(apelSessions)
+    .where(
+      and(
+        eq(apelSessions.id, sessionId),
+        eq(apelSessions.audioKey, expectedAudioKey),
+        eq(apelSessions.transcriptStatus, 'processing')
+      )
+    )
+    .limit(1);
+  return Boolean(active);
+}
+
+export async function transcribeAudioWithFallback(params: {
+  mode: Exclude<TranscriptionMode, 'disabled'>;
+  sessionId: string;
+  runGemini: () => Promise<string | null>;
+  runWhisper: () => Promise<string | null>;
+  isJobStillActive: () => Promise<boolean>;
+}): Promise<{ text: string | null; engineUsed: 'gemini' | 'whisper' } | null> {
+  if (params.mode === 'gemini') {
+    const text = await params.runGemini();
+    return { text, engineUsed: 'gemini' };
+  }
+  if (params.mode === 'whisper') {
+    const text = await params.runWhisper();
+    return { text, engineUsed: 'whisper' };
+  }
+
+  try {
+    const text = await params.runGemini();
+    return { text, engineUsed: 'gemini' };
+  } catch (geminiError) {
+    const reason = formatTranscriptionError(geminiError);
+    logger.warn(
+      `Gemini transcription failed for apel session ${params.sessionId}; checking job state before Whisper fallback: ${reason}`
+    );
+    const stillActive = await params.isJobStillActive();
+    if (!stillActive) {
+      logger.info(
+        `Skipping local Whisper fallback for apel session ${params.sessionId} because the job is no longer active.`
+      );
+      return null;
+    }
+    const text = await params.runWhisper();
+    return { text, engineUsed: 'whisper' };
+  }
+}
+
 async function runTranscriptionJob(
   sessionId: string,
   expectedAudioKey: string,
@@ -542,33 +673,19 @@ async function runTranscriptionJob(
       throw new Error('Transkripsi otomatis sedang dinonaktifkan pada server.');
     }
 
-    let text: string | null;
-    let engineUsed: 'gemini' | 'whisper';
-
-    if (mode === 'gemini') {
-      text = await transcribeWithGemini(buffer, mimeType, audioName ?? expectedAudioKey);
-      engineUsed = 'gemini';
-    } else if (mode === 'whisper') {
-      text = await transcribeWithWhisper(buffer, mimeType);
-      engineUsed = 'whisper';
-    } else {
-      try {
-        text = await transcribeWithGemini(buffer, mimeType, audioName ?? expectedAudioKey);
-        engineUsed = 'gemini';
-      } catch (geminiError) {
-        const reason = formatTranscriptionError(geminiError);
-        logger.warn(
-          `Gemini transcription failed for apel session ${sessionId}; falling back to local Whisper: ${reason}`
-        );
-        text = await transcribeWithWhisper(buffer, mimeType);
-        engineUsed = 'whisper';
-      }
-    }
+    const outcome = await transcribeAudioWithFallback({
+      mode,
+      sessionId,
+      runGemini: () => transcribeWithGemini(buffer, mimeType, audioName ?? expectedAudioKey),
+      runWhisper: () => transcribeWithWhisper(buffer, mimeType),
+      isJobStillActive: () => isTranscriptionJobStillActive(sessionId, expectedAudioKey),
+    });
+    if (!outcome) return;
 
     await db
       .update(apelSessions)
       .set({
-        transcript: text,
+        transcript: outcome.text,
         transcriptStatus: 'done',
         transcriptError: null,
       })
@@ -580,7 +697,7 @@ async function runTranscriptionJob(
         )
       );
 
-    logger.info(`Apel transcription (${engineUsed}) completed for session ${sessionId}`);
+    logger.info(`Apel transcription (${outcome.engineUsed}) completed for session ${sessionId}`);
   } catch (error) {
     const errorMessage = formatTranscriptionError(error);
     logger.error(`Transcription failed for apel session ${sessionId}: ${errorMessage}`);
