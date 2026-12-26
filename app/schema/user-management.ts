@@ -54,19 +54,26 @@ function nullableTrimmedMax(max: number, label: string) {
   );
 }
 
+export const fullNameFieldSchema = z
+  .string('Nama lengkap wajib diisi.')
+  .trim()
+  .min(2, 'Nama lengkap minimal 2 karakter.')
+  .max(120, 'Nama lengkap tidak boleh melebihi 120 karakter.');
+
+export const usernameFieldSchema = z
+  .string('Username wajib diisi.')
+  .trim()
+  .toLowerCase()
+  .min(3, 'Username minimal 3 karakter.')
+  .max(50, 'Username tidak boleh melebihi 50 karakter.')
+  .regex(USERNAME_PATTERN, 'Username hanya boleh berisi huruf kecil, angka, titik, _, atau -.');
+
+export const positionFieldSchema = nullableTrimmedMax(120, 'Jabatan');
+export const phoneFieldSchema = nullableTrimmedMax(30, 'Nomor telepon');
+
 export const createUserSchema = z.object({
-  fullName: z
-    .string('Nama lengkap wajib diisi.')
-    .trim()
-    .min(2, 'Nama lengkap minimal 2 karakter.')
-    .max(120, 'Nama lengkap tidak boleh melebihi 120 karakter.'),
-  username: z
-    .string('Username wajib diisi.')
-    .trim()
-    .toLowerCase()
-    .min(3, 'Username minimal 3 karakter.')
-    .max(50, 'Username tidak boleh melebihi 50 karakter.')
-    .regex(USERNAME_PATTERN, 'Username hanya boleh berisi huruf kecil, angka, titik, _, atau -.'),
+  fullName: fullNameFieldSchema,
+  username: usernameFieldSchema,
   gender: z.enum(genderEnum.enumValues, { message: 'Pilih jenis kelamin yang valid.' }),
   employeeType: z.enum(employeeTypeEnum.enumValues, {
     message: 'Pilih status kepegawaian yang valid.',
@@ -74,8 +81,8 @@ export const createUserSchema = z.object({
   nip: nipFieldSchema,
   email: emailFieldSchema,
   department: departmentFieldSchema,
-  position: nullableTrimmedMax(120, 'Jabatan'),
-  phone: nullableTrimmedMax(30, 'Nomor telepon'),
+  position: positionFieldSchema,
+  phone: phoneFieldSchema,
 });
 
 export const editUserSchema = z.object({
@@ -85,7 +92,7 @@ export const editUserSchema = z.object({
     message: 'Pilih status kepegawaian yang valid.',
   }),
   department: departmentFieldSchema,
-  position: nullableTrimmedMax(120, 'Jabatan'),
+  position: positionFieldSchema,
 });
 
 export const userIdActionSchema = z.object({

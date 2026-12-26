@@ -1,10 +1,17 @@
 import { employeeTypeEnum, genderEnum } from '@/db/schema/schema';
-import { departmentFieldSchema, emailFieldSchema, nipFieldSchema } from '@/schema/user-management';
+import {
+  departmentFieldSchema,
+  emailFieldSchema,
+  fullNameFieldSchema,
+  nipFieldSchema,
+  phoneFieldSchema,
+  positionFieldSchema,
+  usernameFieldSchema,
+} from '@/schema/user-management';
 import { z } from 'zod';
 
 import type { SettingsFieldErrors } from '@/types/settings';
 
-const USERNAME_PATTERN = /^[a-z0-9._-]+$/;
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 72;
 
@@ -12,54 +19,28 @@ export function hasLetterAndNumber(value: string): boolean {
   return /[a-zA-Z]/.test(value) && /\d/.test(value);
 }
 
-function emptyToNull(value: unknown): unknown {
-  if (value === null || value === undefined) return null;
-  if (typeof value === 'string') {
-    const trimmed = value.trim();
-    return trimmed.length === 0 ? null : trimmed;
-  }
-  return value;
-}
-
-function nullableTrimmedMax(max: number, label: string) {
-  return z.preprocess(
-    emptyToNull,
-    z.string().max(max, `${label} tidak boleh melebihi ${max} karakter.`).nullable()
-  );
-}
-
 /**
  * Employee self-profile schema. Intentionally omits username, nip, employeeType,
  * department, and position so Zod strips any tampered restricted fields.
  */
 export const updateEmployeeProfileSchema = z.object({
-  fullName: z
-    .string('Nama lengkap wajib diisi.')
-    .trim()
-    .min(2, 'Nama lengkap minimal 2 karakter.')
-    .max(120, 'Nama lengkap tidak boleh melebihi 120 karakter.'),
+  fullName: fullNameFieldSchema,
   email: emailFieldSchema,
   gender: z.enum(genderEnum.enumValues, { message: 'Pilih jenis kelamin yang valid.' }),
-  phone: nullableTrimmedMax(30, 'Nomor telepon'),
+  phone: phoneFieldSchema,
 });
 
 /**
  * Admin self-profile schema extending personal fields with account & HR attributes.
  */
 export const updateAdminProfileSchema = updateEmployeeProfileSchema.extend({
-  username: z
-    .string('Username wajib diisi.')
-    .trim()
-    .toLowerCase()
-    .min(3, 'Username minimal 3 karakter.')
-    .max(50, 'Username tidak boleh melebihi 50 karakter.')
-    .regex(USERNAME_PATTERN, 'Username hanya boleh berisi huruf kecil, angka, titik, _, atau -.'),
+  username: usernameFieldSchema,
   nip: nipFieldSchema,
   employeeType: z.enum(employeeTypeEnum.enumValues, {
     message: 'Pilih status kepegawaian yang valid.',
   }),
   department: departmentFieldSchema,
-  position: nullableTrimmedMax(120, 'Jabatan'),
+  position: positionFieldSchema,
 });
 
 export const changePasswordSchema = z
@@ -93,8 +74,6 @@ export const changePasswordSchema = z
     }
   });
 
-export type UpdateEmployeeProfileInput = z.infer<typeof updateEmployeeProfileSchema>;
-export type UpdateAdminProfileInput = z.infer<typeof updateAdminProfileSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
 export function extractSettingsFieldErrors(error: z.ZodError): SettingsFieldErrors {

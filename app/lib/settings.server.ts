@@ -10,52 +10,10 @@ import { and, eq, isNull } from 'drizzle-orm';
 
 import { hashPassword, verifyPassword } from '@/lib/password.server';
 import { revokeAllUserSessions } from '@/lib/session.server';
+import { getUniqueConstraintFieldError } from '@/lib/users.server';
 
 import type { AuthUserIdentity } from '@/types/auth';
 import type { SelfProfileData, SettingsFieldErrors } from '@/types/settings';
-
-function getUniqueConstraintName(error: unknown): string | null {
-  const candidates: unknown[] = [error];
-  if (typeof error === 'object' && error !== null && 'cause' in error) {
-    candidates.push(error.cause);
-  }
-
-  for (const candidate of candidates) {
-    if (typeof candidate !== 'object' || candidate === null) continue;
-    const code = 'code' in candidate ? candidate.code : undefined;
-    if (code !== '23505') continue;
-
-    if ('constraint_name' in candidate && typeof candidate.constraint_name === 'string') {
-      return candidate.constraint_name;
-    }
-    if ('constraint' in candidate && typeof candidate.constraint === 'string') {
-      return candidate.constraint;
-    }
-    return '';
-  }
-
-  return null;
-}
-
-/**
- * Maps PostgreSQL 23505 unique constraint violations for self-profile updates
- * to Indonesian field-level error messages.
- */
-export function getSettingsUniqueFieldError(
-  error: unknown
-): { field: string; message: string } | null {
-  const constraint = getUniqueConstraintName(error);
-  if (constraint === 'users_username_active_idx') {
-    return { field: 'username', message: 'Username sudah digunakan oleh pengguna lain.' };
-  }
-  if (constraint === 'users_email_active_idx') {
-    return { field: 'email', message: 'Email dinas sudah digunakan oleh pengguna lain.' };
-  }
-  if (constraint === 'user_profiles_nip_active_idx') {
-    return { field: 'nip', message: 'NIP sudah terdaftar pada pegawai lain.' };
-  }
-  return null;
-}
 
 export async function getSelfProfile(userId: string): Promise<SelfProfileData | null> {
   const [row] = await db
@@ -64,18 +22,14 @@ export async function getSelfProfile(userId: string): Promise<SelfProfileData | 
       username: users.username,
       email: users.email,
       role: users.role,
-      isActive: users.isActive,
       fullName: userProfiles.fullName,
-      slug: userProfiles.slug,
       gender: userProfiles.gender,
       nip: userProfiles.nip,
       employeeType: userProfiles.employeeType,
       department: userProfiles.department,
       position: userProfiles.position,
       phone: userProfiles.phone,
-      avatarUrl: userProfiles.avatarUrl,
       lastLoginAt: users.lastLoginAt,
-      createdAt: users.createdAt,
     })
     .from(users)
     .innerJoin(userProfiles, eq(userProfiles.userId, users.id))
@@ -92,7 +46,7 @@ export async function getSelfProfile(userId: string): Promise<SelfProfileData | 
   return row ?? null;
 }
 
-export type UpdateSelfProfileResult =
+type UpdateSelfProfileResult =
   | { ok: true; message: string; identity: AuthUserIdentity }
   | { ok: false; status: 400 | 404 | 500; error: string; fieldErrors?: SettingsFieldErrors };
 
@@ -247,7 +201,7 @@ export async function updateSelfProfile(
       },
     };
   } catch (error) {
-    const uniqueError = getSettingsUniqueFieldError(error);
+    const uniqueError = getUniqueConstraintFieldError(error);
     if (uniqueError) {
       return {
         ok: false,
@@ -265,7 +219,7 @@ export async function updateSelfProfile(
   }
 }
 
-export type ChangeSelfPasswordResult =
+type ChangeSelfPasswordResult =
   { ok: true } | { ok: false; status: 400 | 404; error: string; fieldErrors?: SettingsFieldErrors };
 
 /**

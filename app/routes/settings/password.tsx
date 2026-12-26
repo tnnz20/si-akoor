@@ -10,6 +10,8 @@ import { PasswordSettingsForm } from '@/components/settings/password-settings-fo
 
 import type { PasswordSettingsActionData } from '@/types/settings';
 
+import { SETTINGS_LINKS } from '@/constants/navigation';
+
 import type { Route } from './+types/password';
 
 export const meta: Route.MetaFunction = () => [
@@ -64,7 +66,9 @@ export default function SettingsPasswordRoute({ actionData }: Route.ComponentPro
       error={actionData?.error}
       fieldErrors={actionData?.fieldErrors}
       submittedAt={actionData?.submittedAt}
-      isSubmitting={Boolean(navigation.formAction)}
+      isSubmitting={
+        navigation.state !== 'idle' && navigation.formAction === SETTINGS_LINKS.password.href
+      }
     />
   );
 }

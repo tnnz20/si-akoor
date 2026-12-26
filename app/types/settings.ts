@@ -5,18 +5,14 @@ export interface SelfProfileData {
   username: string;
   email: string | null;
   role: UserRole;
-  isActive: boolean;
   fullName: string;
-  slug: string;
   gender: Gender;
   nip: string | null;
   employeeType: EmployeeType;
   department: Department | null;
   position: string | null;
   phone: string | null;
-  avatarUrl: string | null;
   lastLoginAt: number | null;
-  createdAt: number;
 }
 
 export type SettingsFieldErrors = Record<string, string>;

@@ -8,7 +8,6 @@ import { KeyRound, LogOut, UserRound } from 'lucide-react';
 
 interface SettingsSidebarProps {
   onRequestLogout: () => void;
-  className?: string;
 }
 
 const SETTINGS_NAV_ITEMS = [
@@ -26,9 +25,9 @@ const SETTINGS_NAV_ITEMS = [
   },
 ] as const;
 
-export function SettingsSidebar({ onRequestLogout, className }: SettingsSidebarProps) {
+export function SettingsSidebar({ onRequestLogout }: SettingsSidebarProps) {
   return (
-    <aside className={cn('w-full space-y-6', className)}>
+    <aside className="w-full space-y-6">
       <nav
         aria-label="Navigasi Pengaturan Mobile"
         className="flex flex-wrap items-center gap-2 md:hidden"

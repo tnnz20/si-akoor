@@ -167,6 +167,7 @@ export function PasswordSettingsForm({
                 onChange={(event) => {
                   setCurrentPassword(event.target.value);
                   clearFieldError('currentPassword');
+                  clearFieldError('newPassword');
                 }}
                 placeholder="Masukkan kata sandi saat ini"
                 aria-invalid={currentPasswordError ? 'true' : undefined}
@@ -214,6 +215,7 @@ export function PasswordSettingsForm({
                 onChange={(event) => {
                   setNewPassword(event.target.value);
                   clearFieldError('newPassword');
+                  clearFieldError('confirmPassword');
                 }}
                 placeholder="Minimal 8 karakter kombinasi huruf & angka"
                 aria-invalid={newPasswordError ? 'true' : undefined}
