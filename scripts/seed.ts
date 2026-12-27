@@ -3,7 +3,12 @@ import { seedAdmin } from './seed-admin';
 import { seedApel } from './seed-apel';
 import { loadEmployeesFromCsv, resolveEmployeesCsvPath, seedEmployees } from './seed-employees';
 import { seedSurveys } from './seed-surveys';
-import { isRemoteOrProduction, resolveSeedPassword } from './seed-user';
+import {
+  DEFAULT_ADMIN_PASSWORD,
+  DEFAULT_USER_PASSWORD,
+  isRemoteOrProduction,
+  resolveSeedPassword,
+} from './seed-user';
 
 async function runMasterSeed() {
   console.log('🚀 Starting database seeding...\n');
@@ -11,14 +16,14 @@ async function runMasterSeed() {
 
   try {
     // Fail fast before opening DB/SSH connections when remote/prod env or CSV data is invalid.
-    resolveSeedPassword('ADMIN_PASSWORD', 'admin123');
+    resolveSeedPassword('ADMIN_PASSWORD', DEFAULT_ADMIN_PASSWORD);
     const { filePath, isBundledSample } = resolveEmployeesCsvPath();
     const shouldSeedEmployees =
       !isRemoteOrProduction() || !isBundledSample || process.argv.includes('--allow-sample-seed');
 
     const employees = shouldSeedEmployees
       ? (() => {
-          resolveSeedPassword('DEFAULT_USER_PASSWORD', 'Tapin2026!');
+          resolveSeedPassword('DEFAULT_USER_PASSWORD', DEFAULT_USER_PASSWORD);
           return loadEmployeesFromCsv(filePath);
         })()
       : null;

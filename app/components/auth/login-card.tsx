@@ -205,7 +205,7 @@ export function LoginCard({
                   autoComplete="username"
                   value={identifier}
                   onChange={(event) => handleFieldChange('identifier', event.target.value)}
-                  placeholder="Contoh: 199308152016091002 atau rizky.fadillah"
+                  placeholder="Masukkan NIP atau username"
                   aria-invalid={identifierError ? 'true' : undefined}
                   aria-describedby={identifierError ? 'identifier-error' : undefined}
                   className={cn(

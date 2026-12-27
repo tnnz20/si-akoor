@@ -9,6 +9,7 @@ import {
 } from '../app/schema/employee-seed';
 import { type ScriptDb, getScriptDb } from './db';
 import {
+  DEFAULT_USER_PASSWORD,
   isMainModule,
   isRemoteOrProduction,
   resolveSeedPassword,
@@ -283,7 +284,8 @@ export async function seedEmployees(
   }
 
   const employees = options?.employees ?? loadEmployeesFromCsv(filePath);
-  const defaultPassword = resolveSeedPassword('DEFAULT_USER_PASSWORD', 'Tapin2026!');
+  const defaultPassword = resolveSeedPassword('DEFAULT_USER_PASSWORD', DEFAULT_USER_PASSWORD);
+  const forceUpdate = process.argv.includes('--force-update');
 
   let ownContext: ScriptDb | null = null;
   const scriptDb = context ?? (ownContext = await getScriptDb());
@@ -291,21 +293,26 @@ export async function seedEmployees(
   try {
     console.log(`🌱 Seeding ${employees.length} employee account(s) from ${filePath}...`);
 
-    const counts = { created: 0, repaired: 0, skipped: 0 };
+    const counts = { created: 0, updated: 0, repaired: 0, skipped: 0 };
 
     for (const employee of employees) {
-      const result = await upsertSeedUser(scriptDb.db, {
-        ...employee,
-        password: defaultPassword,
-      });
+      const result = await upsertSeedUser(
+        scriptDb.db,
+        {
+          ...employee,
+          password: defaultPassword,
+        },
+        { forceUpdate }
+      );
 
       if (result.status === 'created') counts.created += 1;
+      else if (result.status === 'updated') counts.updated += 1;
       else if (result.status === 'profile-repaired') counts.repaired += 1;
       else counts.skipped += 1;
     }
 
     console.log(
-      `✅ Employees processed: ${counts.created} created, ${counts.repaired} profile-repaired, ${counts.skipped} skipped.`
+      `✅ Employees processed: ${counts.created} created, ${counts.updated} updated, ${counts.repaired} profile-repaired, ${counts.skipped} skipped.`
     );
   } finally {
     if (ownContext) {

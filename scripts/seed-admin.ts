@@ -1,11 +1,16 @@
 import { type ScriptDb, getScriptDb } from './db';
-import { isMainModule, resolveSeedPassword, upsertSeedUser } from './seed-user';
+import {
+  DEFAULT_ADMIN_PASSWORD,
+  isMainModule,
+  resolveSeedPassword,
+  upsertSeedUser,
+} from './seed-user';
 
 export async function seedAdmin(context?: ScriptDb) {
   const adminUsername = process.env.ADMIN_USERNAME?.trim().toLowerCase() || 'admin';
   const rawEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const adminEmail = rawEmail === undefined ? 'admin@siakoor.tapinkab.go.id' : rawEmail || null;
-  const adminPassword = resolveSeedPassword('ADMIN_PASSWORD', 'admin123');
+  const adminPassword = resolveSeedPassword('ADMIN_PASSWORD', DEFAULT_ADMIN_PASSWORD);
   const adminName = process.env.ADMIN_NAME?.trim() || 'Administrator Si-Akoor';
   const adminNip = process.env.ADMIN_NIP?.trim() || null;
   const forceUpdate = process.argv.includes('--force-update');

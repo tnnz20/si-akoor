@@ -99,58 +99,66 @@ test('updateAdminProfileSchema validates account and HR fields including nullabl
   assert.ok(errors.position);
 });
 
-test('changePasswordSchema enforces length, letter+number combo, difference from current, and confirmation match', () => {
+test('changePasswordSchema enforces length, uppercase, symbol, difference from current, and confirmation match', () => {
   const valid = changePasswordSchema.safeParse({
-    currentPassword: 'OldPassword1',
-    newPassword: 'NewPassword2',
-    confirmPassword: 'NewPassword2',
+    currentPassword: 'OldPassword1!',
+    newPassword: 'NewPass!2026',
+    confirmPassword: 'NewPass!2026',
   });
   assert.equal(valid.success, true);
 
   const tooShort = changePasswordSchema.safeParse({
-    currentPassword: 'OldPassword1',
-    newPassword: 'Ab1',
-    confirmPassword: 'Ab1',
+    currentPassword: 'OldPassword1!',
+    newPassword: 'Ab!1',
+    confirmPassword: 'Ab!1',
   });
   assert.equal(tooShort.success, false);
-  assert.ok(extractSettingsFieldErrors(tooShort.error).newPassword);
+  assert.match(extractSettingsFieldErrors(tooShort.error).newPassword ?? '', /minimal 8/);
 
   const tooLong = changePasswordSchema.safeParse({
-    currentPassword: 'OldPassword1',
-    newPassword: `A1${'x'.repeat(75)}`,
-    confirmPassword: `A1${'x'.repeat(75)}`,
+    currentPassword: 'OldPassword1!',
+    newPassword: `A!${'x'.repeat(75)}`,
+    confirmPassword: `A!${'x'.repeat(75)}`,
   });
   assert.equal(tooLong.success, false);
-  assert.ok(extractSettingsFieldErrors(tooLong.error).newPassword);
+  assert.match(extractSettingsFieldErrors(tooLong.error).newPassword ?? '', /maksimal 72/);
 
-  const lettersOnly = changePasswordSchema.safeParse({
-    currentPassword: 'OldPassword1',
-    newPassword: 'PasswordOnly',
-    confirmPassword: 'PasswordOnly',
+  const noUppercase = changePasswordSchema.safeParse({
+    currentPassword: 'OldPassword1!',
+    newPassword: 'newpass!2026',
+    confirmPassword: 'newpass!2026',
   });
-  assert.equal(lettersOnly.success, false);
-  assert.ok(extractSettingsFieldErrors(lettersOnly.error).newPassword);
+  assert.equal(noUppercase.success, false);
+  assert.match(extractSettingsFieldErrors(noUppercase.error).newPassword ?? '', /huruf kapital/);
 
-  const digitsOnly = changePasswordSchema.safeParse({
-    currentPassword: 'OldPassword1',
-    newPassword: '123456789',
-    confirmPassword: '123456789',
+  const noSymbol = changePasswordSchema.safeParse({
+    currentPassword: 'OldPassword1!',
+    newPassword: 'NewPass2026',
+    confirmPassword: 'NewPass2026',
   });
-  assert.equal(digitsOnly.success, false);
-  assert.ok(extractSettingsFieldErrors(digitsOnly.error).newPassword);
+  assert.equal(noSymbol.success, false);
+  assert.match(extractSettingsFieldErrors(noSymbol.error).newPassword ?? '', /simbol/);
+
+  const whitespaceOnlySymbol = changePasswordSchema.safeParse({
+    currentPassword: 'OldPassword1!',
+    newPassword: 'NewPass 2026',
+    confirmPassword: 'NewPass 2026',
+  });
+  assert.equal(whitespaceOnlySymbol.success, false);
+  assert.match(extractSettingsFieldErrors(whitespaceOnlySymbol.error).newPassword ?? '', /simbol/);
 
   const sameAsCurrent = changePasswordSchema.safeParse({
-    currentPassword: 'SamePassword1',
-    newPassword: 'SamePassword1',
-    confirmPassword: 'SamePassword1',
+    currentPassword: 'SamePass!1',
+    newPassword: 'SamePass!1',
+    confirmPassword: 'SamePass!1',
   });
   assert.equal(sameAsCurrent.success, false);
   assert.match(extractSettingsFieldErrors(sameAsCurrent.error).newPassword ?? '', /sama/);
 
   const mismatch = changePasswordSchema.safeParse({
-    currentPassword: 'OldPassword1',
-    newPassword: 'NewPassword2',
-    confirmPassword: 'DifferentPassword3',
+    currentPassword: 'OldPassword1!',
+    newPassword: 'NewPass!2026',
+    confirmPassword: 'DifferentPass!3',
   });
   assert.equal(mismatch.success, false);
   assert.match(extractSettingsFieldErrors(mismatch.error).confirmPassword ?? '', /tidak cocok/);

@@ -11,7 +11,11 @@ import {
   users,
 } from '../app/db/schema/schema';
 import { hashPassword } from '../app/lib/password.server';
+import { createPasswordSchema } from '../app/schema/auth';
 import type { ScriptDb } from './db';
+
+export const DEFAULT_ADMIN_PASSWORD = 'Admin123!';
+export const DEFAULT_USER_PASSWORD = 'Tapin2026!';
 
 export type SeedUserInput = {
   username: string;
@@ -51,17 +55,25 @@ export function isMainModule(metaUrl: string): boolean {
 
 export function resolveSeedPassword(envVarName: string, devFallback: string): string {
   const value = process.env[envVarName];
-  if (value && value.trim().length > 0) {
-    return value;
-  }
+  let resolved: string;
 
-  if (isRemoteOrProduction()) {
+  if (value && value.trim().length > 0) {
+    resolved = value;
+  } else if (isRemoteOrProduction()) {
     throw new Error(
       `${envVarName} must be explicitly set (non-empty) when running with --ssh or NODE_ENV=production.`
     );
+  } else {
+    resolved = devFallback;
   }
 
-  return devFallback;
+  const parsed = createPasswordSchema(envVarName).safeParse(resolved);
+  if (!parsed.success) {
+    const reason = parsed.error.issues[0]?.message ?? 'tidak valid.';
+    throw new Error(`${envVarName} tidak memenuhi kebijakan kata sandi: ${reason}`);
+  }
+
+  return resolved;
 }
 
 export async function upsertSeedUser(

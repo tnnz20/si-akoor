@@ -170,10 +170,10 @@ test('JWT TTL helpers read env defaults, custom seconds, and reject invalid valu
   }
 });
 
-test('loginSchema validates NIP/username login input and extracts field errors', () => {
+test('loginSchema validates NIP/username login input and password complexity', () => {
   const valid = loginSchema.safeParse({
     identifier: '  199308152016091002  ',
-    password: 'secret-password',
+    password: 'SecretPass1!',
     rememberMe: 'true',
     redirectTo: '/dashboard/survey',
   });
@@ -198,11 +198,41 @@ test('loginSchema validates NIP/username login input and extracts field errors',
     });
   }
 
+  const tooShort = loginSchema.safeParse({ identifier: 'admin', password: 'Ab!1234' });
+  assert.equal(tooShort.success, false);
+  if (!tooShort.success) {
+    assert.match(extractLoginFieldErrors(tooShort.error).password ?? '', /minimal 8/);
+  }
+
+  const noUppercase = loginSchema.safeParse({ identifier: 'admin', password: 'secretpass1!' });
+  assert.equal(noUppercase.success, false);
+  if (!noUppercase.success) {
+    assert.match(extractLoginFieldErrors(noUppercase.error).password ?? '', /huruf kapital/);
+  }
+
+  const noSymbol = loginSchema.safeParse({ identifier: 'admin', password: 'SecretPass12' });
+  assert.equal(noSymbol.success, false);
+  if (!noSymbol.success) {
+    assert.match(extractLoginFieldErrors(noSymbol.error).password ?? '', /simbol/);
+  }
+
+  const whitespaceOnlySymbol = loginSchema.safeParse({
+    identifier: 'admin',
+    password: 'Secret Pass12',
+  });
+  assert.equal(whitespaceOnlySymbol.success, false);
+  if (!whitespaceOnlySymbol.success) {
+    assert.match(extractLoginFieldErrors(whitespaceOnlySymbol.error).password ?? '', /simbol/);
+  }
+
   const tooLong = loginSchema.safeParse({
     identifier: 'a'.repeat(101),
-    password: 'p'.repeat(101),
+    password: `A!${'x'.repeat(71)}`,
   });
   assert.equal(tooLong.success, false);
+  if (!tooLong.success) {
+    assert.match(extractLoginFieldErrors(tooLong.error).password ?? '', /maksimal 72/);
+  }
 });
 
 test('verifyAccessToken and verifyRefreshToken fail fast when production JWT_SECRET is invalid', async () => {

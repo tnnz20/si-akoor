@@ -3,10 +3,10 @@ import { type SubmitEvent, useEffect, useRef, useState } from 'react';
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
-  changePasswordSchema,
-  extractSettingsFieldErrors,
-  hasLetterAndNumber,
-} from '@/schema/settings';
+  hasSymbolCharacter,
+  hasUppercaseLetter,
+} from '@/schema/auth';
+import { changePasswordSchema, extractSettingsFieldErrors } from '@/schema/settings';
 import { Form } from 'react-router';
 import { toast } from 'sonner';
 
@@ -103,7 +103,8 @@ export function PasswordSettingsForm({
 
   const isLengthValid =
     newPassword.length >= PASSWORD_MIN_LENGTH && newPassword.length <= PASSWORD_MAX_LENGTH;
-  const hasCombo = hasLetterAndNumber(newPassword);
+  const hasUppercase = hasUppercaseLetter(newPassword);
+  const hasSymbol = hasSymbolCharacter(newPassword);
   const isDifferent =
     newPassword.length > 0 && currentPassword.length > 0 && newPassword !== currentPassword;
   const isMatch = newPassword.length > 0 && newPassword === confirmPassword;
@@ -118,8 +119,12 @@ export function PasswordSettingsForm({
       passed: isLengthValid,
     },
     {
-      label: 'Mengandung kombinasi huruf dan angka',
-      passed: hasCombo,
+      label: 'Mengandung minimal 1 huruf kapital (A-Z)',
+      passed: hasUppercase,
+    },
+    {
+      label: 'Mengandung minimal 1 simbol (mis. !@#$%^&*)',
+      passed: hasSymbol,
     },
     {
       label: 'Berbeda dari kata sandi saat ini',
@@ -217,7 +222,7 @@ export function PasswordSettingsForm({
                   clearFieldError('newPassword');
                   clearFieldError('confirmPassword');
                 }}
-                placeholder="Minimal 8 karakter kombinasi huruf & angka"
+                placeholder="Minimal 8 karakter, 1 huruf kapital & 1 simbol"
                 aria-invalid={newPasswordError ? 'true' : undefined}
                 aria-describedby={newPasswordError ? 'settings-newPassword-error' : undefined}
                 className={cn(

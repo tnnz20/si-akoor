@@ -1,4 +1,5 @@
 import { employeeTypeEnum, genderEnum } from '@/db/schema/schema';
+import { createPasswordSchema } from '@/schema/auth';
 import {
   departmentFieldSchema,
   emailFieldSchema,
@@ -11,13 +12,6 @@ import {
 import { z } from 'zod';
 
 import type { SettingsFieldErrors } from '@/types/settings';
-
-export const PASSWORD_MIN_LENGTH = 8;
-export const PASSWORD_MAX_LENGTH = 72;
-
-export function hasLetterAndNumber(value: string): boolean {
-  return /[a-zA-Z]/.test(value) && /\d/.test(value);
-}
 
 /**
  * Employee self-profile schema. Intentionally omits username, nip, employeeType,
@@ -48,11 +42,7 @@ export const changePasswordSchema = z
     currentPassword: z
       .string('Kata sandi saat ini wajib diisi.')
       .min(1, 'Kata sandi saat ini wajib diisi.'),
-    newPassword: z
-      .string('Kata sandi baru wajib diisi.')
-      .min(PASSWORD_MIN_LENGTH, `Kata sandi baru minimal ${PASSWORD_MIN_LENGTH} karakter.`)
-      .max(PASSWORD_MAX_LENGTH, `Kata sandi baru maksimal ${PASSWORD_MAX_LENGTH} karakter.`)
-      .refine(hasLetterAndNumber, 'Kata sandi baru harus mengandung kombinasi huruf dan angka.'),
+    newPassword: createPasswordSchema('Kata sandi baru'),
     confirmPassword: z
       .string('Konfirmasi kata sandi baru wajib diisi.')
       .min(1, 'Konfirmasi kata sandi baru wajib diisi.'),

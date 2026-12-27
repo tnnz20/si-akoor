@@ -54,7 +54,8 @@
 │   ├── seed-employees.test.ts # Unit tests for CSV parsing & file selector
 │   ├── seed-employees.ts      # CSV-backed employee seeder with --file opt-in
 │   ├── seed-surveys.ts        # Idempotent local sample survey seeder
-│   ├── seed-user.ts           # Shared transactional seed helper & guards
+│   ├── seed-user.test.ts      # Unit tests for seed password resolution & policy enforcement
+│   ├── seed-user.ts           # Shared transactional seed helper, defaults & policy guards
 │   ├── seed.ts                # Master database seeder
 │   └── tunnel.ts              # SSH port forwarding utility (ssh2)
 ├── .gitattributes         # LF line-ending enforcement
