@@ -23,6 +23,12 @@ export function getDefaultDashboardPath(role: UserRole): string {
   return role === 'admin' ? DASHBOARD_LINKS.overview.href : DASHBOARD_LINKS.employeeOverview.href;
 }
 
+export const SETTINGS_LINKS = {
+  root: { label: 'Pengaturan Akun', href: '/settings' },
+  profile: { label: 'Profil Akun', href: '/settings/profile' },
+  password: { label: 'Kata Sandi & Keamanan', href: '/settings/password' },
+} as const;
+
 export const NAV_LINKS: NavLinkItem[] = [
   ...TOP_NAV_LINKS,
   { label: 'Portal Pegawai', href: '/auth/login' },
