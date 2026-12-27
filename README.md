@@ -1,6 +1,6 @@
 # SI-AKOOR
 
-Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v1.0.0`).
+Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v1.0.1`).
 
 ---
 
