@@ -18,7 +18,7 @@ export const middleware = [requestLogger];
 export const links: Route.LinksFunction = () => [
   { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
   { rel: 'icon', href: '/favicon.ico', sizes: 'any' },
-  { rel: 'apple-touch-icon', href: '/favicon.svg' },
+  { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
   { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
   {
     rel: 'preconnect',
@@ -37,6 +37,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Si Akoor - Sekretariat DPRD Kabupaten Tapin" />
+        <meta property="og:locale" content="id_ID" />
+        <meta property="og:image" content="https://siakoor.tapinkab.go.id/og-image.jpg" />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="512" />
+        <meta property="og:image:height" content="512" />
+        <meta
+          property="og:image:alt"
+          content="Logo Si Akoor — Sistem Informasi Apel dan Koordinasi Internal Sekretariat DPRD Kabupaten Tapin"
+        />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:image" content="https://siakoor.tapinkab.go.id/og-image.jpg" />
         <Meta />
         <Links />
       </head>

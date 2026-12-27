@@ -49,7 +49,7 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v1.0
 │   ├── root.tsx             # Root HTML shell (lang="id") & global middleware
 │   └── routes.ts            # Route manifest configuration
 ├── docs/                    # Project plans & internal documentation
-├── public/                  # Static assets (favicon.ico, favicon.svg, logo.svg)
+├── public/                  # Static assets (apple-touch-icon.png, favicon.ico, favicon.svg, logo.svg, og-image.jpg)
 ├── scripts/
 │   ├── data/
 │   │   └── employees.csv      # Bundled sample employee dataset (RFC 4180 CSV)

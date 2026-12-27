@@ -10,13 +10,18 @@ import { SimulatorSection } from '~/components/home/simulator-section';
 
 import type { Route } from './+types/home';
 
+const HOME_TITLE = 'Si Akoor - Sekretariat DPRD Kabupaten Tapin';
+const HOME_DESCRIPTION =
+  'Sistem Informasi Apel dan Koordinasi Internal Sekretariat DPRD Kabupaten Tapin. Presensi apel pagi terverifikasi geotagging, tindak lanjut arahan pimpinan, dan rekapitulasi kehadiran aparatur.';
+
 export const meta: Route.MetaFunction = () => [
-  { title: 'Si Akoor - Sekretariat DPRD Kabupaten Tapin' },
-  {
-    name: 'description',
-    content:
-      'Sistem Informasi Apel dan Koordinasi Internal Sekretariat DPRD Kabupaten Tapin. Presensi apel pagi terverifikasi geotagging, tindak lanjut arahan pimpinan, dan rekapitulasi kehadiran aparatur.',
-  },
+  { title: HOME_TITLE },
+  { name: 'description', content: HOME_DESCRIPTION },
+  { property: 'og:title', content: HOME_TITLE },
+  { property: 'og:description', content: HOME_DESCRIPTION },
+  { property: 'og:url', content: 'https://siakoor.tapinkab.go.id/' },
+  { name: 'twitter:title', content: HOME_TITLE },
+  { name: 'twitter:description', content: HOME_DESCRIPTION },
 ];
 
 export default function Home() {

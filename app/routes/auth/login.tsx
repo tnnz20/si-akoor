@@ -10,13 +10,18 @@ import { getDefaultDashboardPath } from '@/constants/navigation';
 
 import type { Route } from './+types/login';
 
+const LOGIN_TITLE = 'Masuk Portal - Si Akoor DPRD Kabupaten Tapin';
+const LOGIN_DESCRIPTION =
+  'Halaman masuk sistem presensi dan koordinasi apel terpadu internal Sekretariat DPRD Kabupaten Tapin.';
+
 export const meta: Route.MetaFunction = () => [
-  { title: 'Masuk Portal - Si Akoor DPRD Kabupaten Tapin' },
-  {
-    name: 'description',
-    content:
-      'Halaman masuk sistem presensi dan koordinasi apel terpadu internal Sekretariat DPRD Kabupaten Tapin.',
-  },
+  { title: LOGIN_TITLE },
+  { name: 'description', content: LOGIN_DESCRIPTION },
+  { property: 'og:title', content: LOGIN_TITLE },
+  { property: 'og:description', content: LOGIN_DESCRIPTION },
+  { property: 'og:url', content: 'https://siakoor.tapinkab.go.id/auth/login' },
+  { name: 'twitter:title', content: LOGIN_TITLE },
+  { name: 'twitter:description', content: LOGIN_DESCRIPTION },
 ];
 
 type LoginActionData = {
