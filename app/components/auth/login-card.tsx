@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import { cn } from '@/lib/utils';
 
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { INPUT_ERROR_CLASS } from '@/components/shared/ui-classes';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -146,6 +147,9 @@ export function LoginCard({
 
       <Card className="w-full rounded-3xl border-neutral-200/90 bg-white p-2 shadow-2xl sm:p-4">
         <CardHeader className="pb-6 text-center">
+          <div className="mx-auto mb-2">
+            <BrandLogo size="lg" framed={false} />
+          </div>
           <CardTitle className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">
             Masuk ke Portal Presensi
           </CardTitle>

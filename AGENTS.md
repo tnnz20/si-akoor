@@ -23,7 +23,7 @@
 │   │   ├── layout/        # Structural layout blocks (navbar, footer, sidebar/)
 │   │   ├── overview/      # Admin overview widgets (overview-kpis, overview-trend-chart, draft-apel-card, overview-attendance-table)
 │   │   ├── settings/      # Account settings sidebar, role-aware profile form, and password form
-│   │   ├── shared/        # Shared cross-feature UI helpers (attendance-badge.ts, department-badge.ts, ui-classes.ts)
+│   │   ├── shared/        # Shared cross-feature UI helpers (attendance-badge.ts, brand-logo.tsx, department-badge.ts, ui-classes.ts)
 │   │   ├── survey/        # Employee survey form, admin analytics, table, and detail dialog
 │   │   ├── users/         # Admin user management table, UserActionDialogs, user detail sections (user-detail-header, user-detail-info, user-detail-sessions), and Create/Edit/Reset/Toggle/Delete dialogs
 │   │   └── ui/            # shadcn/ui primitives (alert-dialog, button, badge, calendar, checkbox, date-picker, dialog, dropdown-menu, empty, popover, select, sheet, sonner, table, etc.)
@@ -43,7 +43,7 @@
 │   ├── root.tsx           # Root document layout, HTML shell, and global middleware
 │   └── routes.ts          # Route manifest & URL configuration
 ├── docs/                  # Project plans & internal documentation
-├── public/                # Static assets (favicon.ico)
+├── public/                # Static assets (favicon.ico, favicon.svg, logo.svg)
 ├── scripts/
 │   ├── data/
 │   │   └── employees.csv      # Bundled sample employee dataset (RFC 4180 CSV)

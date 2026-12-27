@@ -29,7 +29,7 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 │   │   ├── layout/          # Navbar, Footer & dashboard sidebar/ blocks
 │   │   ├── overview/        # Admin overview widgets (overview-kpis, overview-trend-chart, draft-apel-card, overview-attendance-table)
 │   │   ├── settings/        # Account settings sidebar, profile form (role-aware), and password form
-│   │   ├── shared/          # Shared UI helpers & cross-feature components (attendance-badge, department-badge, ui-classes)
+│   │   ├── shared/          # Shared UI helpers & cross-feature components (attendance-badge, brand-logo, department-badge, ui-classes)
 │   │   ├── survey/          # Employee survey form, admin analytics, table & detail dialog
 │   │   ├── users/           # Admin user management table, UserActionDialogs, user detail sections (user-detail-header, user-detail-info, user-detail-sessions) & Create/Edit/Reset/Toggle/Delete dialogs
 │   │   └── ui/              # shadcn/ui primitives (alert-dialog, button, badge, calendar, checkbox, date-picker, dialog, dropdown-menu, empty, popover, select, sheet, sonner, table, etc.)
@@ -49,7 +49,7 @@ Sistem Informasi Apel dan Koordinasi — Sekretariat DPRD Kabupaten Tapin (`v0.1
 │   ├── root.tsx             # Root HTML shell (lang="id") & global middleware
 │   └── routes.ts            # Route manifest configuration
 ├── docs/                    # Project plans & internal documentation
-├── public/                  # Static assets (favicon.ico)
+├── public/                  # Static assets (favicon.ico, favicon.svg, logo.svg)
 ├── scripts/
 │   ├── data/
 │   │   └── employees.csv      # Bundled sample employee dataset (RFC 4180 CSV)

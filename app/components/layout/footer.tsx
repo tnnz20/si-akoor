@@ -8,6 +8,8 @@ import { NAV_LINKS } from '~/constants/navigation';
 
 import { copyToClipboard } from '@/lib/clipboard';
 
+import { BrandLogo } from '@/components/shared/brand-logo';
+
 import { ArrowUp, Check, Copy, Mail, MapPin } from 'lucide-react';
 
 export function Footer() {
@@ -55,22 +57,11 @@ export function Footer() {
               className="group inline-flex items-center gap-2.5"
               aria-label="Beranda Si Akoor DPRD Tapin"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-neutral-900 shadow-xs transition-transform duration-200 group-hover:rotate-3">
-                <svg
-                  className="h-4 w-4 text-white"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"
-                  />
-                </svg>
-              </div>
+              <BrandLogo
+                size="sm"
+                decorative
+                className="transition-transform duration-200 group-hover:rotate-3"
+              />
               <div className="flex items-baseline gap-2">
                 <span className="text-base font-bold text-neutral-900">Si Akoor</span>
                 <span className="text-xs text-neutral-400">&bull;</span>

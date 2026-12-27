@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { TOP_NAV_LINKS } from '~/constants/navigation';
 
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -14,27 +15,6 @@ import {
 } from '@/components/ui/sheet';
 
 import { ArrowRight, Menu } from 'lucide-react';
-
-function BrandMark() {
-  return (
-    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-neutral-900 shadow-md transition-transform group-hover:rotate-6">
-      <svg
-        className="h-5 w-5 text-white"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"
-        />
-      </svg>
-    </div>
-  );
-}
 
 interface NavbarProps {
   dashboardPath?: string | null;
@@ -85,7 +65,11 @@ export function Navbar({ dashboardPath = null }: NavbarProps) {
           className="group flex shrink-0 items-center"
           aria-label="Beranda Si Akoor DPRD Tapin"
         >
-          <BrandMark />
+          <BrandLogo
+            size="md"
+            decorative
+            className="shadow-sm transition-transform group-hover:rotate-3"
+          />
         </Link>
 
         {/* Navigation links (desktop) */}
@@ -139,7 +123,7 @@ export function Navbar({ dashboardPath = null }: NavbarProps) {
               <div>
                 <SheetHeader className="border-b border-neutral-200/70 pb-4 text-left">
                   <div className="flex items-center gap-2.5">
-                    <BrandMark />
+                    <BrandLogo size="md" decorative className="shadow-sm" />
                     <div>
                       <SheetTitle className="text-base font-bold text-neutral-900">
                         Si Akoor

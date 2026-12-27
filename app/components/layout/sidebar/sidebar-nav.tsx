@@ -3,6 +3,8 @@ import { useId } from 'react';
 import type { UserRole } from '@/db/schema/schema';
 import { NavLink } from 'react-router';
 
+import { BrandLogo } from '@/components/shared/brand-logo';
+
 import type { OverviewDepartmentOption, OverviewUnitFilter } from '@/types/overview';
 
 import { DASHBOARD_LINKS } from '@/constants/navigation';
@@ -37,9 +39,7 @@ const DASHBOARD_NAV_ITEMS: {
 export function SidebarBrandContent() {
   return (
     <>
-      <span className={SIDEBAR_MONOGRAM_CLASS} aria-hidden="true">
-        AK
-      </span>
+      <BrandLogo size="md" decorative />
       <span>
         <span className="block text-sm font-extrabold tracking-tight">
           Si Akoor <span className="text-xs-tight font-bold text-amber-600">.DPRD Tapin</span>
